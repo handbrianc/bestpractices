@@ -1,0 +1,25 @@
+# IT Best Practices
+
+A compilation of information technology best practices, primarily in Markdown.
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `src/` | The best-practice documents (Markdown) — one topic per file |
+| `openspec/` | [OpenSpec](https://github.com/Fission-AI/OpenSpec) workspace: `specs/` for current specifications, `changes/` for change proposals and their archive |
+| `.opencode/` | OpenCode integration: OpenSpec skills and `opsx-*` slash commands |
+
+## Working with OpenSpec
+
+Changes to how content is organized or specified go through the OpenSpec
+spec-driven workflow (schema configured in `openspec/config.yaml`):
+
+- `/opsx-propose` — propose a new change with specs and tasks
+- `/opsx-apply` — implement the tasks from a change
+- `/opsx-archive` — archive a completed change
+
+## Contributing documents
+
+- One topic per file, named in kebab-case (e.g. `backup-and-restore.md`).
+- Start each document with an `# Title` and a one-paragraph summary.
