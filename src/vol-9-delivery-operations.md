@@ -1,0 +1,111 @@
+# 1. Scope
+
+This volume governs the delivery machine: how change flows from idea to production and how operations are engineered. It integrates four interlocking disciplines: **DevOps** (culture and practices), **GitOps** (the operating model for change), **platform engineering** (the enablement layer), and **site reliability engineering** (the engineering approach to operations).
+
+- Division of labor: **Vol 4** defines the infrastructure and runtime itself; **Vol 9** defines the *practice* of changing and running it. **Vol 10** defines quality gates inside the flow; **Vol 1** defines the code that flows through it.
+- All four disciplines are technology-agnostic: specific engines (CI/CD systems, GitOps controllers, IDP tooling, SLO tooling) are representative instances of the durable practices below.
+- Load this volume for: pipeline and workflow changes, GitOps repository and promotion design, platform/self-service work, on-call and SLO process design, and delivery-performance improvement.
+
+# 2. DevOps Foundations
+
+## 2.1 Principles
+
+- **OP-P1 - Optimize the flow of value, not local efficiency.** The system under improvement is commit-to-production; optimizing a silo (faster reviews, faster ops tickets) while the total lead time stagnates is waste. Small batches, short queues, and fast feedback are the levers (CH-P10 operationalized).
+- **OP-P2 - You build it, you run it.** The team that writes a service carries its pager, its runbooks, and its SLOs. Ownership closes the feedback loop between design choices and operational cost (CH-P12 with accountability made personal).
+- **OP-P3 - Blameless learning plus automation over heroics.** Postmortems fix systems (Vol 1, Section 5.3); repeatable work becomes automation (CH-P3); the culture measures what matters and tolerates honest failure, not negligence.
+
+## 2.2 Guardrails
+
+- **OP-G1** Delivery health is measured by the four flow metrics (lead time for changes, deployment frequency, change-failure rate, time to restore - the DORA set as the representative standard), tracked as trends per system, never as individual performance scores (metrics gaming is an anti-pattern, not a target).
+- **OP-G2** All environments are produced by the same mechanisms with production-like parity by default (Vol 1, factor 10; Vol 4, Section 7); divergence between environments is recorded debt with an owner (CH-A8).
+- **OP-G3** Work lands in small, reversible, continuously integrated increments; trunk-based development is the preferred pattern, with feature flags decoupling *deploy* from *release* (IR-G24, CH-P10).
+- **OP-G4** Every change carries its operational payload: monitoring updates, runbook revisions, and capacity notes ship with the code, not after the first incident (CH-P4, IR-G25).
+- **OP-A1 - DevOps theater.** Renaming the ops team and buying toolchains while handoffs, hand-built environments, and after-the-fact QA remain unchanged. Remedy: measure lead time and change-failure rate; fix the flow, not the org chart labels.
+- **OP-A2 - The handoff relay.** Dev-to-QA-to-Ops baton passing where each stage batches and delays the work. Remedy: cross-functional ownership (OP-P2), single continuous pipeline (Section 6).
+
+# 3. GitOps
+
+GitOps is the operating model in which **version control is the sole interface of change**: desired state is declared in a repository, changes arrive through reviewed pull requests, and automated controllers reconcile running systems to the declared state.
+
+## 3.1 Principles
+
+- **OP-P4 - The repository is the source of truth and the audit trail.** If it is not in version control, it is not a change - it is an incident waiting to be codified (IR-P1/P2 elevated to an operating model; CH-G2 enforced by construction).
+- **OP-P5 - Reconciliation is continuous and observed.** A controller pulls declared state, applies it, and *reports drift*; silent divergence between declared and actual is an alert, never a shrug (CH-A5 remedy at operating-model level).
+
+## 3.2 Guardrails
+
+- **OP-G5** The GitOps loop satisfies four properties: state is **declarative**; the full desired state is **versioned and immutable** (history preserved); changes are **pulled** by agents, not pushed by human hands; the loop **continuously reconciles** and surfaces drift.
+- **OP-G6** Everything operational lives as code: workload manifests, cluster add-ons, policies, dashboards, alert rules, and the pipeline definitions themselves (DS-G23, IR-G22 restated under one model). Application repos declare *what to deploy*; platform repos declare *how the system runs*.
+- **OP-G7** Environment promotion is a pull request between environment declarations, promoting the same immutable artifact by digest - never rebuilding per environment (Vol 1, factor 5; IR-G13).
+- **OP-G8** Rollback is `git revert` plus reconciliation, rehearsed like any path; roll-forward is preferred for content fixes, revert for bad releases - both are pre-decided per system (CH-G6).
+- **OP-G9** Secrets never sit in Git (CH-G3): sealed/encrypted patterns or external secret managers inject at reconcile time; a leak in history is treated as exposure and rotated (SC-G15).
+- **OP-G10** CI and CD are distinct: CI builds and verifies artifacts through quality gates (Vol 10, Section 6); CD reconciles declared state. Break-glass direct changes to running systems are restricted, logged, alarmed, and must be codified into Git within one business day (IR-G24 strengthened).
+- **OP-G11** Reconciliation conflicts (manual edits racing the controller) are designed against: controller ownership is authoritative, manual change alarms fire immediately, and the drift dashboard is reviewed in operations cadence.
+- **OP-A3 - Git-as-theater.** PRs merge but nothing reconciles; the "real" deploy happens by script elsewhere. Remedy: OP-G5's continuous-reconcile property plus drift alerting (OP-P5).
+- **OP-A4 - The Snowflake overlay.** Per-environment forks drifting into separate universes. Remedy: composition (base + small overlays), not copies (IR-A10 remedy at GitOps level).
+
+# 4. Platform Engineering
+
+A platform is an internal product: a curated bundle of self-service capabilities, golden paths, and paved-road tooling that product teams consume to deliver faster without each re-solving plumbing.
+
+## 4.1 Principles
+
+- **OP-P6 - The platform is a product; engineering teams are its customers.** It has a roadmap driven by customer demand, service levels, documentation, versioning, and a deprecation policy - exactly like any product with users (IR-G25 applied to the platform itself).
+- **OP-P7 - Golden paths make the safe way the easy way.** A golden path is the supported, pre-secured, pre-instrumented route from idea to production; guardrails (this series) are embedded as defaults inside it, so compliance is inherited, not re-achieved per team (CH-G10 at platform scale).
+
+## 4.2 Guardrails
+
+- **OP-G12** Standard requests complete through self-service (portal, API, or template) in minutes; if a common request needs a ticket and a human queue, the platform has a defect - track queue depth as a platform SLI.
+- **OP-G13** Every service in the estate carries ownership metadata (team, repo, tier, SLO link) resolvable by query; the service catalog built on this metadata is the entry point for humans *and* agents (CH-G2, CH-P12; Vol 0, Section 7.1 routing).
+- **OP-G14** Platform offerings are versioned with published migration windows and deprecation notices (SE-G16 applied platform-wide); breaking a tenant silently is a platform production incident, rated as such.
+- **OP-G15** Platform adoption is earned by value, not decreed: measure golden-path usage, time-to-first-production-deploy for new services, and satisfaction; mandates are reserved for security-critical baselines (SC-G20) - poor tools forced on teams breed shadow platforms.
+- **OP-G16** The platform team operates what it offers (OP-P2 applies to the platform): its own SLOs, on-call, capacity plan, and cost transparency per tenant (CH-P11).
+- Ephemeral preview environments per change are the default offer for review workflows where cost permits; long-lived shared staging is the fallback with documented contention rules (Vol 0, Section 3.2 tailoring).
+- **OP-A5 - Platform as a project.** A big launch, then maintenance neglect while customers accrue unmet needs and build around the platform. Remedy: OP-P6 product management with a durable team and roadmap.
+- **OP-A6 - The golden cage.** A mandate without quality: adoption is compulsory but the path is slow, stale, or bloated, so teams route around it. Remedy: OP-G15 measurement plus a genuine feedback channel with visible fixes.
+
+# 5. Site Reliability Engineering
+
+SRE is the engineering discipline applied to operations: reliability targets with arithmetic, toil automation, production readiness, and incident practice. Vol 4, Section 8 defines the reliability *artifacts* (SLOs, error budgets, drills); this section defines the *practice* that operates them.
+
+## 5.1 Principles
+
+- **OP-P8 - Reliability is managed by error-budget arithmetic, not vibes.** The SLO/error-budget pair converts reliability into a budget that arbitrates velocity vs stability automatically; the budget policy is agreed before the first burn, not negotiated mid-incident (Vol 0 precedence ladder with mechanical teeth).
+
+## 5.2 Guardrails
+
+- **OP-G17** Every Tier 0-1 service has an error-budget policy stating, in advance: what happens at 50% burn (increase review rigor), at 100% (feature freeze for risky change until recovery, reliability sprint prioritized), and who decides exceptions (Vol 0, Section 3.3). A budget without pre-agreed consequences is decoration.
+- **OP-G18** Toil is tracked and engineered down: repetitive, manual, automatable work is logged, quantified as a share of engineering time, and the top items become automation backlog with the same review standards as product code (CH-P3); toil growth beyond an agreed ceiling triggers staffing or automation decisions, not endurance heroics.
+- **OP-G19** Production readiness reviews gate first production traffic for new Tier 0-1 services: SLOs defined, dashboards and alerts wired, runbooks written, on-call scheduled, failure modes and backups rehearsed (restore drill evidence - DA-G5), security review complete (Vol 3), capacity headroom stated (IR-G21). No PRR, no traffic.
+- **OP-G20** Incident management is practiced, not improvised: severity ladder with defined response, incident commander role, communication templates and channels, and regular GameDays rehearsing realistic failure scenarios (IR-G26); postmortem actions are tracked to closure with owners and dates (Vol 1, Section 5.3).
+- **OP-G21** On-call is engineered for sustainability: rotation size ensuring sustainable frequency, compensating load rebalancing after pages, escalation chains, and paging volume treated as an engineering defect (alert quality is owned per Vol 4, Section 9 - an unactionable page is removed, not endured).
+- **OP-G22** Capacity planning runs on a rhythm: demand forecast, headroom targets per failure domain (IR-G21), and cost projection reviewed together - surprises in any of the three are process defects (CH-P7, CH-P11).
+- **OP-G23** Autonomous actors in operations (agents, auto-remediation, AIOps-style responders) follow the same gates as humans: declared capability, least-privilege identities, confirmation for consequential actions, and full audit trails (CH-P12, SC-G32, Vol 7 AI-G16-G22).
+- **OP-A7 - Hero operations.** Reliability dependent on one person's memory and midnight stamina; vacations become risk events. Remedy: runbooks (CH-A4), toil automation (OP-G18), rotation design (OP-G21).
+- **OP-A8 - SLO theater.** Targets published with no error budget policy and no consequence. Remedy: OP-G17 teeth or honest reclassification as aspirations.
+
+# 6. Delivery Flow Metrics and Continuous Improvement
+
+- **OP-G24** The delivery system itself is reviewed on a fixed cadence with the flow metrics of OP-G1 plus supporting signals: review latency, pipeline duration and flake rate (QA-G11 tie), defect escape rate (Vol 10, Section 8), and toil share (OP-G18). Each review produces at most a few systemic actions with owners - the improvement loop of Vol 0, Section 3.4 applied to the delivery machine.
+- Distinguish signals from targets: metrics identify where flow is stuck; teams choose the remedy. Mandating a metric number (deploy daily, whatever it breaks) corrupts the measurement and the culture (Goodhart's law at delivery level).
+- Improvement work is scheduled like feature work; "we will get faster when things calm down" is how delivery debt compounds (CH-A8 at the process level).
+
+# 7. Agent Adherence Checklist
+
+- [ ] OP-C1 The change flows through the GitOps model: reviewed PR, declared state, verified reconciliation - no direct mutations of running systems (OP-G5, OP-G10).
+- [ ] OP-C2 Promotion promotes the same immutable artifact by digest; no per-environment rebuilds (OP-G7).
+- [ ] OP-C3 Rollback path (revert + reconcile) verified for the change before merge (OP-G8).
+- [ ] OP-C4 Secrets handled via the platform pattern; nothing sensitive in Git history (OP-G9, CH-G3).
+- [ ] OP-C5 Drift check after change: declared vs actual reconciled or alerted (OP-P5, OP-G11).
+- [ ] OP-C6 New platform requests use self-service golden paths; ticket-queue bypasses flagged as platform defects (OP-G12).
+- [ ] OP-C7 Ownership metadata (team, tier, repo, SLO) present and correct for anything new (OP-G13).
+- [ ] OP-C8 Operational payload shipped with the change: dashboards, alerts, runbooks, capacity notes (OP-G4, IR-G25).
+- [ ] OP-C9 Error-budget status checked before risky change; budget policy followed when in overrun (OP-G17).
+- [ ] OP-C10 New failure modes added to GameDay scenarios; PRR completed before first Tier 0-1 traffic (OP-G19, OP-G20).
+- [ ] OP-C11 Any autonomous operational action this change enables is bounded, confirmed, and auditable (OP-G23).
+- [ ] OP-C12 Flow metrics for the affected system remain visible and truthful; no gaming introduced (OP-G1, OP-G24).
+
+# 8. Extensibility and Cross-References
+
+- Delivery tooling evolves (new CI/CD engines, GitOps controllers, IDP frameworks, AI-assisted operations); these change *instances*, not the properties: declarative state, reviewed change, continuous reconciliation, product-managed platforms, and budget-arbitrated reliability are the constants. New capabilities (AI-driven remediation, predictive scaling) enter through Section 5.2's autonomy rules and Vol 7's agentic guardrails.
+- **Cross-references:** infrastructure and runtime definitions - Vol 4; quality gates inside the flow - Vol 10; code-level engineering - Vol 1; security of pipelines and secrets - Vol 3; incident telemetry - Vol 4, Section 9; agent autonomy bounds - Vol 7; UI delivery and preview environments - Vol 11; precedence and exceptions - Vol 0.
