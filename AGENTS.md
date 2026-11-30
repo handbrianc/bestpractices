@@ -8,11 +8,20 @@ A compilation of IT best practices, primarily in Markdown. This is a
 documentation-first repository: the "product" is versioned Markdown content,
 not application code. There is no build step.
 
+The core content is a **twelve-volume engineering-principles series**:
+`vol-0-charter.md` is the governing document (statement classes, identifier
+scheme, precedence ladder, agent adherence protocol); volumes 1-11 cover
+software engineering, dependencies/supply chain, security, infrastructure,
+data systems, eventing/workflow, AI-native engineering, architecture,
+delivery/operations, quality assurance, and frontend/UI.
+
 ## Repository layout
 
 - `src/` — the best-practice documents. One topic per file, kebab-case
   filenames (e.g. `backup-and-restore.md`). Every document starts with an
-  `# Title` and a one-paragraph summary.
+  `# Title` and a one-paragraph summary. The volume series lives here as
+  `vol-N-<topic>.md` (N = 0-11); the series' own capability spec is
+  `openspec/specs/best-practices-library/spec.md`.
 - `openspec/` — OpenSpec workspace (spec-driven schema, configured in
   `openspec/config.yaml`):
   - `openspec/specs/` — current specifications
@@ -26,9 +35,25 @@ not application code. There is no build step.
 
 - Markdown files: kebab-case names, one topic per file, relative links
   between documents.
+- Volume series: filenames `vol-N-<topic>.md`, never renumbered; statements
+  use the charter's `{Domain}-{Class}{Number}` identifiers (CH, SE, DS, SC,
+  IR, DA, EV, AI, AR, OP, QA, UI) and follow the charter's additive-evolution
+  rules (deprecate, never delete or renumber).
 - Prose stays in the documents; use tables and fenced code blocks for
   examples and checklists.
 - Do not restructure content across files without an OpenSpec change.
+
+## Working with the library (agent protocol)
+
+Per `vol-0-charter.md` Section 7: before a task, map it to volumes and load
+them - code changes → Vol 1; library/package changes → Vol 2; auth, data, or
+external input → Vol 3; deployment/infrastructure/environment → Vol 4;
+schema/query work → Vol 5; messaging/scheduling → Vol 6; model/prompt/tool/
+agent work → Vol 7; system boundaries or structural decisions → Vol 8;
+pipeline/GitOps/platform/on-call process → Vol 9; test strategy/quality
+gates → Vol 10; any user-facing surface → Vol 11. Vol 0's precedence ladder
+and bounds always apply; state the loaded volumes and workload tier in the
+plan.
 
 ## OpenSpec workflow
 
