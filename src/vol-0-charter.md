@@ -38,6 +38,12 @@ This charter defines the shared foundation for a series of engineering principle
 - **Volume 9 - Delivery & Operational Excellence.** DevOps flow discipline, the GitOps operating model, platform engineering as an internal product, and site reliability engineering practice - the machinery that moves change to production and operates it.
 - **Volume 10 - Quality Assurance & Continuous Delivery.** The QA approach, test strategy and data, defect management, TDD/BDD methods, test automation at scale, end-to-end and performance testing, non-functional verification, and the quality-gate architecture wired into CI/CD pipelines.
 - **Volume 11 - Frontend & Web UI Engineering.** Interface design practice, component and state architecture, web performance, accessibility (with its legal mandates), browser security and privacy, and UI testing.
+- **Volume 12 - Dark Factory & Agentic Pipeline.** The agentic software factory as a first-class system: factory reference architecture and stage contracts, intake quality control, the lights-out exception protocol, the control room (fleet health, watchdogs, kill switch, quarantine), factory disaster recovery and lights-on fallback, the factory-speed learning loop into this series, and the operating organization and control tower for the humans who remain.
+- **Volume 13 - Requirements to Epics (companion).** Advisory research report: turning vague requirements into well-defined epics - elicitation, investability, and definition-of-ready discipline.
+- **Volume 14 - Story Mapping (companion).** Advisory research report: story mapping for epics - breaking down big work into mapped, sliced, outcome-linked stories.
+- **Volume 15 - Human-Centered Design (companion).** Advisory research report: human-centered design practice for software development, including agentic authoring of HCD artifacts.
+- **Volume 16 - Epic to Solution Architecture (companion).** Advisory research report: from epic to enterprise-ready solution - bridging epics into solution architecture.
+- Companion volumes are advisory members of the series (Section 2.5): preserved verbatim as supplied, carrying no statement identifiers.
 
 ## 2.2 Statement Classes
 
@@ -52,7 +58,7 @@ Every normative statement carries one of five classes so readers and agents can 
 ## 2.3 Identifier Scheme
 
 - Format: **{Domain}-{Class}{Number}**, for example `SC-G4` is Security guardrail 4.
-- Domain codes: **CH** charter, **SE** software engineering, **DS** dependencies and supply chain, **SC** security, **IR** infrastructure and runtime, **DA** data systems, **EV** eventing and workflow, **AI** AI-native engineering, **AR** software architecture, **OP** delivery and operations, **QA** quality assurance, **UI** frontend and web UI.
+- Domain codes: **CH** charter, **SE** software engineering, **DS** dependencies and supply chain, **SC** security, **IR** infrastructure and runtime, **DA** data systems, **EV** eventing and workflow, **AI** AI-native engineering, **AR** software architecture, **OP** delivery and operations, **QA** quality assurance, **UI** frontend and web UI, **DF** dark factory and agentic pipeline.
 - Numbers are permanent. Retired statements are marked deprecated, never deleted or renumbered, so references in decisions, reviews, and agent logs remain valid.
 
 ## 2.4 Reading Conventions
@@ -62,6 +68,16 @@ Every normative statement carries one of five classes so readers and agents can 
 - **May** marks a permitted option with no default implication.
 - **Prefer X over Y** states the default and its reasoning; choosing Y is a documented decision.
 - Cross-references use volume-qualified identifiers, for example "DS-G3 (Vol 2)".
+
+## 2.5 Companion Volumes
+
+Volumes 13-16 of the series (the agile-planning practice research reports, adopted by maintainer decision) are **companion volumes**: advisory, non-normative members of the series - not statement volumes.
+
+- They carry no `{Domain}-{Class}{Number}` identifiers and make no SHALL claims on implementations.
+- They are preserved verbatim as supplied; their value is collated evidence and worked method, not compliance targets.
+- On conflict, statement-volume guardrails (Volumes 0-12) govern (Section 3.1 ladder applies); resolving a conflict never requires modifying a companion volume.
+- Agents may cite them as sources and background; agent adherence is reported only against statement volumes.
+- Companion status is designated by the volume map (Section 2.1); a companion volume never enters the identifier scheme (Section 2.3).
 
 # 3. Applying the Principles
 
@@ -102,6 +118,7 @@ Agents must infer or be told the tier at task start and state it in their plan.
 - Deprecation, not deletion: superseded statements are marked with their replacement identifier for at least one MAJOR cycle.
 - Local teams may add statements in a reserved namespace (for example, `TEAMALPHA-G7`) that cannot collide with core identifiers.
 - A named technology section may be extended with "extension notes" recording emergent capabilities, without altering core statements - keeping the documents valid as technology evolves.
+- Factory-speed evidence: the factory's learning loop (Vol 12) may file interim change proposals between cadences, each carrying its evidence bundle; the cadence review ratifies or rejects them, and ratification follows the additive rules above.
 - Challenge path: any engineer or agent may file a change proposal with evidence; proposals are reviewed on a fixed cadence; accepted changes are published with a changelog entry.
 
 ## 3.5 Decision Records
@@ -161,7 +178,7 @@ This section defines how an autonomous agent uses this series as a working skill
 
 ## 7.1 Loading and Relevance Mapping
 
-- At task intake, the agent maps task properties to volumes: code changes load Vol 1; library or package changes load Vol 2; anything touching auth, data, or external input loads Vol 3; deployment, infrastructure, or environment changes load Vol 4; schema or query work loads Vol 5; messaging or scheduling work loads Vol 6; model, prompt, tool, or agent work loads Vol 7; new or changed services, system boundaries, inter-system contracts, or quality-target and structural decisions load Vol 8; pipeline, GitOps, platform, or on-call/SLO process work loads Vol 9; test strategy, test automation, or quality-gate configuration loads Vol 10; page, component, design-system, or any user-facing surface change loads Vol 11.
+- At task intake, the agent maps task properties to volumes: code changes load Vol 1; library or package changes load Vol 2; anything touching auth, data, or external input loads Vol 3; deployment, infrastructure, or environment changes load Vol 4; schema or query work loads Vol 5; messaging or scheduling work loads Vol 6; model, prompt, tool, or agent work loads Vol 7; new or changed services, system boundaries, inter-system contracts, or quality-target and structural decisions load Vol 8; pipeline, GitOps, platform, or on-call/SLO process work loads Vol 9; test strategy, test automation, or quality-gate configuration loads Vol 10; page, component, design-system, or any user-facing surface change loads Vol 11; factory, pipeline, agent-fleet, exception-protocol, or control-room work loads Vol 12; requirements, epic, story-mapping, human-centered-design, or solution-architecture method work loads the companion volumes (Vols 13-16) as advisory context - never as compliance targets.
 - Volume 0 is always in context (directly or as distilled rules) because precedence, classes, and bounds govern everything else.
 - The agent states which volumes it loaded and the workload tier (Section 3.2) in its plan.
 

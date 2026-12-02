@@ -29,6 +29,7 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 - **SC-G34** Legal/privacy requirements are identified, tracked, and evidenced like security requirements: data-protection obligations (GDPR-class regimes as representative: lawful basis, purpose limitation, data-subject rights, breach notification), sector rules where applicable, export/licensing constraints on components and models (Vol 2, DS-G13), and accessibility mandates (Vol 11, UI-G18); each obligation has an owner and evidence of compliance, produced by the pipeline where possible (QA-G16 gates - CH-G8).
 - **SC-G35** Privacy-by-design is default: data minimization (CH-G9), purpose declaration before collection, consent UX aligned to lawful basis (UI-G28), retention schedules enforced technically (SC-G19), and data-subject rights (access/erasure/portability) implemented as designed flows with SLAs - not as one-off heroics when a request arrives.
 - **SC-G36** Regulated data handling is structural: classification precedes processing (SC-G17), regulated classes get geo-fencing/data-residency enforcement where required, cross-border transfer mechanisms are reviewed before flows are built, and vendor/AI-provider data-handling terms are reviewed like vendor security terms (SC-G31, Vol 7 AI-C14).
+- **SC-G40** AI-specific regulation is tracked like privacy law: where AI regimes apply (EU AI Act-class obligations as the representative case - risk classification of AI uses, transparency and disclosure duties, conformity and logging requirements), each obligation has an owner, an evidence trail, and pipeline enforcement where possible; machine-authored artifacts carry declared provenance (which model, which agent, under whose authority) wherever disclosure duties require it (SC-G34's mechanism applied to AI regimes; QA-G20 evidence bundles; Vol 7 AI-G21).
 - **SC-A2 - Compliance-as-paperwork.** Policies published, controls unevidenced, audit-time scrambles routine. Remedy: SC-G34's evidence-by-pipeline; audit readiness is a system property, not a season.
 
 # 3. Code-Level Risk Mitigation
@@ -89,6 +90,12 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 - Backups and recovery data are protected like production: access-controlled, encrypted, regularly restored-and-verified, and isolated from the credentials that could destroy both primaries and backups (ransomware resilience).
 - Third-party integrations (SaaS, vendors, agents) receive scoped, revocable, monitored credentials; integration scope is re-reviewed on cadence (Vol 2 ownership applies).
 
+## 4.1 Agent Identities at Fleet Scale
+
+- **SC-G37** Agent identities are lifecycle-managed at fleet scale: each agent class has an identity with issuance, scheduled and on-compromise rotation, and revocation that propagates to all its tools and MCP servers within minutes; a fleet registry binds identity → agent class → owner → allowed scopes (SC-G22 and Vol 7 AI-G16 operationalized at fleet granularity).
+- **SC-G38** Credentials are scoped per stage and per task class, never per factory: an agent acting in the build stage holds no release-stage credentials; credential handoff between pipeline stages passes through the managed secrets system under per-stage access policy - agents never pass credentials to each other directly (SC-G14, CH-G5).
+- **SC-G39** Agent-to-agent calls authenticate as first-class requests: the calling agent's identity, authority reference, and task context are verifiable server-side; agent-to-agent trust is never inferred from network locality or shared credentials (SC-P2 zero trust applied to agency).
+
 # 5. Vulnerability and Patch Management
 
 - **SC-G26** Vulnerability intake is continuous: dependency scanners (Vol 2), image and host scanners, SAST/DAST findings, and external reports converge into one triage queue with severities based on exploitability and exposure.
@@ -104,6 +111,7 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 - Preserve evidence with integrity (snapshots, timestamped logs, write-once storage); analysis happens on copies.
 - Post-incident: blameless review (Vol 1, Section 5.3) feeding systemic fixes, control improvements, and detection rules; track remediation to closure with owners and dates.
 - Exercise the full loop periodically: tabletop scenarios for realistic attack classes (credential compromise, supply-chain compromise, data exposure, AI-specific abuse in Vol 7).
+- **SC-G41** The delivery pipeline and its autonomous actors are penetration- and red-team-tested on cadence: attack classes include hostile work-item text (prompt injection at intake), poisoned tool results and dependencies, agent credential compromise, and control-plane abuse; findings enter the SC-G26 triage queue with the same SLAs; the drills exercise the factory's kill-switch and quarantine procedures (SC-G28 rehearsal discipline applied to the pipeline; Vol 12 DF-G16/17).
 
 # 7. AI-System Security
 
@@ -132,4 +140,4 @@ AI components add attack surface and inherit every control above; this section a
 # 9. Extensibility and Cross-References
 
 - New computational paradigms (new model classes, new runtimes, new identity systems) change the *instances* of these controls, not the principles: untrusted input, least privilege, defense in depth, and auditability are constants.
-- **Cross-references:** dependency vulnerability mechanics - Vol 2; network/identity implementation details - Vol 4; data protection mechanics - Vol 5; event-integrity and replay abuse - Vol 6; agent design and MCP security - Vol 7; trust boundaries as structural decisions - Vol 8; pipeline security and GitOps controls - Vol 9; security gates in CI/CD - Vol 10; browser attack surface - Vol 11, Section 7.
+- **Cross-references:** dependency vulnerability mechanics - Vol 2; network/identity implementation details - Vol 4; data protection mechanics - Vol 5; event-integrity and replay abuse - Vol 6; agent design and MCP security - Vol 7; trust boundaries as structural decisions - Vol 8; pipeline security and GitOps controls - Vol 9; security gates in CI/CD - Vol 10; browser attack surface - Vol 11, Section 7; factory pipeline controls, lights-out protocol, and red-team targets - Vol 12.

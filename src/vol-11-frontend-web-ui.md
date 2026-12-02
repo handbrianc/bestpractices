@@ -27,6 +27,12 @@ This volume governs frontend and web UI engineering: interface design practice, 
 - **UI-A1 - The mega-component.** A 500-line component mixing layout, fetching, state, and presentation. Remedy: UI-G8 composition plus state-tier separation (UI-G9).
 - **UI-A2 - Framework-of-the-week churn.** Rewrites for novelty, resetting the design system and team knowledge each cycle. Remedy: framework choices are AR-significant decisions (Vol 8, AR-G13) with migration evidence, not fashion.
 
+## 3.2 Agentic UI Generation
+
+- **UI-G31** Generated interfaces consume the design system as a contract: agent-generated UI binds to design tokens and versioned components (UI-G2) and never invents values outside them; a generated screen introducing a new color, spacing value, or component outside the system is a defect, and the fix is the system, not the screen (Vol 7 AI-G7 output contracts at the UI layer; the companion HCD volume's Sections 17-19 (Vol 15) are the advisory context on agentic authoring tooling).
+- **UI-G32** Generated UI passes the same gates as human-built UI: journey state completeness (UI-G1), accessibility conformance (Section 6), experience budgets (UI-G14), and a critique gate before merge - automated design critique where available, human design review for Tier 0-1 surfaces; generation speed never lowers the acceptance bar (CH-G8 evidence; QA-G16 gates).
+- **UI-A8 - The generated sprawl.** Screens generated faster than the design system evolves, drifting into one-off patterns nobody owns. Remedy: UI-G31 contract binding; recurring generated patterns drive design-system evolution through UI-G2's product discipline, not screen-local exceptions.
+
 # 4. UI Architecture
 
 - **UI-G8** Components are small, composable units with typed prop contracts (SE-P4), unidirectional data flow, and isolated side effects; rendering stays pure with respect to its inputs, and I/O lives at named edges (SE-G1, SE-G29 applied to UI).

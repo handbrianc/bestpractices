@@ -70,6 +70,12 @@ Context engineering is the management of everything in the model's working memor
 - **AI-A5 - Kitchen-sink context.** Dumping everything possibly relevant "so the model has it all" - paying cost and confusion for redundancy. Remedy: AI-P8 relevance engineering with measured recall.
 - **AI-A6 - The amnesia archive.** Long histories compacted so aggressively that decisions made earlier are silently forgotten mid-task. Remedy: AI-G12 stated loss tolerance plus pinned state.
 
+## 4.3 Cross-Run Memory
+
+- **AI-G54** Persistent agent memory (knowledge bases, learned preferences, run histories) is a governed data system, not an emergent cache: it has an owner, a schema, retention and classification rules (DA-G1, CH-G9), provenance for what was learned from which run (AI-G21), and periodic evaluation of whether remembered material still improves task outcomes - memory entries are hypotheses with expiry, not truths (DA-G22 quality discipline; Vol 5 applies).
+- **AI-G55** Learning across runs is explicit and bounded: what an agent may write back (verified outcomes and evidence bundles only - Vol 12 DF-G24), who reviews learned content before it influences future runs, and how a bad lesson is recalled (correction entries supersede; silent deletion is prohibited - DA-G26 spirit). Unreviewed self-modification of agent instructions or skills is prohibited: prompts and skills are versioned artifacts changed through their own pipelines (AI-P5).
+- **AI-A18 - The haunted memory.** Yesterday's failed run poisons today's decisions through unreviewed learned content. Remedy: AI-G54 provenance and expiry; AI-G55 review-before-influence.
+
 # 5. Agentic Engineering
 
 An agent is a system that pursues goals through an observe-think-act loop, using tools, with some degree of autonomy. Agentic engineering is the discipline of granting that autonomy deliberately: capabilities, bounds, verification, and accountability.
@@ -174,6 +180,12 @@ Model selection is the highest-leverage economic decision in AI engineering: cap
 - **AI-A16 - The flagship-everywhere fleet.** Premium model on every call because "it is the best" - paying premium for trivial tasks; the mirror-image anti-pattern of over-optimizing on price alone. Remedy: AI-G50 difficulty routing + AI-G51 ladders.
 - **AI-A17 - Index chasing.** Selecting by leaderboard position without task-fit evidence. Remedy: AI-G52 pre-filter-then-verify discipline.
 
+## 7.3 Fleet Capacity and Provider Resilience
+
+- **AI-G56** Fleet-level capacity is planned like any shared compute: concurrent agent-run budgets per provider and per environment, queueing with priority classes instead of unbounded concurrency, and utilization reviewed on cadence (CH-P7, OP-G22 applied to model fleets); rate-limit and quota exhaustion is a designed state - stages degrade along their fallback chains (AI-G4) rather than failing independently.
+- **AI-G57** Provider outage posture is mapped and rehearsed: dependency maps state which stages and agent classes depend on which providers; quota headroom is monitored; degradation to alternate providers or lights-on modes (Vol 12 DF-G21/22) is tested at stage level - a single-provider outage degrades delivery, it does not halt it, unless Tier 0 bounds say otherwise.
+- **AI-A19 - The quota cliff.** Fleet concurrency grows silently until a provider rate limit stalls every stage at once. Remedy: AI-G56 concurrency budgets; AI-G57 dependency mapping.
+
 # 8. Evaluation and Observability for AI Systems
 
 - **AI-G32** Every AI-bearing system has an evaluation strategy proportionate to its risk tier: golden datasets for bounded tasks, rubric-based judges for open tasks, adversarial sets for injection resistance, and regression suites run on every prompt/model/flow change (SC-G4 discipline at the AI layer; Vol 0 tiering).
@@ -203,4 +215,4 @@ Model selection is the highest-leverage economic decision in AI engineering: cap
 
 - Model capabilities evolve faster than any document cycle: this volume's *concepts* (probabilistic component inside deterministic envelope; autonomy proportional to verified capability and reversibility; context as budgeted resource; standardized tool contracts; explicit economic decisions) are the stable core - new modalities (speech, video, embodied), new coordination forms, and new protocol generations extend these sections additively without renumbering.
 - When a capability changes a standing assumption (for example, if outputs become provably schema-safe), record the shift in an addendum and relax the corresponding guardrail deliberately - never silently (Vol 0, Section 3.4).
-- **Cross-references:** security framing of untrusted model output and injection - Vol 3, Section 7; models/datasets as dependencies - Vol 2, Section 9; vector stores and retrieval data - Vol 5, Section 4.3; evented agent coordination and durable workflow - Vol 6; model-backed components as bounded contexts and agent topologies as architecture - Vol 8, Section 10; autonomous operations bounds - Vol 9, OP-G23; AI evaluation gates - Vol 10, QA-G14; AI-mediated interfaces - Vol 11, Section 10; precedence, tiers, and exception process - Vol 0.
+- **Cross-references:** security framing of untrusted model output and injection - Vol 3, Section 7; models/datasets as dependencies - Vol 2, Section 9; vector stores and retrieval data - Vol 5, Section 4.3; evented agent coordination and durable workflow - Vol 6; model-backed components as bounded contexts and agent topologies as architecture - Vol 8, Section 10; autonomous operations bounds - Vol 9, OP-G23; AI evaluation gates - Vol 10, QA-G14; AI-mediated interfaces - Vol 11, Section 10; fleet control room, lights-out protocol, memory governance, and factory resilience - Vol 12; precedence, tiers, and exception process - Vol 0.

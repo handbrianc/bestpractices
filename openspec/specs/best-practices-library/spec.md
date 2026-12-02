@@ -7,7 +7,7 @@ Defines the repository's core content capability: a twelve-volume compilation of
 
 ### Requirement: Volume series present under src
 
-The library SHALL contain the twelve-volume best-practices series as markdown files in `src/`, named `vol-N-<topic>.md` where N is the volume number 0-11 and `<topic>` is a kebab-case topic slug (for example `vol-3-security-practices.md`).
+The library SHALL contain the seventeen-volume best-practices series as markdown files in `src/`, named `vol-N-<topic>.md` where N is the volume number 0-16 and `<topic>` is a kebab-case topic slug (for example `vol-3-security-practices.md`); volumes 0-12 are normative statement volumes and volumes 13-16 are companion volumes governed by the charter's companion-volume classification.
 
 #### Scenario: Reader locates a volume by name
 
@@ -17,12 +17,12 @@ The library SHALL contain the twelve-volume best-practices series as markdown fi
 #### Scenario: The complete series is present
 
 - **WHEN** `src/` is listed
-- **THEN** exactly one file exists for each volume number 0 through 11, covering the charter, software engineering foundations, dependency and supply chain, security, infrastructure and runtime, data systems, eventing and workflow, AI-native engineering, software architecture, delivery and operations, quality assurance, and frontend and web UI
+- **THEN** exactly one file exists for each volume number 0 through 16, covering the charter, software engineering foundations, dependency and supply chain, security, infrastructure and runtime, data systems, eventing and workflow, AI-native engineering, software architecture, delivery and operations, quality assurance, frontend and web UI, dark factory and agentic pipeline, requirements to epics, story mapping, human-centered design, and epic to solution architecture
 
 #### Scenario: Documents render as markdown
 
 - **WHEN** any volume file is opened
-- **THEN** it is valid GitHub-flavored markdown starting with a top-level scope heading
+- **THEN** it is valid GitHub-flavored markdown; statement volumes 0-12 start with a top-level scope heading, and companion volumes 13-16 start with their original report headings preserved verbatim from supply
 
 ### Requirement: Charter governs the series
 
@@ -60,3 +60,74 @@ The series SHALL evolve additively per the charter: new statements take the next
 
 - **WHEN** a statement is replaced by a better one
 - **THEN** the old identifier remains resolvable, marked deprecated with a pointer to its replacement, for at least one MAJOR cycle
+
+### Requirement: Companion planning-practice reports are preserved verbatim
+
+The library SHALL include the four agile-planning best-practices research reports supplied by the maintainer as companion volumes in `src/` — `vol-13-requirements-to-epics.md`, `vol-14-story-mapping.md`, `vol-15-human-centered-design.md`, and `vol-16-epic-to-solution-architecture.md` — with their content preserved exactly as supplied; the series naming supersedes the originally recorded supplied-filename guarantee by maintainer decision, with byte fidelity as the preservation anchor.
+
+#### Scenario: A companion report is located and read
+
+- **WHEN** a reader opens any of the four companion reports by its filename under `src/`
+- **THEN** the file exists and contains the full original report content, including its original headings, tables, page footers, and inline formatting
+
+#### Scenario: Companion reports sit beside, not inside, the statement series
+
+- **WHEN** `src/` is enumerated
+- **THEN** each companion volume carries no `{Domain}-{Class}{Number}` statement identifiers and retains its research-report form (compiled source register rather than normative statements), distinguishing it from statement volumes 0-12
+
+#### Scenario: Companion volumes are byte-faithful
+
+- **WHEN** any companion volume is compared byte-for-byte against its supplied original
+- **THEN** the contents are identical
+
+### Requirement: Dark-factory operations volume is chartered and present
+
+The library SHALL contain `src/vol-12-dark-factory.md` governing the agentic software factory as a first-class system — its reference architecture, lights-out exception protocol, control room with kill-switch and quarantine semantics, mechanized intake quality control, factory disaster recovery with a lights-on fallback mode, factory-speed learning loop into the corpus evolution, operating organization, control-tower UX, and factory unit economics — using only `{DF}-{Class}{Number}` identifiers under the charter's `DF` domain code, with the charter's volume map (§2.1), identifier scheme (§2.3), and agent loading map (§7.1) each referencing Volume 12.
+
+#### Scenario: The factory volume is located and chartered
+
+- **WHEN** a reader or agent opens `src/vol-12-dark-factory.md`
+- **THEN** the file exists, is valid GitHub-flavored markdown starting with a scope heading, carries statements only in the `DF` domain declared by the charter, and the charter's volume map, identifier scheme, and agent loading map each name Volume 12
+
+#### Scenario: Lights-out subjects are covered
+
+- **WHEN** the factory volume's sections are enumerated
+- **THEN** each of the following subjects carries at least one normative statement: factory reference architecture and stage artifacts; lights-out exception protocol (asynchronous approvals, approval-timeout policies, delegated authority, residual attention budget); control room (fleet health telemetry, watchdogs, kill switch, quarantine-and-hold); mechanized intake quality control; factory disaster recovery and lights-on fallback; factory-speed learning loop; operating organization and exception-queue ownership; control-tower UX; factory unit economics
+
+#### Scenario: Factory controls resolve to owning volumes
+
+- **WHEN** a reader follows Vol 12's cross-references for agent identity and credential lifecycle, AI-regulation duties, pipeline red-team cadence, cross-run memory governance, fleet capacity and provider-outage posture, machine-authored test verification, or agentic UI generation
+- **THEN** the referenced volume (3, 7, 10, or 11) contains the corresponding normative statements, and no factory subject is stated twice with conflicting guidance
+
+### Requirement: Companion documents are advisory
+
+The charter SHALL classify the companion volumes — Volumes 13-16, charter-designated advisory members of the series — as advisory, non-normative context: they carry no `{Domain}-{Class}{Number}` identifiers, make no SHALL claims on implementations, are preserved verbatim as supplied, and yield to statement-volume guardrails (Volumes 0-12) on conflict.
+
+#### Scenario: A companion report conflicts with a volume guardrail
+
+- **WHEN** guidance in a companion volume conflicts with a guardrail of the statement volumes
+- **THEN** the statement-volume guardrail governs, the resolution follows the charter's precedence ladder, and resolving it requires no modification of the companion volume
+
+#### Scenario: An agent loads companion context
+
+- **WHEN** an agent working a task consults a companion volume for background
+- **THEN** the agent treats the companion volume as context and evidence, not as a compliance target, and reports adherence only against statement volumes
+
+### Requirement: Charter maps and routes the companion volumes
+
+The charter SHALL extend its document system to the companion volumes: the volume map (Section 2.1) lists Volumes 13-16 with their topics marked as companion; the agent loading map (Section 7.1) routes requirements, epic, story-mapping, human-centered-design, and solution-architecture method work to them as advisory context; and Section 2.5 defines the companion-volume class — advisory, no identifiers, verbatim preservation, statement-volume guardrail precedence on conflict.
+
+#### Scenario: The volume map names the companion volumes
+
+- **WHEN** a reader opens the charter's volume map (Section 2.1)
+- **THEN** Volumes 13-16 appear with their topics and companion marking, in series order after Volume 12
+
+#### Scenario: The loading map routes method work to companions
+
+- **WHEN** an agent maps a task involving requirements elicitation, epic definition, story mapping, human-centered design, or solution-architecture method work
+- **THEN** the loading map sends it to the corresponding companion volumes as advisory context, and adherence is reported only against statement volumes
+
+#### Scenario: Companion citations resolve by volume number
+
+- **WHEN** a reader follows a companion citation in a statement volume, such as Vol 12's intake-QC human-method sources or Vol 11's HCD reference
+- **THEN** the citation resolves to a companion volume by number under the charter's Section 2.5

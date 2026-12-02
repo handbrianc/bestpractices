@@ -69,6 +69,8 @@ BDD extends TDD by writing the behavioral specification first, in a shared human
 - **QA-G12** Automation selection is deliberate: automate what is repeatable, high-frequency, and objective (regression, contracts, non-functional thresholds); keep humans on what needs judgment (exploratory, usability, acceptance); never automate what cannot be maintained (an unmaintainable test is negative value).
 - Suites are layered for speed: fast suites gate every commit; heavier suites gate merges or nightly runs; the slowest suites (full E2E, performance) gate releases - gate depth matched to suite cost (Section 9).
 - Test parallelization, sharding, and result caching are standard infrastructure; suite duration is a tracked budget like build time (Vol 9, OP-G1).
+- **QA-G39** Test strength is verified, not assumed: mutation testing (or equivalent fault injection) periodically measures whether suites actually detect defects, with mutation scores tracked for critical modules; a suite that kills few mutants is documentation, not defense.
+- **QA-G40** Machine-authored tests are verified like generated code (Vol 7, SC-G29): they enter the suite only after review of what they assert, demonstration that they fail on injected defects (mutation or fault-injection evidence), and ownership assignment - generated tests are reviewed like code, not trusted like oracles (QA-G10 and CH-G8 applied to generation; the factory's verify stage depends on this, Vol 12 DF-G1).
 
 # 6. End-to-End Testing Practice
 
