@@ -51,10 +51,10 @@ Per `vol-0-charter.md` Section 7: before a task, map it to volumes and load
 them - code changes → Vol 1; library/package changes → Vol 2; auth, data, or
 external input → Vol 3; deployment/infrastructure/environment → Vol 4;
 schema/query work → Vol 5; messaging/scheduling → Vol 6; model/prompt/tool/
-agent work → Vol 7; system boundaries or structural decisions → Vol 8;
-pipeline/GitOps/platform/on-call process → Vol 9; test strategy/quality
+agent/judgment-gate work → Vol 7; system boundaries or structural decisions → Vol 8;
+pipeline/GitOps/platform/PR-review-process/on-call process → Vol 9; test strategy/quality
 gates → Vol 10; any user-facing surface → Vol 11; dark-factory/agentic-pipeline
-work → Vol 12; requirements/epic/story/HCD/solution-architecture method
+work, change atomicity/apply order → Vol 12; requirements/epic/story/HCD/solution-architecture method
 questions → Vols 13-16 as advisory context (not compliance targets). Vol 0's precedence ladder
 and bounds always apply; state the loaded volumes and workload tier in the
 plan.

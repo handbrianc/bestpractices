@@ -25,7 +25,7 @@ This volume governs the delivery machine: how change flows from idea to producti
 
 # 3. GitOps
 
-GitOps is the operating model in which **version control is the sole interface of change**: desired state is declared in a repository, changes arrive through reviewed pull requests, and automated controllers reconcile running systems to the declared state.
+GitOps is the operating model in which **version control is the sole interface of change**: desired state is declared in a repository, changes arrive through reviewed pull requests (the process mechanics: Section 3.3), and automated controllers reconcile running systems to the declared state.
 
 ## 3.1 Principles
 
@@ -43,6 +43,18 @@ GitOps is the operating model in which **version control is the sole interface o
 - **OP-G11** Reconciliation conflicts (manual edits racing the controller) are designed against: controller ownership is authoritative, manual change alarms fire immediately, and the drift dashboard is reviewed in operations cadence.
 - **OP-A3 - Git-as-theater.** PRs merge but nothing reconciles; the "real" deploy happens by script elsewhere. Remedy: OP-G5's continuous-reconcile property plus drift alerting (OP-P5).
 - **OP-A4 - The Snowflake overlay.** Per-environment forks drifting into separate universes. Remedy: composition (base + small overlays), not copies (IR-A10 remedy at GitOps level).
+
+## 3.3 The Pull-Request Process: Agentic Change Management
+
+The reviewed pull request is where change is decided, and as agents become authors and first-line reviewers the process must produce the same decision quality at machine volume. Review *requirements* are SE-G27's (independent review and recorded approval for every change; human approval of Tier 0-1 agent-authored work) and the quality gates' internals are Vol 10's (Section 9); this section owns the delivery-flow mechanics: what a change carries, how its risk is determined, and how review attention is routed.
+
+- **OP-P9 - A pull request is a decision document, not a diff dump.** The reviewer's job is to decide, and the PR's job is to make deciding cheap: intent, delta, evidence, risk, and rollback arrive together, or the change is not ready for review.
+- **OP-G25** Every pull request carries a structured **change walkthrough**: what changed and why (intent, linked work item and change proposal), what was considered and rejected (the decision trail), verification evidence (tests, scans, evals - CH-G8), the declared risk class (OP-G26), and the rollback path (OP-G8). Agent-authored changes summarize the agent's decision trail at the same standard (AI-G21): goal, approach, alternatives rejected, and residual uncertainty - the walkthrough is the human's map of what happened, written for a reader who was not in the agent's session. A walkthrough that cannot be reconstructed from the diff fails review (SE-G41 spirit: description and delta ship in the same change).
+- **OP-G26** Risk is determined at PR-open, by rubric, not vibes: every change declares a risk class from a versioned rubric - surfaces touched (authentication, money movement, personal data, public contracts, infrastructure), blast radius, reversibility, whether tests or checks were weakened or moved, and the tier of affected systems (Vol 0, Section 3.2). The declared class drives the route: reviewer scope and seniority, whether specialist lenses (security, data, infrastructure) join the review, and whether human review is mandatory. Review that contradicts the declared class is a rubric defect logged to the improvement loop (OP-G24) - the rubric gets fixed, not the reviewer blamed.
+- **OP-G27** Agents manage the process; the gate decides. Agent authors and coordinators carry the bookkeeping at machine speed - proposal-linked branches, walkthrough drafts, required checks, stacked-branch sequencing, and merge-order enforcement (Vol 12, Section 2.4) - while approval authority follows the delegated-authority matrix (Vol 12, DF-G10) and SE-G27's independence rule: no agent merges its own change. Human attention is spent on what the routing escalates (OP-G28), not on retyping what machines already verified.
+- **OP-G28** Review attention is triaged by a judgment-model gate (Vol 7, Section 7.4; Jev/Kev as representative instances): before human review, a fixed, versioned question pack runs over the PR's evidence packet - does the change do what its proposal says; does it touch sensitive surfaces; does it weaken tests or checks (QA-G40 spirit); is it within the declared scope; a composite risk score - and deterministic policy routes on the answers: clear, low-risk work proceeds on its tier's normal path (for Tiers 2-3, gate plus policy constitutes the independent review where the delegated-authority matrix allows, with Tier 2's sampled deep review retained - Vol 0, Section 3.2); any uncertain-band or sensitive-surface answer escalates to human review with the findings attached; Tier 0-1 always receives human approval, with the gate deciding what that attention focuses on. The gate's verdict, usage, and evidence are logged beside the human decision (CH-G2). The gate adds checks and escalates; it never waives SE-G27 and never overrides red checks.
+
+- **OP-A9 - The attention flatline.** Every PR receives identical human attention - or none: scarce reviewer hours spent approving trivial changes line-by-line while risky ones wait, and volume teaches rubber-stamping. Remedy: OP-G26 risk routing plus OP-G28 judgment-model triage - attention concentrates where the risk is, and the routine clears itself.
 
 # 4. Platform Engineering
 
@@ -104,8 +116,12 @@ SRE is the engineering discipline applied to operations: reliability targets wit
 - [ ] OP-C10 New failure modes added to GameDay scenarios; PRR completed before first Tier 0-1 traffic (OP-G19, OP-G20).
 - [ ] OP-C11 Any autonomous operational action this change enables is bounded, confirmed, and auditable (OP-G23).
 - [ ] OP-C12 Flow metrics for the affected system remain visible and truthful; no gaming introduced (OP-G1, OP-G24).
+- [ ] OP-C13 The walkthrough is complete: intent and linked proposal, decision trail, verification evidence, declared risk class, rollback path (OP-G25, CH-G8).
+- [ ] OP-C14 Risk class declared from the versioned rubric before routing; where review contradicted the class, the rubric defect is logged (OP-G26).
+- [ ] OP-C15 Judgment-model triage (where provisioned): versioned pack and thresholds read from the base revision, fail-closed routing, verdict and usage logged; it escalated rather than waived anything (OP-G28, AI-G58-AI-G61).
 
 # 8. Extensibility and Cross-References
 
 - Delivery tooling evolves (new CI/CD engines, GitOps controllers, IDP frameworks, AI-assisted operations); these change *instances*, not the properties: declarative state, reviewed change, continuous reconciliation, product-managed platforms, and budget-arbitrated reliability are the constants. New capabilities (AI-driven remediation, predictive scaling) enter through Section 5.2's autonomy rules and Vol 7's agentic guardrails.
-- **Cross-references:** infrastructure and runtime definitions - Vol 4; quality gates inside the flow - Vol 10; code-level engineering - Vol 1; security of pipelines and secrets - Vol 3; incident telemetry - Vol 4, Section 9; agent autonomy bounds - Vol 7; UI delivery and preview environments - Vol 11; precedence and exceptions - Vol 0.
+- Review tooling evolves the same way (judgment-model triage gates, specialist review agents, auto-generated walkthrough drafts); the constants are: independent review of every change, evidence-carrying walkthroughs, rubric-based risk routing, and human authority over consequential approval (SE-G27, Vol 12 DF-G10).
+- **Cross-references:** infrastructure and runtime definitions - Vol 4; quality gates inside the flow - Vol 10; code-level engineering and the independent-review requirement - Vol 1, SE-G27; security of pipelines and secrets - Vol 3; incident telemetry - Vol 4, Section 9; agent autonomy bounds and judgment-model gates - Vol 7, Section 7.4; UI delivery and preview environments - Vol 11; atomic-change units and merge-order control - Vol 12, Section 2.4; precedence and exceptions - Vol 0.
