@@ -120,6 +120,7 @@ Agents must infer or be told the tier at task start and state it in their plan.
 - A named technology section may be extended with "extension notes" recording emergent capabilities, without altering core statements - keeping the documents valid as technology evolves.
 - Factory-speed evidence: the factory's learning loop (Vol 12) may file interim change proposals between cadences, each carrying its evidence bundle; the cadence review ratifies or rejects them, and ratification follows the additive rules above.
 - Challenge path: any engineer or agent may file a change proposal with evidence; proposals are reviewed on a fixed cadence; accepted changes are published with a changelog entry.
+- Version marker: this evolution rule set is v1.0, current as of 2026-12; changes to these rules themselves follow the MAJOR-cycle process above.
 
 ## 3.5 Decision Records
 

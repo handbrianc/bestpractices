@@ -29,11 +29,11 @@ This volume governs the daily craft of software engineering: writing, structurin
 ## 2.3 Errors and Failure
 
 - **SE-P3 - Fail fast at boundaries, recover gracefully inside.** Reject invalid input immediately with actionable messages; inside the system, translate failures into safe degradation rather than corruption.
-- **SE-G6** Validate every external input - user, network, file, message, model output - at the boundary where it enters: presence, type, range, format, and authorization.
+- **SE-G6** Validate every external input - user, network, file, message, model output - at the boundary where it enters: presence, type, range, format, and authorization (CH-G4).
 - **SE-G7** Errors carry context: what failed, where, and why - sufficient for diagnosis without reproducing the fault. Never leak secrets or personal data through error messages (Vol 3).
 - **SE-G8** No silent swallowing. Every caught error is handled meaningfully, wrapped with context and re-raised, or deliberately translated - never discarded.
 - **SE-G9** Model optionality explicitly (idiomatic option types, sentinel values defined once) instead of returning untyped nulls across boundaries.
-- **SE-A1 - Catch-and-log-and-continue.** A catch block that logs and proceeds converts a failure into a mystery. Decide: handle, propagate, or abort.
+- **SE-A10 - Catch-and-log-and-continue.** A catch block that logs and proceeds converts a failure into a mystery. Decide: handle, propagate, or abort.
 
 ## 2.4 Time, State, and Concurrency
 
@@ -86,13 +86,13 @@ Names are the primary interface of code: the densest documentation we write and 
 - Design lists for pagination by default; unbounded collection endpoints are an anti-pattern.
 - Make idempotency semantics explicit per operation (safe / idempotent-keyed / at-most-once) - consumers build retries against this contract.
 - Return a consistent error model: machine-readable code, human-readable message, stable structure for automation.
-- **SE-A1 - Contract leakage.** Internal storage models exposed directly as API models, coupling consumers to implementation. Translate at the edge.
-- **SE-A2 - Chatty interfaces.** APIs that require many small calls to assemble one logical answer. Offer coarse-grained operations for the common cases.
+- **SE-A11 - Contract leakage.** Internal storage models exposed directly as API models, coupling consumers to implementation. Translate at the edge.
+- **SE-A12 - Chatty interfaces.** APIs that require many small calls to assemble one logical answer. Offer coarse-grained operations for the common cases.
 
 # 4. Testing and Verification
 
 - **SE-P5 - Tests are the executable specification.** If behavior matters, a test states it. Untested behavior is unspecified behavior.
-- Keep the test portfolio shaped like a pyramid: many fast unit tests, focused contract tests at true boundaries, fewer integration tests, a thin end-to-end layer for critical journeys.
+- Keep the test portfolio shaped like a pyramid: many fast unit tests, focused contract tests at true boundaries, fewer integration tests, a thin end-to-end layer for critical journeys (canonical portfolio statement: QA-G2, Vol 10).
 - Tests are deterministic; randomness is seeded, time is injected, networks are faked at contract level.
 - Test data is built through named builders or factories; shared mutable fixtures are avoided.
 - **SE-G17** Every defect fix ships with the regression test that would have caught it.
@@ -113,8 +113,8 @@ Names are the primary interface of code: the densest documentation we write and 
 - For intermittent faults, suspect concurrency, caching, retries, and time; make the nondeterminism explicit before fixing.
 - **SE-G21** Debugging artifacts - scratch logs, temporary code, disabled checks - never reach mainline (restates SE-G2 where it bites hardest).
 - **SE-G22** Closure of a defect or incident requires a root cause or an explicitly documented best-known-cause with follow-up actions. "Fixed by restart" is a mitigation, not a diagnosis.
-- **SE-A1 - Shotgun debugging.** Changing many things hoping one helps. Each change without a hypothesis adds noise to future diagnosis.
-- **SE-A2 - Heisen-fix.** "Fixing" a race by adding a sleep. The fault is masked, not removed; it returns under load.
+- **SE-A13 - Shotgun debugging.** Changing many things hoping one helps. Each change without a hypothesis adds noise to future diagnosis.
+- **SE-A14 - Heisen-fix.** "Fixing" a race by adding a sleep. The fault is masked, not removed; it returns under load.
 
 ## 5.2 Observability-First Debugging
 
@@ -225,7 +225,7 @@ An agent changing code verifies each item before declaring the task complete; un
 Documentation is part of the artifact, produced by the same pipeline, reviewed by the same standards, and held to the same truth as code (CH-P2, CH-G8). Its purpose is decision-reuse: the next engineer - or the next agent - needs to understand intent, constraints, and operation without reading every line (CH-A4 remedy).
 
 - **SE-P10 - Documentation has a job: transfer understanding at minimum cost.** Every document earns its existence by serving a named audience and decision; prose nobody consumes is debt like dead code (CH-A7).
-- **SE-G40** What must be documented is enumerated and owned: public contracts (SE-G15), non-obvious *why* decisions (SE-G3), operational characteristics (startup/shutdown, limits, failure modes), setup/run/debug instructions (SE-G40 covers README as entry point), and safety-relevant behavior (Vol 3). Undocumented public behavior is contract fiction (SE-G15).
+- **SE-G40** What must be documented is enumerated and owned: public contracts (SE-G15), non-obvious *why* decisions (SE-G3), operational characteristics (startup/shutdown, limits, failure modes), setup/run/debug instructions (SE-G42 covers README as entry point), and safety-relevant behavior (Vol 3). Undocumented public behavior is contract fiction (SE-G15).
 - **SE-G41** Documentation lives with the code, in the same repository and pipeline, updated in the same change; documentation PRs referencing "code to come" are prohibited - drift between doc and code is a defect class caught by review (AR-G7 fitness-function spirit: doc-code deltas fail review).
 - **SE-G42** README as front door: every repository/service carries a README stating purpose, quickstart, contracts, ownership, and links to deeper docs (AR-G8 companion at repo level); the one-page front-door document rule extends from services to repositories (IR-G25, OP-G13).
 - **SE-G43** Formats serve the audience: API references generated from source where possible (docstrings/comments as single source of truth - never hand-parallel copies that drift), architecture decision records for significant choices (Vol 8, AR-G13), runbooks for operations (IR-G25), and ADR-adjacent prose kept short and linked rather than duplicated.
@@ -240,3 +240,4 @@ Documentation is part of the artifact, produced by the same pipeline, reviewed b
 - When a platform absorbs a twelve-factor concern (for example, managed config injection), record the platform mapping in an addendum; the intent stays normative.
 - New documentation tooling (generated references, AI-assisted drafting) enters through the same evidence rules: AI-drafted docs are reviewed like any change (Vol 7, SC-G29), with accuracy owned by the code's maintainers (SE-G41).
 - **Cross-references:** dependency choices - Vol 2; secure coding specifics - Vol 3; build/run/deploy - Vol 4; data access and modeling - Vol 5; messaging and workflows - Vol 6; model/tool integration and agent loops - Vol 7; system-level structural design - Vol 8; delivery practice - Vol 9; quality gates - Vol 10; frontend and UI engineering - Vol 11; precedence and protocol - Vol 0.
+- Identifier collision resolution (2026-12): duplicate anti-pattern IDs found in the library audit were renumbered per the charter's additive rules (Vol 0, Section 3.4): SE-A1 Catch-and-log-and-continue → SE-A10; SE-A1 Contract leakage → SE-A11; SE-A2 Chatty interfaces → SE-A12; SE-A1 Shotgun debugging → SE-A13; SE-A2 Heisen-fix → SE-A14. SE-A1 (Clever one-liners) and SE-A2 (God objects) retain their original identifiers.

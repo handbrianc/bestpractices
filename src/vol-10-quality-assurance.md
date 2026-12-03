@@ -57,7 +57,7 @@ BDD extends TDD by writing the behavioral specification first, in a shared human
 # 4. Defect Management
 
 - **QA-G7** Every defect has a lifecycle with recorded state (new, triaged, in-progress, verified, closed) and every closed defect links its verifying test (SE-G17).
-- **QA-G8** Severity measures user impact; priority measures fix urgency; both are assigned in triage by named owners with SLAs by severity tier (SC-G27 pattern applied to defects: actively-exploitable/sev-1 within days, sev-2 within the sprint, others batched).
+- **QA-G8** Severity measures user impact; priority measures fix urgency; both are assigned in triage by named owners with SLAs by severity tier (SC-G27 pattern applied to defects: actively-exploitable/sev-1 within days, sev-2 within the sprint, high within a policy window, the rest batched).
 - **QA-G9** Defect escape analysis runs on cadence: where did defects originate, where should they have been caught, and which gate/phase upgrade prevents the class - individual findings feed systemic prevention (Vol 1, Section 5.3 blameless discipline).
 - **QA-A1 - The defect graveyard.** A backlog of stale tickets nobody triages, decaying into noise. Remedy: triage cadence with owners and SLAs (QA-G8); anything older than policy is re-triaged or closed with rationale.
 - **QA-A2 - Test-the-ticket QA.** Verifiers manually re-checking what an automated test already proves. Reserve human verification for judgment (exploratory, UAT, acceptance) - automation covers the repeatable (CH-P3).

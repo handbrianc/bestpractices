@@ -71,7 +71,7 @@ Kubernetes is the representative instance of a declarative, API-driven runtime; 
 
 ## 5.2 Platform Hygiene
 
-- Namespace-per-team/service boundary with resource quotas and network policies default-deny; admission policy (schema validation, security context, provenance verification) enforced platform-wide, not per-team folklore.
+- **IR-G39** Namespace-per-team/service boundary with resource quotas and network policies default-deny; admission policy (schema validation, security context, provenance verification) enforced platform-wide, not per-team folklore.
 - Autoscaling (HPA/VPA or equivalents) tuned from load tests, not guesses; scale-out is exercised before it is needed (Vol 1, factor 8).
 - Cluster upgrades are routine, scheduled, and rehearsed in a staging cluster; addon and API-version deprecations are tracked as dependency risk (Vol 2 cadence applied to platform).
 - Node hygiene: minimal host OS, automated patching cadence, taints for specialized workloads (GPU, memory-optimized), and consolidation ratio measured against cost.
@@ -113,14 +113,14 @@ Virtualization remains the substrate under most clouds, clusters, and CI runners
 
 - **IR-P8 - Reliability is an engineering objective with a budget, not an aspiration.** Define SLOs from user-visible symptoms (availability, latency, correctness), compute the error budget, and let the budget arbitrate feature velocity versus stability work (Vol 0 precedence ladder operationalized).
 - **IR-G25** Every service has an owner (team), an SLO document, a dashboard of its SLIs, and an on-call rotation with a runbook per alert.
-- Alerts fire on symptoms users would feel, with action-oriented runbooks; alerts on causes (CPU, disk) are informational; a page that has no runbook action is deleted or fixed.
+- Alerts fire on symptoms users would feel, with action-oriented runbooks (canonical alerting statement: IR-G36); alerts on causes (CPU, disk) are informational; a page that has no runbook action is deleted or fixed.
 
 ## 8.2 Failure Engineering
 
 - **IR-G26** Failure domains are explicit: regions, zones, clusters, nodes, processes. Every Tier 0-1 service states which domains it survives losing and proves it by game days (rehearsed failure injection).
 - **IR-G27** Timeouts, retries with backoff and jitter, circuit breakers, and load shedding are standard issue at every network boundary; retries are idempotency-aware (SE-G11) and never stack blindly across layers (retry storms are an outage pattern).
 - Backpressure over collapse: when overloaded, reject or queue work deliberately with visible degradation, never accept everything and fail everything (CH-P9).
-- Backup and restore: backups are scheduled, encrypted, access-controlled, and - crucially - **restored on a cadence to verify** (SC-G24 extended to all stateful infrastructure); RTO/RPO are stated per service and drilled.
+- **IR-G38** Backup and restore: backups are scheduled, encrypted, access-controlled, and - crucially - **restored on a cadence to verify** (SC-G42 applied to all stateful infrastructure); RTO/RPO are stated per service and drilled.
 - Capacity drills and chaos experiments run in controlled windows against staging or canaried production; findings become engineering work, not folklore.
 
 ## 8.3 Observability Baseline
@@ -152,7 +152,7 @@ Section 8.3 defines the minimum per-service observability payload; this section 
 - [ ] IR-C4 Images: minimal base pinned by digest, non-root, read-only where feasible, SBOM attached, no `latest` (IR-G9, IR-G10, IR-G12, IR-G13).
 - [ ] IR-C5 Workload resources (requests/limits, probes, grace periods, disruption budgets) set from data, not defaults (IR-G15, IR-G16, IR-G18).
 - [ ] IR-C6 Rollout is progressive with automated rollback criteria (IR-G17).
-- [ ] IR-C7 Network policies default-deny; workloads run under scoped identities (IR-G18 namespace rules; SC-G21, SC-G22).
+- [ ] IR-C7 Network policies default-deny; workloads run under scoped identities (IR-G39; SC-G21, SC-G22).
 - [ ] IR-C8 Stateful placement respects failure domains and backup integration (IR-G20).
 - [ ] IR-C9 SLOs, dashboards, runbooks, and on-call wiring exist or are updated for anything newly operationally significant (IR-G25, IR-G28).
 - [ ] IR-C10 Failure behavior: timeouts, bounded idempotent retries, circuit breaking present at new boundaries (IR-G27).

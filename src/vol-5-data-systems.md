@@ -18,7 +18,7 @@ This volume governs databases and data: operational support for data stores, rel
 
 ## 2.2 Backup, Recovery, and Continuity
 
-- **DA-G5** Backups are scheduled, encrypted, access-controlled, and **restore-tested on a recurring cadence**; a backup that has never been restored is a rumor (SC-G24, Vol 4 IR-G26).
+- **DA-G5** Backups are scheduled, encrypted, access-controlled, and **restore-tested on a recurring cadence**; a backup that has never been restored is a rumor (SC-G42, Vol 4 IR-G38).
 - **DA-G6** RPO/RTO are stated per store and verified by drill; replication lag is measured and factored into the RPO claim.
 - Point-in-time recovery is enabled where the engine supports it; destructive operations (bulk updates, drops) run behind safeguards: transaction scoping, row-count assertions, dry-run plans, and a mandatory review for production.
 - **DA-A1 - The untested restore.** Backup jobs green for years; the first real restore fails. Remedy: DA-G5 cadence, automated restore verification into a sandbox.

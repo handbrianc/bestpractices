@@ -68,7 +68,7 @@ A log-based stream is an **append-only, ordered, durable, replayable record of e
 
 ## 4.1 The Delivery Continuum
 
-- **EV-P6 - Choose delivery semantics per flow, explicitly.** At-least-once (with idempotent processing) is the workhorse; at-most-once suits loss-tolerant telemetry; effectively-exonce requires transactional sinks. "The platform will handle it" is not a semantic.
+- **EV-P6 - Choose delivery semantics per flow, explicitly.** At-least-once (with idempotent processing) is the workhorse; at-most-once suits loss-tolerant telemetry; effectively-exactly-once requires transactional sinks. "The platform will handle it" is not a semantic.
 - **EV-G13** Every producing and consuming path states its delivery guarantee, its duplicate-handling strategy, and its loss tolerance; unstated defaults are prohibited in design reviews.
 - Retries use backoff with jitter and bounded attempts before DLQ (IR-G27, SE-G13 at the messaging layer); retry storms are designed against - cap retries and add circuit breaking for failing consumers.
 - **EV-G14** Transactions spanning database writes and event publication use the **transactional outbox** pattern: write state and event in the same database transaction; a relay publishes from the outbox. Dual-write without outbox silently loses events under partial failure and is prohibited for flows where loss matters (DA-G13, EV-G9 combined).

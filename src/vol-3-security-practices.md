@@ -87,7 +87,7 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 - **SC-G23** Every administrative access path is logged, session-recorded where feasible, and passes through MFA; standing privileged access is replaced by just-in-time elevation with approval and expiry.
 - **SC-G24** Hosts, images, and runtimes are hardened baselines: minimal images, non-root users, read-only filesystems where possible, and no interactive shells in production images (Vol 4 details the runtime implementation).
 - **SC-G25** Security events (auth failures, privilege changes, policy denials, secret access anomalies) are logged to protected, append-only storage with integrity guarantees; the logging pipeline itself is part of the threat model.
-- Backups and recovery data are protected like production: access-controlled, encrypted, regularly restored-and-verified, and isolated from the credentials that could destroy both primaries and backups (ransomware resilience).
+- **SC-G42** Backups and recovery data are protected like production: access-controlled, encrypted, regularly restored-and-verified, and isolated from the credentials that could destroy both primaries and backups (ransomware resilience).
 - Third-party integrations (SaaS, vendors, agents) receive scoped, revocable, monitored credentials; integration scope is re-reviewed on cadence (Vol 2 ownership applies).
 
 ## 4.1 Agent Identities at Fleet Scale
@@ -107,7 +107,7 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 # 6. Incident Readiness
 
 - **SC-G28** Every Tier 0-1 system has a rehearsed security incident procedure: detection sources, on-call roles, containment options, evidence preservation, and communication templates; unpracticed procedures fail under stress.
-- Containment first, forensics second: isolate affected systems, rotate exposed credentials, and revoke sessions before deep analysis.
+- **SC-G43** Containment first, forensics second: isolate affected systems, rotate exposed credentials, and revoke sessions before deep analysis.
 - Preserve evidence with integrity (snapshots, timestamped logs, write-once storage); analysis happens on copies.
 - Post-incident: blameless review (Vol 1, Section 5.3) feeding systemic fixes, control improvements, and detection rules; track remediation to closure with owners and dates.
 - Exercise the full loop periodically: tabletop scenarios for realistic attack classes (credential compromise, supply-chain compromise, data exposure, AI-specific abuse in Vol 7).

@@ -96,8 +96,8 @@ An SBOM is a machine-readable inventory of every component in a software artifac
 
 ## 6.3 SBOM Quality Risks
 
-- **DS-A1 - Shelf-ware SBOM.** Generated once for compliance and never consulted. Remedy: wire SBOMs into the vulnerability ingestion loop (Section 8) and CI gates.
-- **DS-A2 - Stale SBOM.** Generated at adoption but not refreshed per build; versions drift from reality. Remedy: generate per build and diff against the previous release.
+- **DS-A7 - Shelf-ware SBOM.** Generated once for compliance and never consulted. Remedy: wire SBOMs into the vulnerability ingestion loop (Section 8) and CI gates.
+- **DS-A8 - Stale SBOM.** Generated at adoption but not refreshed per build; versions drift from reality. Remedy: generate per build and diff against the previous release.
 - **DS-A3 - Incomplete SBOM.** Missing transitive, native, or system-level components (OS packages in images, bundled runtimes). Remedy: generators that image-scan or enumerate system packages, verified against known test fixtures.
 - **DS-A4 - Trust without verification.** Accepting a vendor SBOM unverified. Remedy: spot-check against the artifact; mismatch raises a provenance incident.
 
@@ -117,7 +117,7 @@ The dependency supply chain has well-known attack classes; controls are generic 
 # 8. Vulnerability Management for Dependencies
 
 - **DS-G24** Every production dependency set is continuously scanned; findings are triaged by exploitability and exposure, not by CVSS score alone.
-- **DS-G25** Remediation SLAs by exposure: actively exploited vulnerabilities in Tier 0 dependencies are mitigated within days; other criticals within the sprint; lows are batched. SLAs are measured and reported.
+- **DS-G25** Remediation SLAs for dependency vulnerabilities follow the canonical table in SC-G27 (Vol 3); the dependency-specific delta: an actively exploited vulnerability in a Tier 0 dependency is the canonical "days" case, and low-severity findings are batched. SLAs are measured and reported per SC-G27.
 - "Not affected" conclusions are documented with the reasoning (vulnerable function not reachable, configuration not enabled) - so the conclusion is auditable when the exploit understanding changes.
 - When no fixed version exists: assess exposure, apply compensating controls (WAF rules, feature flags disabling the path, isolation), record an exception with expiry, and track upstream.
 - Feeds and scanner noise grow without curation; tune for the estate's actual languages and runtimes, and deduplicate by component, not by alert.
@@ -127,7 +127,7 @@ The dependency supply chain has well-known attack classes; controls are generic 
 Models and datasets are dependencies and inherit the whole of this volume - plus their own risk classes.
 
 - **DS-G26** Models adopted into production have an adoption record: origin, version/digest, license, intended use, known limitations, and evaluation results on our tasks (cross Vol 7).
-- **DS-G27** Model artifacts are pinned by digest or versioned release; "latest" is not a version (CH-G7 in spirit; reproducibility).
+- **DS-G27** Model artifacts are pinned by digest or versioned release; "latest" is not a version (DS-G18 applied to model artifacts; reproducibility).
 - **DS-G28** Datasets used for fine-tuning, evaluation, or RAG corpora are inventoried with source, license, PII status, and known-bias notes (CH-G9; cross Vol 7).
 - Model hub content is untrusted input: scan for malicious serialization payloads, verify checksums, and treat model cards as vendor claims (cross Vol 3, Vol 7).
 - Supply-chain poisoning applies to models: hijacked or typosquatted model names exist; apply the same verify-before-trust discipline as packages (DS-G18).
@@ -149,3 +149,4 @@ Models and datasets are dependencies and inherit the whole of this volume - plus
 
 - New registry types, new artifact classes (WASM modules, plugins, policy bundles, agent skills), and new attestation formats extend Sections 6-7 additively; the verify-before-trust intent is constant.
 - **Cross-references:** secure handling of untrusted dependencies at runtime - Vol 3; build/CI placement of these controls - Vol 4; code-level use of dependencies - Vol 1; model-specific selection and evaluation - Vol 7; technology selection as an architectural decision - Vol 8; supply-chain gates in pipelines - Vol 10; pipeline security - Vol 9; frontend dependency risk - Vol 11, Section 4.
+- Identifier collision resolution (2026-12): duplicate anti-pattern IDs found in the library audit were renumbered per the charter's additive rules (Vol 0, Section 3.4): DS-A1 Shelf-ware SBOM → DS-A7; DS-A2 Stale SBOM → DS-A8. DS-A1 (Resume-driven dependencies) and DS-A2 (Novelty adoption) retain their original identifiers.
