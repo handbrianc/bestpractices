@@ -8,21 +8,23 @@ A compilation of IT best practices, primarily in Markdown. This is a
 documentation-first repository: the "product" is versioned Markdown content,
 not application code. There is no build step.
 
-The core content is a **seventeen-volume engineering-principles series**:
+The core content is a **twenty-volume engineering-principles series**:
 `vol-0-charter.md` is the governing document (statement classes, identifier
 scheme, precedence ladder, agent adherence protocol); volumes 1-11 cover
 software engineering, dependencies/supply chain, security, infrastructure,
 data systems, eventing/workflow, AI-native engineering, architecture,
 delivery/operations, quality assurance, and frontend/UI; volume 12 covers
 the dark factory (the agentic software factory); volumes 13-16 are companion
-planning-practice research reports (advisory, preserved verbatim).
+planning-practice research reports (advisory, preserved verbatim); volumes
+17-19 are the AI practice deep-dives of Vol 7's Sections 5, 4, and 3
+(agentic engineering, context engineering, and prompt engineering practice).
 
 ## Repository layout
 
 - `src/` — the best-practice documents. One topic per file, kebab-case
   filenames (e.g. `backup-and-restore.md`). Every document starts with an
   `# Title` and a one-paragraph summary. The volume series lives here as
-  `vol-N-<topic>.md` (N = 0-16); the series' own capability spec is
+  `vol-N-<topic>.md` (N = 0-19); the series' own capability spec is
   `openspec/specs/best-practices-library/spec.md`.
 - `openspec/` — OpenSpec workspace (spec-driven schema, configured in
   `openspec/config.yaml`):
@@ -51,7 +53,10 @@ Per `vol-0-charter.md` Section 7: before a task, map it to volumes and load
 them - code changes → Vol 1; library/package changes → Vol 2; auth, data, or
 external input → Vol 3; deployment/infrastructure/environment → Vol 4;
 schema/query work → Vol 5; messaging/scheduling → Vol 6; model/prompt/tool/
-agent/judgment-gate work → Vol 7; system boundaries or structural decisions → Vol 8;
+agent/judgment-gate work → Vol 7, plus the matching practice deep-dive
+(agent architecture/orchestration/harness/tools → Vol 17; context
+assembly/compaction/retrieval/memory → Vol 18; prompt authoring/templates/
+prompt ops → Vol 19); system boundaries or structural decisions → Vol 8;
 pipeline/GitOps/platform/PR-review-process/on-call process → Vol 9; test strategy/quality
 gates → Vol 10; any user-facing surface → Vol 11; dark-factory/agentic-pipeline
 work, change atomicity/apply order → Vol 12; requirements/epic/story/HCD/solution-architecture method
