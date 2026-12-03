@@ -118,7 +118,7 @@ The pipeline is the *enforcement point* of this whole volume: every statement ab
   2. **Merge gate** (every PR): full unit + integration suites, dependency/SBOM policy (DS-G15, DS-G20), IaC policy checks (IR-G1), coverage delta on changed code, preview-environment smoke (Vol 9, Section 4).
   3. **Artifact gate** (before promotion): image scan, SBOM generation and diff (Vol 2, Section 6.2), provenance attestation (DS-G21), sign verification (IR-G13).
   4. **Deploy gate** (to each environment): integration/E2E subset, performance smoke against budget (QA-G13), progressive-delivery analysis with automated rollback criteria (IR-G17).
-  5. **Release gate** (Tier 0-1): release checklist evidence, rollback rehearsal current (OP-C3), error-budget status (OP-G17), UAT sign-off where applicable.
+  5. **Release gate** (Tier 0-1): release checklist evidence, rollback rehearsal current (OP-C3), error-budget status (OP-G17), UAT sign-off where applicable; where provisioned, the gate's evaluation is triaged by a judgment-model gate (Vol 9, OP-G29) that focuses the human sign-off and never replaces it.
 - **QA-G17** Gate policy is explicit per gate: blocking vs advisory, thresholds, and bypass rules (who may bypass, with what record and expiry - Vol 0, Section 3.3); silent advisory-creep (warnings nobody reads) is the anti-pattern that hollows out gates.
 - **QA-G18** Fast feedback is a designed property: commit-gate duration is budgeted (minutes, not hours), achieved by test selection (run affected tests first), parallelization, and caching - a slow pipeline teaches developers to batch commits and bypass gates (the opposite of CH-P10).
 
