@@ -1,5 +1,3 @@
-R E S E A R C H R E P O R T · S O L U T I O N A R C H I T E C T U R E 
-
 # **From Epic to Enterprise-Ready Solution** 
 
 Best practices for taking epics and stories through technical design and solution architecture — and the non-functional requirements needed to operationalize the result at enterprise scale. 
@@ -52,9 +50,7 @@ Key findings from the research:
 
 
 
-Compiled from public best-practice sources 
 
-Page 2 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -73,9 +69,7 @@ Research Report · October 2026
 
 
 
-Compiled from public best-practice sources 
 
-Page 3 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -123,9 +117,7 @@ The architecture must stay traceable to the epic's benefit hypothesis. If the MV
 
 
 
-Compiled from public best-practice sources 
 
-Page 4 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -140,9 +132,7 @@ Research Report · October 2026
 
 
 
-Compiled from public best-practice sources 
 
-Page 5 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -174,9 +164,7 @@ Synthesis of the researched practices yields a seven-step workflow, executed as 
 
 
 
-Compiled from public best-practice sources 
 
-Page 6 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -193,9 +181,7 @@ Research Report · October 2026
 
 
 
-Compiled from public best-practice sources 
 
-Page 7 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -241,9 +227,7 @@ SAFe's guidance: architecture delivered as **"just enough runway"** — the tech
 
 **ENABLER CATEGORY TYPICAL CONTENT** 
 
-Compiled from public best-practice sources 
 
-Page 8 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -292,9 +276,7 @@ Modern practice (reflected in current SAD best-practice guides and the C4 model)
 
 
 
-Compiled from public best-practice sources 
 
-Page 9 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -306,9 +288,7 @@ Research Report · October 2026
 
 
 
-Compiled from public best-practice sources 
 
-Page 10 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -345,9 +325,7 @@ Structural design decisions are the ones hardest to reverse, so they need a shar
 
 
 
-Compiled from public best-practice sources 
 
-Page 11 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -385,9 +363,7 @@ At the architecture scale these extend into the modular pillars: **coupling** �
 
 Studying how teams actually succeed with microservices, Martin Fowler observed: "Almost all the successful microservice stories have started with a monolith that got too big and was broken up. Almost all the cases where I've heard of a system that was built as a microservice system from scratch, it has ended up in serious 
 
-Compiled from public best-practice sources 
 
-Page 12 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -427,9 +403,7 @@ The **twelve-factor app** is a methodology for building software-as-a-service ap
 
 
 
-Compiled from public best-practice sources 
 
-Page 13 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -452,9 +426,7 @@ Research Report · October 2026
 
 Step 3 (design + ADRs) applies 5.2 and 5.5–5.6: trade-off analysis over the driving –ilities (5.1), boundaries from bounded contexts (5.4), Conway-conscious team design (5.5), monolith-first as the default heuristic [S9]. Step 6 (decomposition) applies 7.3 at component level. Step 7 (operationalize) treats the twelve factors [S10] as the minimum conformance bar for any service that claims horizontal scalability, portability, or dev/prod parity — three of the NFR categories in Section 9. 
 
-Compiled from public best-practice sources 
 
-Page 14 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -488,9 +460,7 @@ Technical work competes with features for the same capacity, so it needs its own
 
 
 
-Compiled from public best-practice sources 
 
-Page 15 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -532,9 +502,7 @@ Prioritization also decides _process weight_ . OpenSpec's own guidance is blunt:
 
 
 
-Compiled from public best-practice sources 
 
-Page 16 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -565,9 +533,7 @@ OpenSpec is a lightweight, open-source spec-driven development CLI whose premise
 
 **Deltas, not documents.** Changes are specified as **ADDED / MODIFIED / REMOVED** deltas against only the requirements a change touches — never a full-system rewrite. That is what keeps ceremony proportional to the increment, and it is why OpenSpec is brownfield-first: "you never document your whole application before getting value, you just document the slice each real change touches" [S17]. This is the same just-enoughrunway posture as Section 4.3 and the same immutable-record discipline as the ADR log (Section 4.2). 
 
-Compiled from public best-practice sources 
 
-Page 17 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -587,9 +553,7 @@ Research Report · October 2026
 
 Step 5 of the workflow (Section 3) applies this section: WSJF/RICE/MoSCoW over the decomposed candidates (6.1), debt-register items scored per quadrant (6.2), the gate sequence of 6.3, spec-worthiness filtering (6.4), and OpenSpec change folders as the committed unit (6.5). The workflow gates table (Section 3.1) gains a "Prioritize" exit gate, and Appendix C provides the combined scoring sheet. 
 
-Compiled from public best-practice sources 
 
-Page 18 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -632,9 +596,7 @@ Kanban is "a method for defining, managing, and improving services that deliver 
 
 
 
-Compiled from public best-practice sources 
 
-Page 19 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -664,9 +626,7 @@ Kanban characterizes how an item's value decays with delay using four archetypes
 
 When estimating cost of delay is difficult — typical for intangible items such as risk reduction, exploration, and option creation — knowing the CoD archetype is often sufficient to guide selection and queuing decisions 
 
-Compiled from public best-practice sources 
 
-Page 20 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -710,9 +670,7 @@ Kanban distinguishes four service levels [S18]:
 
 
 
-Compiled from public best-practice sources 
 
-Page 21 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -745,9 +703,7 @@ Since the harness is being built in-house, the correct artifact is a **requireme
 
 **DETAIL & RATIONALE** 
 
-Compiled from public best-practice sources 
 
-Page 22 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -773,9 +729,7 @@ Research Report · October 2026
 
 
 
-Compiled from public best-practice sources 
 
-Page 23 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -785,9 +739,7 @@ Research Report · October 2026
 
 Step 5 (prioritize) ends at the options pool; the **Replenishment Meeting** is where ranked items cross the commitment point [S18]. Step 6 (decompose) creates the work items, each carrying a class of service (7.3) and inheriting the epic's NFR criteria (Section 8.3). Step 7 (operate) runs on WIP limits (7.2), cadences (7.5), and flow metrics; OpenSpec apply/verify states (Section 6.5) are the kanban system's in-flight columns, and archiving is the delivery point. STATIK (7.6) is how each new service designs its own system; the Litmus Test (7.6) and Appendix D measure how far the harness has come. 
 
-Compiled from public best-practice sources 
 
-Page 24 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -833,9 +785,7 @@ Compatibility: works in Chrome, Safari, Firefox; mobile responsive [S5]
 
 - 
 
-Compiled from public best-practice sources 
 
-Page 25 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -877,9 +827,7 @@ Each story then adds its own specific criteria on top of the inherited epic-leve
 
 
 
-Compiled from public best-practice sources 
 
-Page 26 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -917,9 +865,7 @@ ISO/IEC 25010:2023 formalizes the internationally recognized NFR taxonomy across
 
 - **Little's Law** (N = λ × R) is the joint-feasibility check: 500 concurrent users at 200 ms requires ≥ 2,500 req/s; infrastructure sustaining only 1,200 req/s will queue requests and degrade latency [S3]. 
 
-Compiled from public best-practice sources 
 
-Page 27 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -963,9 +909,7 @@ Each additional nine multiplies infrastructure cost and operational complexity; 
 
 Moving 99.9% → 99.99% shrinks the monthly downtime budget from 43.8 minutes to 4.38 minutes — which changes the architecture from "a single redundant pair" to **multi-region active-active with automated failover, health-check intervals under 10 s, and zero-downtime deployment pipelines** . For most B2B SaaS, 99.9% offers the better cost-to-reliability ratio; reserve four nines for payment processing, healthcare, or systems where downtime has regulatory or safety consequences. Vendor SLA defaults: cloud infrastructure 99.99% with crossregion failover ≤ 30 s; SaaS 99.9% with regional redundancy and failover ≤ 5 min; hybrid combined 99.95% [S4]. 
 
-Compiled from public best-practice sources 
 
-Page 28 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1014,9 +958,7 @@ Research Report · October 2026
 
 - Audit-log retention ≥ 12 months with export capability, or per regulation (HIPAA etc.) [S4]. 
 
-Compiled from public best-practice sources 
 
-Page 29 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1070,9 +1012,7 @@ Research Report · October 2026
 
 - data-import formats for migration in. 
 
-Compiled from public best-practice sources 
 
-Page 30 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1112,9 +1052,7 @@ Research Report · October 2026
 
 
 
-Compiled from public best-practice sources 
 
-Page 31 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1122,9 +1060,7 @@ Research Report · October 2026
 
 movement; hybridcapable backups 
 
-Compiled from public best-practice sources 
 
-Page 32 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1182,9 +1118,7 @@ Review Cadence: [How often this NFR is re-validated]
 
 
 
-Compiled from public best-practice sources 
 
-Page 33 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1226,9 +1160,7 @@ Elicitation questions that surface NFRs early [S3]: "What's the highest concurre
 
 
 
-Compiled from public best-practice sources 
 
-Page 34 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1266,9 +1198,7 @@ DORA's research: "developers should get feedback from [acceptance and performanc
 
 - **Automate the gate:** the pipeline build fails automatically if any criterion is violated, "preventing unvalidated code from reaching production" [S3]. Full-scale NFR validation (peak load, soak, stress) runs on a scheduled cadence — weekly or per release train — not per sprint [S3]. 
 
-Compiled from public best-practice sources 
 
-Page 35 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1315,9 +1245,7 @@ Beyond per-epic NFRs, enterprise-scale operation requires organizational machine
 
 - **Docs-as-code:** SAD, ADRs, NFR registers, and runbooks versioned in the repository and reviewed in pull requests [S6][S7]. 
 
-Compiled from public best-practice sources 
 
-Page 36 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1331,9 +1259,7 @@ Research Report · October 2026
 
 - **Onboarding & training:** intuitive UIs plus user training as an on-prem NFR default [S4]; architect/BA enablement on the NFR translation method [S3]. 
 
-Compiled from public best-practice sources 
 
-Page 37 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1368,9 +1294,7 @@ Research Report · October 2026
 
 
 
-Compiled from public best-practice sources 
 
-Page 38 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1414,9 +1338,7 @@ Research Report · October 2026
 
 17. **[S17]** Fission AI — _OpenSpec._ Spec-driven development CLI (npm <mark>`@fission-ai/openspec` )</mark> : change-centric specs as deltas (ADDED/MODIFIED/REMOVED); artifacts proposal.md, delta specs/, optional design.md, tasks.md; loop / 
 
-Compiled from public best-practice sources 
 
-Page 39 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1428,9 +1350,7 @@ opsx:explore → propose → apply → verify → archive; archiving merges delt
 
 **Works cited within [S3]:** ISO/IEC 25010:2023 (product quality model); Gomez, A., _Building Quality Software: 4 Engineering-Centric Techniques_ , CMU Software Engineering Institute (2024); DORA, _Continuous Integration_ capability research; Jones, C., Wilkes, J., Murphy, N., & Smith, C., _Site Reliability Engineering_ , Ch. 4 "Service Level Objectives," Google/O'Reilly (2017). Within [S6]: Richards, M. & Ford, N., _Fundamentals of Software Architecture_ (2020). 
 
-Compiled from public best-practice sources 
 
-Page 40 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1472,9 +1392,7 @@ Structured elicitation beats open-ended conversation. Ask stakeholders these que
 
 
 
-Compiled from public best-practice sources 
 
-Page 41 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1491,9 +1409,7 @@ Score each candidate increment on one line; sequence by the gate order of Sectio
 
 **Reading the sheet:** WSJF ranks the portfolio queue [S13]; RICE cross-checks item economics [S14]; the debt column forces quadrant classification before any debt work is scheduled [S16]; OpenSpec readiness decides process weight per item [S17]; MoSCoW guards the increment's scope (Must-have ≤ 60%) [S15]. **Tiebreakers, in order:** compliance dates → live SLO/error-budget state → dependencies of higher-ranked items → table-stakes commitments [S14]. Any override of the arithmetic is recorded with its reason on the item itself [S14]. 
 
-Compiled from public best-practice sources 
 
-Page 42 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1534,9 +1450,7 @@ Condensed from Section 7.7. A requirement is done when the harness enforces it b
 
 - **Method maturity:** walk the four Litmus Test questions [S18] — management behavior, customer interface, customer contract, business model — and evidence the highest one the harness can enable. 
 
-Compiled from public best-practice sources 
 
-Page 43 of 44 
 
 From Epic to Enterprise-Ready Solution 
 
@@ -1544,7 +1458,5 @@ Research Report · October 2026
 
 End of report. Statements tagged **practice** reflect widely accepted industry practice synthesized by this report beyond the cited sources; all other findings trace to [S1]–[S18]; structure, principles, prioritization, and flow derive from [S9]–[S18]. 
 
-Compiled from public best-practice sources 
 
-Page 44 of 44 
 

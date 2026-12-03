@@ -1,5 +1,3 @@
-**B E S T- P R A C T I C E S R E S E A R C H R E P O RT** 
-
 # **From Vague Requirements to Well-Defined Epics** 
 
 A collated synthesis of field-proven practices — story mapping, outcome framing, example mapping, and disciplined story slicing — for turning ambiguous application requests into buildable, testable work. 
@@ -33,9 +31,7 @@ The sources collated here agree on a pipeline that can be summarised in seven st
 
 **The single most transferable idea.** Every cited author insists that **stories must be vertical slices** — each one cutting through the whole stack (interface, logic, data) to deliver an increment of user-recognisable value. Bill Wake's cake metaphor makes the reason vivid: a story split by technical layer serves the customer only a layer of the cake; a vertical slice serves the essence of the whole cake. Vague epics become defined by slicing through their complexity, not by describing their layers in more detail. 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 2 of 18 
 
 ## **1  Why Requirements Start Vague — and Why That Is Normal** 
 
@@ -61,9 +57,7 @@ The sources converge on three costs: **rework** (vague epic descriptions "cause 
 
 **Anti-pattern to name explicitly with stakeholders:** the "requirements phase" that attempts to convert one vague statement into one exhaustive document before any feedback. The collated best practice replaces it with a _pipeline of progressively smaller, progressively better-evidenced questions_ (Sections 3–9). 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 3 of 18 
 
 ## **2  First Principles: What "Well-Defined" Actually Means** 
 
@@ -94,9 +88,7 @@ Ron Jeffries' three Cs, restated by Cohn, define the anatomy of a story and expo
 
 A vague epic is, in this framing, an item that has only a card and no agreed conversation or confirmation. "Defining" it means adding the other two — through the techniques in Sections 6–8 — _not_ through longer cards. 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 4 of 18 
 
 ### **2.3  What a user story is (and is not)** 
 
@@ -124,9 +116,7 @@ Every cited framework places a light, shared articulation of _why_ ahead of back
 
 Pichler's five-section board is deliberately minimal — "the simplest thing that could possibly work" for capturing vision and strategy: 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 5 of 18 
 
 |**Section**|**What it holds**|**Vagueness it removes**|
 |---|---|---|
@@ -155,9 +145,7 @@ Impact mapping structures the same outcome-first thinking as a mind map across f
 
 Adzic's site summarises the intent: impact maps "help delivery teams and stakeholders visualise roadmaps, explain how deliverables connect to user needs, and communicate how user outcomes relate to higher level organisational goals" — and, critically, "expose hidden assumptions". The 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 6 of 18 
 
 impact map's **What** level is the bridge into the epic layer: each defensible deliverable becomes one or more candidate epics (Section 4.2). Note Adzic's framing: an impact map is _the reasoning behind_ a roadmap, not the roadmap itself. 
 
@@ -190,9 +178,7 @@ When the exercise reveals an activity, the group has found an **epic** . Because
 
 Collating the epic guidance across sources (Atlassian's agile guide, Aha!, monday.com, upGrad, Cohn) yields a consistent checklist for a _well-defined_ epic: 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 7 of 18 
 
 |**Attribute**|**Requirement**|
 |---|---|
@@ -228,9 +214,7 @@ Patton's original argument explains why mapping is more than a visual aid — it
 
 - **Poor explanation.** A prioritised list cannot answer a stakeholder's question "what does the system do?" His image: "we pull all the leaves off the tree and load them into a leaf bag — then cut down the tree… A flat backlog is a bag of context-free mulch." Keeping the epics/activities visible _is_ the context. 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 8 of 18 
 
 - **Missing-scope anxiety.** With a stack of cards "I always walk away with the nagging feeling that there's something I'm missing." The map's narrative structure exposes gaps ("users often say: you've missed a couple steps here"). 
 
@@ -256,9 +240,7 @@ Page 8 of 18
 
 Patton's field reports are explicit about the mechanism: walking the assembled map with a user surfaces "you've missed a couple of steps here"; annotating pain points and opportunities converts opinion into observed reality; and a compliance officer corrected his card granularity within an hour of learning the convention — she "could tell me that the thing she was doing in the system wasn't as big as I thought it was". The map turns vague intent into a _negotiable, reviewable artefact_ whose gaps are visible to everyone, including the business. 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 9 of 18 
 
 **Epic↔map linkage.** The backbone's header cards are the epics; the columns beneath them are the stories each epic will decompose into; the first release line defines each epic's first thin slice. A story map therefore does double duty: it is the _output check_ on epic definition (does each epic have a place in the user's narrative?) and the _input engine_ for story slicing (Section 6). Zimmermann's analysis agrees: splitting by workflow step populates the horizontal dimension, while the other splitting patterns fill the vertical detail dimension. 
 
@@ -268,9 +250,7 @@ Page 9 of 18
 
 Richard Lawrence (Agile For All / Humanizing Work) catalogued the patterns teams actually use, in a flowchart downloaded "hundreds of thousands of times". Collated with his worked examples: 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 10 of 18 
 
 |**#**|**Pattern**|**How it works**|**Example (from Lawrence)**|
 |---|---|---|---|
@@ -286,9 +266,7 @@ Page 10 of 18
 
 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 11 of 18 
 
 **The meta-pattern.** Lawrence distils all nine into one move: **find the core complexity and reduce the variations to one** . Identify the part most likely to surprise you (often human preferences/behaviour, or a new integration); list the variations (rules, user types, interfaces, data); then carve a single complete slice through the complex part. "This approach works particularly well for the first slice of a new thing because it goes straight for the core complexity and avoids anything else that would make the work bigger." 
 
@@ -314,9 +292,7 @@ Cohn's bottom line: "almost every story can be split with one of five techniques
 
 2. **Choose the split that produces more equally sized small stories.** Turning an 8 into four 2s beats producing a 5 and a 3: the product owner gains finer prioritisation freedom. Expect to experiment: "it may take a few tries to find the pattern that best fits the story." 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 12 of 18 
 
 ## **7  Step 5 — Example Mapping: Killing the Residual Vagueness** 
 
@@ -347,9 +323,7 @@ Slicing produces small stories; example mapping (Matt Wynne, Cucumber, 2015) pro
 
 - **Rules are slicing fault lines.** "You'll find that rules make natural fault lines for slicing your story… try to feel comfortable deferring as much as possible" — focus on the core, add sophistication later. This directly links example mapping back to Step 4. 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 13 of 18 
 
 ### **7.3  From examples to executable criteria (Gherkin)** 
 
@@ -379,9 +353,7 @@ Lawrence maps Dave Snowden's Cynefin domains onto slicing strategy, warning agai
 
 **Implication for epic definition:** an epic whose domain is genuinely complex should be defined by its _first slice_ and its learning questions, not by a full story list written on day one. This is consistent with Patton's walking-skeleton-first and with Wake's note that a team may need to split off a time-boxed spike simply to become estimable. 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 14 of 18 
 
 ### **8.1  Learning the skill deliberately** 
 
@@ -407,9 +379,7 @@ Two more pitfalls from the broader literature: don't invent "data entry methods,
 
 Bringing the sources together as one operating rhythm (a reasonable default; adapt names to your tooling, per Cohn's "don't fight your tool"): 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 15 of 18 
 
 |**Stage**|**Activity**|**Output artefact**|**Exit condition**<br>**(vagueness gone**<br>**when…)**|
 |---|---|---|---|
@@ -432,9 +402,7 @@ A composite example tracing the pipeline on a single vague request, using only t
 
 "Managers keep asking for better reporting in the app." 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 16 of 18 
 
 #### **A. Frame** 
 
@@ -464,9 +432,7 @@ The vague sentence became: one bounded epic with an outcome and success signal, 
 
 Primary sources (read in depth for this report): 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 17 of 18 
 
 - **[1]** Patton, J. — _The New User Story Backlog is a Map_ (2008, updated 2023). jpattonassociates.com/the-new-backlog 
 
@@ -498,7 +464,5 @@ Page 17 of 18
 
 Supporting context: Geoffrey Moore's product-vision template (as popularised in product-management curricula), Cockburn's walking skeleton, Snowden's Cynefin, Wake's "Twenty Ways to Split Stories", Cohn's SPIDR poster and Story Critic (AI-assisted backlog critique), and the Standish CHAOS attribution as cited within the impact-mapping literature. Quotations in this report are drawn verbatim or closely paraphrased from sources [1]–[12]; attributions are given inline. This document is a research synthesis for internal use; original articles remain the property of their authors. 
 
-From Vague to Defined — Best-Practices Report 
 
-Page 18 of 18 
 

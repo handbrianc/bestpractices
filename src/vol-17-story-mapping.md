@@ -1,5 +1,3 @@
-A G I L E P L A N N I N G P R A C T I C E S E R I E S 
-
 # **Story Mapping for Epics: Best Practices for Breaking Down Big Work in Software Development** 
 
 A research collation of leading industry guidance on user story mapping — what it is, why flat backlogs fail, how to turn epics into sprintable, value-sliced stories, and the pitfalls to avoid. 
@@ -39,9 +37,7 @@ Story mapping's natural upstream partner is human-centered design: journey mappi
 
 A story map is a two-dimensional visual representation of the actions a user performs to achieve a goal. The first dimension runs horizontally across the map, showing the **sequence** of steps a user takes from left to right. The second runs vertically, showing **alternatives** — variations, exceptions, details, and additional stories under each step [12]. The result is a shared picture in which the team can see sequence, alternatives, gaps, priorities, and possible releases more easily than from a flat backlog [12]. 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 2 of 17 
 
 ### **2.2 Vocabulary: backbone, activities, steps, narrative** 
 
@@ -81,9 +77,7 @@ Jeff Patton's critique of the flat backlog remains the touchstone [11]:
 
 - **It cannot confirm completeness.** Given a stack of cards, teams retain "the nagging feeling that there's something I'm missing," and are frequently blindsided by overlooked functionality when scoping new software [11]. 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 3 of 17 
 
 - **Release planning from a flat list is miserable.** Backlogs of 120+ stories make item-byitem in/out release decisions tedious and low-quality — "some of the most miserable hours of my life have been spent sitting in meetings with groups prioritizing their backlog" [11]. 
 
@@ -111,9 +105,7 @@ Key distinctions and best practices [4][11]:
 
 - **Not everything is a story.** Technical work (infrastructure, security, debt) should not be forced into story form; use technical backlog items, spikes, chores, or tasks where story form does not fit [4][7]. 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 4 of 17 
 
 - **Stories are not tasks.** Stories describe useful outcomes from the perspective of someone who benefits; tasks are the work the team performs to deliver the outcome [4]. If a candidate item has no user value, make it a task under a story [6]. 
 
@@ -141,9 +133,7 @@ Break each activity into the concrete steps (tasks) users perform, then decompos
 
 With themes and stories in place, rank stories vertically within each column — the most important at the top [1][12]. Map how users flow through the product left to right; with multiple 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 5 of 17 
 
 personas, map different scenarios per persona. Stacking stories this way helps teams decide which stories are vital versus less important to delivering a delightful experience [1]. 
 
@@ -159,9 +149,7 @@ Group stories into sprints and releases by drawing horizontal lines across the m
 
 Practitioner guidance details three core decomposition strategies plus a seven-step working method [6]: 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 6 of 17 
 
 ### **6.1 Three core slicing strategies** 
 
@@ -198,9 +186,7 @@ Page 6 of 17
 
 When decomposing, acceptance criteria cascade: epic-level criteria (e.g., browser support, mobile responsiveness, performance targets, WCAG 2.1 AA accessibility) apply to every story; story-level criteria add story-specific detail on top [6]. 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 7 of 17 
 
 ## **7. Prioritization and Release Slicing** 
 
@@ -224,9 +210,7 @@ Organize releases around timeboxes (e.g., quarterly) rather than feature complet
 
 Weigh user value and pain points, business objectives, technical dependencies, risk reduction, and learning opportunities when ranking stories [7]. When scheduling into sprints, consider criticality, urgency, and effort against team capacity and prior velocity; push stories that cannot fit to the next sprint [1]. 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 8 of 17 
 
 ### **7.6 MVP framing** 
 
@@ -258,9 +242,7 @@ Story mapping is a team sport [7]. Include the Scrum team: the product owner (wh
 
 - **Timebox the workshop** — for example, 90–120 minutes for a facilitated backbone-to-slices session [7]. 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 9 of 17 
 
 ## **9. Common Pitfalls and Anti-Patterns** 
 
@@ -280,9 +262,7 @@ Page 9 of 17
 
 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 10 of 17 
 
 |**Pitfall / anti-pattern**|**What goes wrong**|**Best-practice response**|
 |---|---|---|
@@ -320,9 +300,7 @@ How do you know story mapping is working? Track leading and lagging indicators [
 
 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 11 of 17 
 
 ## **12. Quick-Reference Checklist** 
 
@@ -422,9 +400,7 @@ Page 11 of 17
 
 - Roadmap derived from the map — a discussion artifact, not a fixed plan [12] 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 12 of 17 
 
 - Slices reviewed with stakeholders; MVP viability validated [7] 
 
@@ -473,9 +449,7 @@ The vocabulary aligns almost one-to-one [13]:
 
 The operational model connecting the two is **dual-track development** : discovery runs ahead of delivery in a continuous loop, with validated insight flowing into the delivery backlog as stories [13]. In the 18F methods library, user stories appear in the **Decide** phase — the formal handoff point where research artifacts become delivery artifacts (see the companion report, _HumanCentered Design: Best Practices_ , Sections 5 and 20). 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 13 of 17 
 
 ## **14. From Atomic User Stories to OpenSpec Proposals** 
 
@@ -523,9 +497,7 @@ The AI writes these; the human reviews the plan "before any code is written" [14
 
 An expanded workflow ( <mark>`/opsx:new` ,</mark> <mark>`/opsx:continue`</mark> , <mark>`/opsx:ff` ,</mark> <mark>`/opsx:verify` ,</mark> <mark>`/opsx:bulkarchive` ,</mark> <mark>`/opsx:onboard` )</mark> is selectable via <mark>`openspec config profile` ;</mark> for teams, **Stores** (beta) host the same <mark>`openspec/`</mark> shape in a repository of its own, so a cross-repo feature has one plan that every coding agent and every team can read [14]. 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 14 of 17 
 
 ### **14.3 The atomicity match: story → proposal** 
 
@@ -554,9 +526,7 @@ _Figure 1. The extended pipeline: story mapping decomposes the epic into atomic,
 
 - **One story, one proposal, one archive.** If a change folder grows beyond a sprint's work, the story was not atomic — return to the decomposition strategies of Section 6 and split [6] [14]. 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 15 of 17 
 
 - **Keep the specs base curated.** The archived <mark>`openspec/specs/`</mark> tree is the accumulated truth of what the system does — the durable artifact that Patton's map-as-radiator and backlog hygiene point toward; review it during refinement [11][14]. 
 
@@ -580,9 +550,7 @@ Page 15 of 17
 
 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 16 of 17 
 
 |14|github.com/Fission-AI/OpenSpec —|Spec-driven development for AI assistants: explore → propose|
 |---|---|---|
@@ -594,7 +562,5 @@ Page 16 of 17
 
 **Retrieval notes.** All sources were retrieved on 8 October 2026 except [13], retrieved 9 October 2026. Source [2] (CPO Club) returned a Cloudflare bot-verification page and could not be read directly. Sources [3] and [10] are Mountain Goat Software blog URLs that now return 404/ redirects; their content is carried by the live guide at [12]. Source [5], Jeff Patton's story-map PDF, returned 404 at compile time; its essay content was retrieved from the live equivalent page [11], and [8] confirmed the archive does not hold that PDF. Where a claim in this report rests on the substance of [3], [5], or [10], it is cited through the equivalent live source ([11] or [12]). 
 
-Story Mapping for Epics — Best Practices Report 
 
-Page 17 of 17 
 

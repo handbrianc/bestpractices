@@ -1,5 +1,3 @@
-A G I L E P L A N N I N G P R A C T I C E S E R I E S · V O L U M E I I 
-
 # **Human-Centered Design: Best Practices for Software Development** 
 
 A research collation of leading guidance on human-centered design — definitions and origins, the ISO 9241-210 standard, the four-phase process, the IDEO Field Guide's mindsets and methods, Norman's design principles, Krippendorff's semantics of artifacts, co-creation, usability testing, governance diagnostics, where HCD pays off, and agentic authoring of HCD artifacts via the draw.io MCP server, OpenDesign for agentic UI prototyping and design-system creation, and MCP-capable OpenAPI tooling for API-contract documentation. 
@@ -43,9 +41,7 @@ Eleven facts anchor the best practices in this report:
 
 - **HCD artifacts are now agent-authorable.** The official draw.io MCP server lets an AI agent author flows, journey maps, personas, and service-blueprint diagrams directly from research notes; Section 17 gives the tooling and workflow. 
 
-Human-Centered Design — Best Practices Report 
 
-Page 2 of 25 
 
 - **UI prototyping and design systems move to agentic generation.** OpenDesign — open source (Apache-2.0), local-first, working with OpenCode and 20+ other coding agents — generates real web prototypes bound to a chosen design system, and its MCP server gives the agent grounded design tokens, a design-director protocol, and a critique rubric [13][14][15]. 
 
@@ -69,9 +65,7 @@ HCD separated from its parent discipline during the 1960s and 1970s, acceleratin
 
 - **Touchpoints, front stage, back stage.** A touchpoint is any point of contact between a customer and a service; front-stage parts of a service are visible to the user, back-stage parts are those the provider interacts with but the user never sees — critical distinctions when mapping services [1][3]. 
 
-Human-Centered Design — Best Practices Report 
 
-Page 3 of 25 
 
 ## **3. The ISO 9241-210 Standard: Six Principles** 
 
@@ -106,9 +100,7 @@ Digital.gov's guide series structures HCD as four phases of sequential work that
 
 The process is explicitly cyclical: once a design solution is launched, you measure its effectiveness and continually improve it over time [1][3]. The design-research principle behind the loop is that quickly making and testing small solutions to big problems in quick succession — drawing lessons from each test and revising the next solution accordingly — produces more effective end solutions than launching a single large solution once, without testing [1][3]. 
 
-Human-Centered Design — Best Practices Report 
 
-Page 4 of 25 
 
 ## **5. The Methods Library: Discover, Decide, Make, Validate** 
 
@@ -130,9 +122,7 @@ Note that **user stories appear in the Decide phase** of the 18F library [2] —
 
 The most operationally useful HCD reference is a phase table that pairs methods with outputs and — critically — the dominant failure mode observed at each phase [4]: 
 
-Human-Centered Design — Best Practices Report 
 
-Page 5 of 25 
 
 |**Phase**|**Methods**|**Output**|**Common failure**|
 |---|---|---|---|
@@ -154,9 +144,7 @@ IDEO.org's _Field Guide to Human-Centered Design_ (2015) — the codification of
 
 The Field Guide organizes work into three phases that are "not a linear march" but a loop [4][6]: **Inspiration** (learn directly from people — observe their lives, hear their hopes and desires, get smart on the challenge), **Ideation** (make sense of everything heard, generate lots of ideas, build rough prototypes, share them, and iterate on feedback), and **Implementation** (bring the solution to life and to market — build partnerships, refine the business model, pilot, and monitor impact) [6]. Mapped onto the four-phase model of Section 4 [1][3]: Inspiration ≈ Discovery; Ideation ≈ Design (synthesis, ideation, prototyping); Implementation ≈ Delivery plus Measurement (live prototypes, pilots, monitoring and evaluation) [6]. The Field Guide's engine is the diverge– 
 
-Human-Centered Design — Best Practices Report 
 
-Page 6 of 25 
 
 converge cycle: "going really big and broad during the Ideation phase... but because the goal is to have a big impact in the world, we have to then identify what, among that constellation of ideas, has the best shot at really working" — and repeat [6]. 
 
@@ -189,9 +177,7 @@ HCD is "uniquely situated to arrive at solutions that are desirable, feasible, a
 
 
 
-Human-Centered Design — Best Practices Report 
 
-Page 7 of 25 
 
 |**Method**|**Best-practice detail from the Field Guide [6]**|
 |---|---|
@@ -212,9 +198,7 @@ Page 7 of 25
 
 The Field Guide's case studies demonstrate the full loop [6]: **Vroom** (with the Bezos Family Foundation) turned parent interviews and brain-science framing into design principles such as "speak in the voice of their peers" and "withhold judgment," launched as a national parenting campaign; **Asili** (Democratic Republic of the Congo) used a two-day co-creation workshop with seven community women to design a sustainable health, water, and agriculture business; **Clean Team** (Ghana) progressed through six weeks of Inspiration, seven weeks of Ideation, and a live prototype using off-the-shelf cabin toilets that approximated 80% of the final design before manufacturing. Note also the guide's origin: it is an evolution of the 2011 HCD Toolkit, licensed Creative Commons BY-NC-SA 3.0 [6]. 
 
-Human-Centered Design — Best Practices Report 
 
-Page 8 of 25 
 
 ## **8. Norman's Design Foundations: Affordances, Gulfs, and Four Principles** 
 
@@ -246,9 +230,7 @@ Norman distills the seven-stage structure into four design principles [7]:
 
 3. **Good mappings** — determinable relationships between actions and results, between controls and their effects, and between system state and what is visible. 
 
-Human-Centered Design — Best Practices Report 
 
-Page 9 of 25 
 
 4. **Feedback** — full and continuous feedback about the results of actions. 
 
@@ -272,9 +254,7 @@ This is the theory behind [4]'s observation that ignoring user-assigned meanings
 
 Sanders and Stappers (2008) charted the participatory shift that completes HCD practice: "Designers have been moving increasingly closer to the future users of what they design," and 
 
-Human-Centered Design — Best Practices Report 
 
-Page 10 of 25 
 
 co-designing with users has become the next new thing in the changing landscape of design research [9]. 
 
@@ -296,9 +276,7 @@ Ethnographic research tries to understand how people live their lives. Unlike tr
 
 Personas and archetypes consolidate research into representative users; journey mapping then visualizes the end-to-end experience, exposing the pain points — real or perceived problems customers experience within a system — where design effort should concentrate [1][2][3]. Journey mapping commonly captures the persona's goals, the scenario the map addresses, the high-level journey phases (the backbone), the actions taken within each phase, the emotional ups and downs as the user moves toward their goal, and what the persona is thinking at specific steps — the latter two being what generates empathy and drives design insight [1][2][3]. These artifacts connect directly to story mapping (Section 18), and Section 17 shows how an AI agent can author them directly from research notes via the draw.io MCP server; Sections 18 and 19 extend the agentic loop to UI prototyping, design-system creation, and API-contract documentation. 
 
-Human-Centered Design — Best Practices Report 
 
-Page 11 of 25 
 
 ### **11.3 Ideation disciplines** 
 
@@ -330,9 +308,7 @@ Usability testing means observing users as they attempt to use a product or serv
 
 HCD pays off where the cost of the wrong solution is high and the user's actual behavior diverges from the firm's assumed behavior: healthcare, public services, financial onboarding, and B2B 
 
-Human-Centered Design — Best Practices Report 
 
-Page 12 of 25 
 
 enterprise software all exhibit this gap [4]. The theoretical grounding is Krippendorff's _The Semantic Turn_ : products carry meanings the firm did not put there, and ignoring those meanings is what produces unused features and abandoned flows [4]. 
 
@@ -366,9 +342,7 @@ Because "HCD" is easy to claim and hard to audit, the ISO principles convert nat
 
 4. What proportion of post-launch findings come from **telemetry versus active re-research** , and is the balance right? 
 
-Human-Centered Design — Best Practices Report 
 
-Page 13 of 25 
 
 5. When a vendor proposes HCD work, which of the six principles does the statement of work make **falsifiable rather than rhetorical** ? [4] 
 
@@ -438,9 +412,7 @@ Engagement depth is the leading indicator to watch: projects satisfying the stan
 
 - Design pattern library, wireframes, prototypes in place [2] 
 
-Human-Centered Design — Best Practices Report 
 
-Page 14 of 25 
 
 - Brainstorm rules posted — defer judgment, wild ideas, build on others, go for quantity [6] 
 
@@ -500,9 +472,7 @@ Page 14 of 25
 
 - Use get_director_protocol, recommend_references, and get_critique_rubric as the designreview gate [15] 
 
-Human-Centered Design — Best Practices Report 
 
-Page 15 of 25 
 
 ### **API contracts (OpenAPI-first)** 
 
@@ -539,9 +509,7 @@ The official draw.io MCP server (JGraph) ships four integration approaches [10]:
 
 
 
-Human-Centered Design — Best Practices Report 
 
-Page 16 of 25 
 
 Configuration in OpenCode is a local stdio server under the mcp key [10][12]: 
 
@@ -574,9 +542,7 @@ The tool server exposes five generation and inspection tools [10]:
 
 
 
-Human-Centered Design — Best Practices Report 
 
-Page 17 of 25 
 
 ### **17.3 The agentic workflow across the four phases** 
 
@@ -606,9 +572,7 @@ Iteration is cheap because each generation returns a URL: generate → open in t
 
 draw.io MCP is the agent-authorable diagram layer of the HCD pipeline: it sits upstream of design and prototyping (Penpot) and unmoderated testing (Quant-UX), and it feeds the delivery bridge directly — a draw.io journey map's phases and actions are the raw material of the story-map backbone (Section 18). The combination gives a small team a full agentic loop: research notes in, governed by the fundamentals of Section 14; governed artifacts out; humans spend their hours 
 
-Human-Centered Design — Best Practices Report 
 
-Page 18 of 25 
 
 judging the artifacts rather than drawing them. Sections 18 and 19 extend this agentic layer downstream — real prototypes and design systems (OpenDesign), and the API contract that binds the system together (OpenAPI-first tooling). 
 
@@ -634,9 +598,7 @@ OpenDesign is an open-source (Apache-2.0) "design agent workspace" — a local-f
 
 - **Grounding beyond memory.** The OpenDesign MCP server exposes 1,400+ curated, grounded design systems, so an agent pulls a reference's actual tokens (color, type scale, spacing, layout, motion) and builds from those — "not from memory" [15]. 
 
-Human-Centered Design — Best Practices Report 
 
-Page 19 of 25 
 
 ### **18.3 The OpenDesign MCP server and OpenCode wiring** 
 
@@ -664,9 +626,7 @@ OpenDesign slots between the draw.io diagram layer (Section 17) and high-fidelit
 
 For projects that expose API endpoints, prescribe the contract itself as an agentic artifact: the agent authors and maintains an OpenAPI specification as the source of truth, machines validate it continuously, and both humans and AI tools consume what is generated from it — rendered references, mock servers, and MCP servers. The recommended open-source pipeline, all selfhostable: 
 
-Human-Centered Design — Best Practices Report 
 
-Page 20 of 25 
 
 |**Layer**|**Tool**|**Role in the pipeline**|**Agentic / MCP capability**|
 |---|---|---|---|
@@ -690,9 +650,7 @@ Page 20 of 25
 
 5. **Close the loop internally.** Point openapi-mcp-server at the bundled spec so OpenCode can exercise the API as tools during integration work [19]. 
 
-Human-Centered Design — Best Practices Report 
 
-Page 21 of 25 
 
 ### **19.2 Caveats** 
 
@@ -721,9 +679,7 @@ The vocabulary aligns almost one-to-one (companion source [13]):
 
 The operational model connecting the two is **dual-track development** : discovery runs ahead of delivery in a continuous loop, and validated insight flows into the delivery backlog (companion source [13]). Note also that user stories appear in the **Decide** phase of the 18F methods library — the formal handoff point where research artifacts become delivery artifacts [2]. For the full story-mapping practice — including its Section 14, which formalizes each atomic user story as an OpenSpec change proposal (proposal, delta specs, design, tasks) for spec-driven implementation with AI coding assistants — see the companion report, _Story Mapping for Epics: Best Practices_ . 
 
-Human-Centered Design — Best Practices Report 
 
-Page 22 of 25 
 
 ## **21. Source Register** 
 
@@ -741,9 +697,7 @@ Page 22 of 25
 
 
 
-Human-Centered Design — Best Practices Report 
 
-Page 23 of 25 
 
 |**ID**<br>11|**Source**<br>deepwiki.com — jgraph/drawio-<br>mcp, "The create_diagram Tool"<br>(indexed 7 April 2026; retrieved<br>9 October 2026)|**Contribution**<br>MCP Apps protocol details: create_diagram registration, client-side<br>rendering pipeline, sandbox constraints and workarounds; scope<br>limited to MCP Apps-capable hosts (Claude.ai, VS Code, Cursor)|
 |---|---|---|
@@ -758,13 +712,9 @@ Page 23 of 25
 
 
 
-Human-Centered Design — Best Practices Report 
 
-Page 24 of 25 
 
 **Retrieval notes (supplementary round, 9 October 2026).** The five primary sources [1]–[5] were retrieved 8 October 2026. Of the supplementary works cited in [4], four yielded retrievable content: the IDEO Field Guide was pulled as full preview text from a public mirror after designkit.org (404/403) and its archive mirror returned nothing; Norman and Krippendorff were reconstructed from their full Wikipedia articles after commercial mirrors (WikiWand) blocked access; Sanders & Stappers yielded the abstract and key excerpts via publisher search results after the full-text page served a Cloudflare wall (source [9] is therefore cited only for its abstractlevel claims). Unretrievable at compile time: iso.org/standard/77520 (bot-verification wall) — ISO 9241-210's six principles are cited from [4]'s analysis of the standard, not the standard text itself; and a testing-lab vendor page on ISO 9241-210 returned no substantive content. The Digital.gov series covers the discovery and design phases in depth, with delivery and measurement "may be covered at a later date" [1] — this report supplements those gaps with [4]'s operate-phase guidance and the Field Guide's Implementation-phase methods [6]. Dual-track development and the journey-mapping-to-story-mapping vocabulary alignment referenced in Section 20 come from Industrial Logic, "Journey Mapping to User Story Mapping" (Chang, 2020) — companion source [13] in the story-mapping report's register. Sources [10]–[12] were retrieved on 9 October 2026 to support Section 17 (agentic authoring of HCD artifacts via the draw.io MCP server), added in this revision: the draw.io MCP server documentation and the official mcp-tool-server README [10], the DeepWiki analysis of the MCP App Server's create_diagram tool [11], and the the OpenCode MCPservers documentation [12] (a numbering external to this report's register — the collision with source [13] below is intentional and disambiguated by the "companion" qualifier). Sources [13]– [19] were retrieved on 9 October 2026 to support Sections 18 (OpenDesign for agentic UI prototyping and design-system creation) and 19 (agentic API-contract documentation): the OpenDesign product site [13], an independent Better Stack guide to local, model-agnostic prototyping with Open Design [14], the OpenDesign MCP server documentation [15], the Redocly/ Redoc project documentation [16], Stoplight Prism [17], Scalar's MCP server generator documentation [18], and the robotanica/openapi-mcp-server project [19]. 
 
-Human-Centered Design — Best Practices Report 
 
-Page 25 of 25 
 
