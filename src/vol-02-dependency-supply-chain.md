@@ -9,6 +9,8 @@ This volume governs the selection, adoption, upgrading, and continuous risk asse
 
 ## 2.1 Core Principles
 
+Third-party adoption is the highest-leverage decision in most codebases: a single line of dependency declaration can add more behavior - and more risk - than a thousand lines written in-house. The three principles set the economic stance. DS-P1 makes adoption a decision with a paper trail and an expiry, because the justification that was true at adoption decays silently. DS-P2 corrects the common miscount: risk lives in the aggregate surface and the transitive tree, not in the number of entries in the manifest. DS-P3 shifts evaluation from snapshot to trajectory - where a project is heading predicts risk better than where it stands. The anti-patterns in Section 2.3 (DS-A1, DS-A2) are what happens when any of the three is ignored.
+
 - **DS-P1 - Every dependency is a permanent design decision with a temporary justification.** Adopt for a reason, document the reason, and re-verify the reason on a review cadence.
 - **DS-P2 - Minimize total surface, not package count.** A slightly larger dependency from a trusted, well-maintained source often carries less risk than five small ones; evaluate aggregate surface, maintenance health, and the whole transitive tree.
 - **DS-P3 - The maintenance trajectory predicts the risk.** A project's release cadence, issue responsiveness, and contributor trends forecast its future risk better than its current feature set.
@@ -28,17 +30,24 @@ Before adopting a third-party dependency, evaluate and record:
 - **Alternatives.** At least one credible alternative evaluated and compared; the choice is a decision record, not a default.
 - **Exit plan.** How the system would replace this dependency if it is abandoned or turns hostile (interfaces wrapped, direct usage isolated).
 
+The checklist is recorded evidence, not a quiz to pass: the adoption record of DS-G1 (Section 2.3) is built from these answers, and the tier assigned in Section 3 determines how deeply each is investigated. Two items deserve emphasis because they are the most often skipped and the most valuable later: alternatives - it is the comparison that justifies the choice, not the choice alone - and the exit plan, because every dependency is eventually replaced, abandoned, or turned hostile, and the cost of that day is set by how isolated the usage was made at adoption.
+
 ## 2.3 Selection Guardrails
+
+The guardrails convert evaluation into governance: nothing enters production without a record (DS-G1), every dependency has exactly one owner (DS-G2 - without an owner, upgrades and incident response have no addressee), and maintainer trust is weighted explicitly (DS-G3). The two risk-specialized rules target the sharpest edges. DS-G4 covers code that executes at install time - the npm/PyPI pattern of lifecycle scripts running arbitrary code before any scanner sees it - and DS-G5 extends the full rulebook to vendored and forked code, because copying a dependency does not copy away its risks.
 
 - **DS-G1** No dependency enters the production dependency set without an adoption record: purpose, evaluator, tier, alternatives considered, and review date.
 - **DS-G2** Every dependency has exactly one named owner (person or team) responsible for upgrades and incident response.
 - **DS-G3** Prefer dependencies maintained by foundations, established organizations, or proven maintainers over single-maintainer projects of equal functionality.
 - **DS-G4** Dependencies that fetch or execute code at install time are adopted only with documented justification and compensating controls.
 - **DS-G5** Vendored or forked code inherits all the rules of this volume - fork ownership, upgrade tracking, and vulnerability scanning are explicit.
+- **DS-G30** First-party shared libraries are dependencies like any other: a named owner, a versioned release cadence, an adoption tier (Section 3), and a deprecation path - "we wrote it" removes the supply-chain distance, not the governance; an internal library without an owner or version contract is an external dependency nobody would accept, consumed unknowingly and upgraded never.
 - **DS-A1 - Resume-driven dependencies.** Adopting a heavyweight framework to solve a problem a small library (or the standard library) solves.
 - **DS-A2 - Novelty adoption.** Choosing the newest option for freshness; unproven belongs in Tier 3 experiments (Vol 0, Section 3.2), not critical paths.
 
 # 3. Adoption Tiers
+
+The tier system allocates scarce attention: most dependencies deserve routine care, a few deserve vigilance, and the tier is the mechanism that says which is which. A tier is an operational contract, not a prestige label - it sets the review depth at adoption, the upgrade SLA in Section 4, and the monitoring intensity in production. Tier 0 carries the sharpest obligations because its failure modes are the most expensive: DS-G7 requires the failure analysis at adoption time, when alternatives are still cheap, rather than at 3 a.m. when the framework is down. Re-tiering is the normal consequence of a dependency growing into the load-bearing path; it is a promotion of risk, and it triggers the new tier's obligations immediately.
 
 Classify every dependency into one of four tiers; the tier drives review depth, upgrade speed, and monitoring.
 
@@ -55,6 +64,8 @@ Classify every dependency into one of four tiers; the tier drives review depth, 
 
 ## 4.1 Discipline
 
+Versioning discipline exists for one property: reproducibility. DS-G8 makes the resolved truth recorded and immutable - a build from last year can be rebuilt the same way today - and lockfiles (or ecosystem equivalents) are how that resolution survives team membership and time. DS-G9 distributes upgrade risk across time: many small upgrades are individually testable and collectively manageable, while a year of accumulated upgrades lands as one unattributable mega-change in which every failure has twelve suspects. DS-G10 prices major upgrades as the projects they are. The remaining bullets cover the boundary cases - loose range semantics, upgrade automation, and single-purpose upgrade changes, which is what makes a failure attributable to one dependency (Vol 1, Section 5's diagnosis discipline).
+
 - **DS-G8** Production builds consume locked, immutable versions (lockfiles or equivalent); floating version ranges in production resolve to recorded, reproducible resolutions.
 - **DS-G9** Upgrades are regular and small. Upgrade cadence by tier: Tier 0 at least monthly for patch/minor and within days for security patches; Tier 1 quarterly; Tier 2 opportunistically. Months of accumulated upgrades concentrate risk.
 - **DS-G10** Major-version upgrades carry a decision record: motivation, breaking changes, migration plan, rollback plan, and verification evidence.
@@ -62,13 +73,19 @@ Classify every dependency into one of four tiers; the tier drives review depth, 
 - Automate upgrade proposals where tooling exists (bot-generated PRs with changelog and test runs); automation is reviewed like any other change.
 - Prefer one upgrade at a time; simultaneous unrelated upgrades entangle failure diagnosis (Vol 1, Section 5).
 
+The lockfile trade-off is worth stating plainly: exact pins maximize reproducibility but push every transitive security fix through an explicit upgrade, while trusted ranges pull fixes automatically at the cost of build determinism. DS-G8's resolution is to record the resolved truth regardless - the position on the trade-off becomes a per-ecosystem choice visible in the record, and the lockfile remains the audit trail either way.
+
 ## 4.2 Handling Breaking Changes and Abandonment
+
+Abandonment is a certainty of schedule, not a possibility of chance: projects die, maintainers burn out, companies are acquired, licenses flip. The statements here convert that certainty from a crisis into a managed event. DS-G11 defines the trigger - silence beyond the review window - and the three honest responses: replacement plan, budgeted fork, or documented risk. DS-G12 sets the escalation for the Tier 0 case: running unmaintained code on the critical path is an exception with a named owner and an expiry date (Vol 0, Section 3.3), not a default. The final bullet guards against the reflex response - the replacement must pass the same Section 2.2 evaluation, because ecosystem positions have shifted since the original adoption.
 
 - **DS-G11** A dependency that becomes unmaintained (no releases or no maintainer response beyond the review window) is flagged: plan a replacement, budget a fork, or accept documented risk with compensating controls.
 - **DS-G12** Replacement or fork evaluation precedes security acceptance: running unmaintained code in Tier 0 paths requires a named risk owner and an expiry date (CH exception rules, Vol 0, Section 3.3).
 - Before reaching for a new dependency to replace an abandoned one, re-run the selection evaluation (Section 2.2) - ecosystem positions shift.
 
 # 5. Licensing and Legal Hygiene
+
+Licensing is the supply-chain risk class whose failure is legal rather than operational, and it fails the way security failures do: silently, until an audit, a distribution deal, or an acquisition surfaces it. The statements build a paper trail at adoption (DS-G13), track the obligations that linkage and distribution patterns trigger (DS-G14 - copyleft terms attach differently to static linking, dynamic linking, and network service use, which is why architectural changes re-open the question), and set the default posture (DS-L1: permissive unless reviewed otherwise). The last bullet is the frequently missed one: a license can change under you. Widely used projects have re-licensed from permissive to source-available terms, and every downstream consumer inherited a new legal position without changing a line of code - which is why a license flip is treated as a supply-chain event with the same urgency as a vulnerability.
 
 - **DS-G13** Every production dependency's license is recorded at adoption; licenses incompatible with distribution or commercial terms require legal review before use.
 - **DS-G14** Copyleft obligations are inventoried when triggered by linking or distribution patterns; the method of linkage changes obligations, so re-check on major architectural changes.
@@ -81,6 +98,8 @@ An SBOM is a machine-readable inventory of every component in a software artifac
 
 ## 6.1 Generation and Coverage
 
+Generation is a build-time byproduct, not a document: DS-G15's requirement that the SBOM be produced by the build is what keeps it from becoming shelf-ware, because a hand-maintained inventory is stale the day after it is written. The remaining bullets close the classic coverage gaps - transitive closure (DS-G16), standard interchange formats, first-party components, and attachment to the release record so provenance stays provable later.
+
 - **DS-G15** Every production artifact - application package, container image, and embedded system build - has a generated SBOM at build time, not hand-maintained.
 - **DS-G16** SBOMs cover the full transitive closure; a bill that lists only direct dependencies understates exposure.
 - Generate in a standard format (SPDX or CycloneDX are the durable choices) - interchangeability matters more than the specific dialect.
@@ -89,12 +108,16 @@ An SBOM is a machine-readable inventory of every component in a software artifac
 
 ## 6.2 Consumption and Operational Use
 
+An SBOM pays for itself only when it is consumed, and this section is where that happens. The canonical scenario: a critical vulnerability is disclosed in a widely used JSON parser late on a Friday. With SBOMs wired into the estate, the affected-version question is one query (DS-G17) and the response is scoped by exposure analysis - component present versus component reachable - before emergency effort is spent. Without them, the same question is days of grepping lockfiles across services, with the answer arriving after the patch window has closed. The remaining bullets extend the same inventory beyond vulnerabilities: verifying vendor claims, and detecting license drift and unauthorized components between builds.
+
 - **DS-G17** On any new vulnerability disclosure, the affected-version question is answered by SBOM lookup across the estate, not by manual grepping of lockfiles.
 - Map SBOMs to deployed instances; "vulnerable component exists" is not "vulnerable component is running" - exposure analysis distinguishes the two before spending emergency effort.
 - Ingest vendor and partner SBOMs where provided; treat them as claims to verify against observed artifacts, not as truth.
 - Use SBOMs to detect license drift, unauthorized components, and unexpected additions between builds.
 
 ## 6.3 SBOM Quality Risks
+
+These four anti-patterns are the standard biography of an SBOM program: generated, shelved, staled, and trusted. Each names a gap between having an SBOM and being able to answer questions with one.
 
 - **DS-A7 - Shelf-ware SBOM.** Generated once for compliance and never consulted. Remedy: wire SBOMs into the vulnerability ingestion loop (Section 8) and CI gates.
 - **DS-A8 - Stale SBOM.** Generated at adoption but not refreshed per build; versions drift from reality. Remedy: generate per build and diff against the previous release.
@@ -105,16 +128,31 @@ An SBOM is a machine-readable inventory of every component in a software artifac
 
 The dependency supply chain has well-known attack classes; controls are generic even where the tools are specific.
 
+Naming the classes is worth the space, because each control below answers a specific attack and a control applied without knowing its attack is ritual rather than defense. The classes: typosquatting and dependency confusion plant lookalike packages where resolvers will find them first; compromised maintainer credentials publish poisoned versions of legitimate packages; install-time hooks execute attacker code during a routine install; build-pipeline compromise poisons everything downstream of the build; and mutable tags substitute content after trust has been granted. npm, PyPI, and container registries are representative instances of the underlying pattern - any ecosystem where a name resolves to executable content is attackable in all of these ways.
+
+| Attack class | Typical mechanism | Primary control |
+| --- | --- | --- |
+| Typosquatting / dependency confusion | Lookalike name published where resolvers find it first | DS-G19 internal mirror and allowlist; DS-A5 verify-before-trust |
+| Compromised maintainer credentials | Poisoned version pushed from a legitimate account | DS-G20 scan-and-quarantine; DS-G21 provenance |
+| Install-time code execution | Lifecycle script runs during a routine install | DS-G4 adoption scrutiny; DS-G22 hook control |
+| Mutable tag substitution | Tag re-pointed to different content after trust is granted | DS-G18 digest or signature pinning |
+| CI pipeline compromise | Untrusted input flows into privileged build steps | DS-G23 pipeline review rigor; DS-A6 trust separation |
+
+DS-G20's discover-then-block ordering carries an economics worth stating: blocking first turns every scanner delay into a delivery delay and trains teams to bypass the mirror, while discovering first with quarantine keeps the honest path fast and contains the payload until the scan clears it. The trade mirrors the precedence ladder (Vol 0, Section 3.1): estate safety is preserved by containment plus scan speed, not by making the honest path slow enough that people route around it.
+
 - **DS-G18** Artifacts are pulled from trusted, verified sources only: pinned by cryptographically verifiable digests or signatures where the registry supports it; version tags alone are mutable claims.
 - **DS-G19** CI builds resolve dependencies only through an internal proxy or mirror; direct registry access from build and production environments is prohibited or tightly allowlisted.
 - **DS-G20** Dependencies entering the build are scanned for known vulnerabilities and malware; new versions are quarantined until scanned (discover-then-block, not block-then-discover).
 - **DS-G21** Build provenance is recorded and verifiable: what source revision produced this artifact, with which dependencies, through which pipeline (attestations where supported).
 - **DS-G22** Install-time and runtime code-execution hooks from dependencies are treated as high risk: control them, monitor them, and prefer builds that can disable them.
 - **DS-G23** Changes to CI pipeline definitions and build tooling are reviewed with the same rigor as production code; the pipeline is part of the supply chain (its compromise poisons everything downstream).
+- **DS-G29** Build-time and development dependencies never ship: the production artifact carries only its runtime dependencies - build tools, test frameworks, type stubs, and dev utilities are excluded from the artifact, its image layers, and its install surface - because every dependency shipped is attack surface, license exposure, and SBOM noise that guards nothing (CH-P5's minimum-surface rule applied to the artifact).
 - **DS-A5 - Trust-by-download.** Assuming a package named like a popular one, or with a plausible README, is legitimate. Verify repository linkage, maintainer history, and download provenance for anything new.
 - **DS-A6 - Confused deputy in CI.** Pipelines that accept untrusted input (PR titles, branch names, artifact metadata) into privileged steps. Separate trust boundaries inside CI.
 
 # 8. Vulnerability Management for Dependencies
+
+Scanning is easy; triage is the discipline. Continuous scanning (DS-G24) produces a stream whose default state is noise, and an uncurated stream trains its consumers to ignore it - at which point the one critical finding is missed among thousands of low-value ones. Hence the triage rules: rank by exploitability and exposure rather than CVSS score alone (a known-exploited vulnerability catalog is the representative instance of this ranking), document every not-affected conclusion so it survives changing exploit understanding, and apply compensating controls with a recorded exception when no fixed version exists (Vol 0, Section 3.3). The SLAs themselves are owned by SC-G27 (Vol 3); DS-G25 adds only the dependency-specific calibration. Feed curation - tuning to the estate's actual languages and runtimes, deduplicating by component rather than by alert - is standing maintenance, and it is what keeps the stream signal-bearing.
 
 - **DS-G24** Every production dependency set is continuously scanned; findings are triaged by exploitability and exposure, not by CVSS score alone.
 - **DS-G25** Remediation SLAs for dependency vulnerabilities follow the canonical table in SC-G27 (Vol 3); the dependency-specific delta: an actively exploited vulnerability in a Tier 0 dependency is the canonical "days" case, and low-severity findings are batched. SLAs are measured and reported per SC-G27.
@@ -125,6 +163,8 @@ The dependency supply chain has well-known attack classes; controls are generic 
 # 9. AI Models, Datasets, and Model Hubs as Dependencies
 
 Models and datasets are dependencies and inherit the whole of this volume - plus their own risk classes.
+
+Models earn their own section because they are dependencies with properties packages lack: multi-gigabyte opaque binaries that cannot be diffed or meaningfully code-reviewed, distributed through hubs whose metadata can be spoofed like any registry, and serialized in formats that execute code on load - pickle-style deserialization is the representative instance - which makes hub content untrusted input in the full CH-G4 sense, not merely a large download. The typosquatting and name-hijacking risks of Section 7 apply unchanged, and datasets add a further surface of their own: their PII content and bias profile are supply-chain properties, inherited by everything trained or evaluated on them.
 
 - **DS-G26** Models adopted into production have an adoption record: origin, version/digest, license, intended use, known limitations, and evaluation results on our tasks (cross Vol 7).
 - **DS-G27** Model artifacts are pinned by digest or versioned release; "latest" is not a version (DS-G18 applied to model artifacts; reproducibility).

@@ -7,7 +7,11 @@ This volume governs security as an engineering property across the software life
 
 # 2. Secure Development Lifecycle
 
+Security defects are cheapest while designs are fluid and ruinously expensive after launch, so this section governs the lifecycle rather than a point-in-time check. It carries the volume's slowest-moving layer: the design principles every control below assumes (Section 2.1), the guardrails that make security a standing part of how change is produced rather than an inspection at the end (Section 2.2), and the legal and regulatory obligations that arrive from outside the team yet carry engineering standing all the same (Section 2.3). The failure trajectory these statements prevent is the familiar one - security deferred to "before launch", then shipped as a checklist nobody measured.
+
 ## 2.1 Principles
+
+Four principles carry the volume; every guardrail below is an application of one of them. **SC-P1** sets the economics - controls are designed in while the design can still change. **SC-P2** and **SC-P3** answer the two standing questions of any attack surface: trust nothing by network location, and assume any single control can be bypassed. **SC-P4** is what keeps both affordable - a minimized surface and least-privilege access shrink the number of boundaries that need defending in the first place.
 
 - **SC-P1 - Security is a design property, not a review checkbox.** Threats are considered when the design is fluid; controls are cheapest there and nearly free compared to retrofit.
 - **SC-P2 - Zero trust.** No request is trusted by network location. Every call - internal or external, human or machine - is authenticated, authorized, and logged.
@@ -16,11 +20,15 @@ This volume governs security as an engineering property across the software life
 
 ## 2.2 Lifecycle Guardrails
 
+The guardrails wire the principles into the path change actually takes. **SC-G1** puts a threat model at the moment of design, while entry points and trust boundaries are still decisions; **SC-G2** converts the findings into testable requirements; **SC-G3** places human review where judgment is needed; **SC-G4** automates the rest and blocks merge on failure. The sequence matters: automation cannot reason about a design that was never threat-modeled, and review without testable requirements degrades into taste.
+
 - **SC-G1** Every design for a new externally reachable surface (API, event topic, job, tool, agent) includes a threat model: assets, actors, entry points, trust boundaries, and mitigations. Scale the model to the risk tier (Vol 0, Section 3.2).
 - **SC-G2** Security requirements are stated like functional requirements: testable, owned, and verifiable. "Secure" without a test is a wish.
 - **SC-G3** Security review is a standing part of definition-of-done for changes touching auth, data, money, external input, or privileged actions; reviewers of such changes state explicitly that they examined the security posture.
 - **SC-G4** Security tooling (SAST, secret scanning, dependency scanning, IaC scanning) runs in CI on every change; failures block merge; suppression of a finding requires a documented reason, an owner, and an expiry (Vol 0, Section 3.3).
 - **SC-A1 - Security theater.** Controls that exist to pass audits but do not change attacker outcomes (obsolete scanners nobody reads, passwords rotated on paper). Measure control effectiveness, not control existence.
+
+**SC-A1** is the audit of this machinery: controls are judged by whether they change attacker outcomes, not by whether they exist. A threat model that is never revisited and a scanner whose suppressions have no owners are **SC-A1** in miniature - the machinery present, the protection absent.
 
 ## 2.3 Legal, Privacy, and Compliance Requirements
 
@@ -34,25 +42,48 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 
 # 3. Code-Level Risk Mitigation
 
+Where Section 2 governs how security work is organized, this section governs the code-level defects that actually cause breaches. The subsections follow a request through the system in order: untrusted input enters (Section 3.1), data is rendered or composed into new contexts on the way out (Section 3.2), the caller is authenticated (Section 3.3) and authorized (Section 3.4), secrets and sensitive data move through the middle (Sections 3.5 and 3.6), and whatever slipped past the earlier rules is closed off by default posture (Section 3.7). Each subsection targets a defect class that recurs on every industry list of top vulnerabilities - injection, broken access control, leaked credentials - which is the point: these are not exotic failures but ordinary ones, prevented rule by rule.
+
 ## 3.1 Untrusted Input and Injection
+
+Injection is the archetypal boundary failure: data crosses from an untrusted context into a context that interprets it - as SQL, as shell, as a template, as a path - and carries semantics it was never meant to carry. The statements handle the four ways this happens: validation and canonicalization reject malformed input before it spreads (**SC-G5**); parameterized construction makes data structurally unable to alter a command, the property that kills the whole injection family (**SC-G6**); path handling applies the same discipline to filesystems (**SC-G7**); and deserialization of executable formats is treated as code execution because that is what those formats are.
 
 - **SC-G5** All external input is untrusted (CH-G4): validate type, length, range, format, and character set at the boundary; reject early with a safe error; canonicalize before validating (multiple encodings defeat naive filters).
 - **SC-G6** Data commands (queries, shell, interpreted formats, template engines) are constructed from parameterized or typed interfaces, never by concatenating untrusted text into commands. This single rule eliminates the classic injection family (SQL, command, LDAP, template, path) wherever it is honestly applied.
 - **SC-G7** File and path handling: derive paths from allowlisted roots, reject traversal patterns, and never trust client-supplied filenames for storage decisions.
 - Deserialization of untrusted data is treated as arbitrary code execution risk until proven otherwise: prefer safe formats (structured, schema-validated) over executable serialization formats across trust boundaries.
 
+The distinction **SC-G6** draws - structure fixed by the interface, data carried as values - is easiest to see in miniature (representative pseudo-code, not a language):
+
+```text
+# Data concatenated into the command: input changes what runs
+q = "SELECT * FROM users WHERE id = " + input
+
+# Structure fixed first: input can only ever be a value
+q = prepare("SELECT * FROM users WHERE id = ?")
+q.bind(input)
+```
+
+The second form is not clever escaping - it removes the channel through which input could carry semantics at all.
+
 ## 3.2 Output Encoding and Contexts
+
+Validation controls what enters; encoding controls what the same data means where it lands. A single value - a product name containing a quote character, a comment containing a URL - is inert as text and executable as markup, script, or a query fragment. **SC-G8** makes the destination context the decision: each boundary re-interprets the bytes, so each needs its own encoding. The framework bullet is the practical corollary - templating engines escape one context by default, and the escape hatches that bypass them are where the defects concentrate.
 
 - **SC-G8** Encode output for the context it enters (HTML, attribute, JavaScript, URL, SQL, shell, header). One encoder does not fit all contexts; know which boundary you are crossing.
 - Framework auto-escaping is a default, not a guarantee: raw/unsafe escapes require justification at review.
 
 ## 3.3 Authentication and Session Management
 
+Authentication is the control the rest of the system trusts; when it fails, every downstream check still runs - it just runs for the attacker. That asymmetry is why this subsection is conservative where others allow judgment. Established protocols and vetted libraries (**SC-G9**) exist because authentication protocols fail in subtle, hard-to-detect ways; bounded token lifetime and validated claims (**SC-G10**) exist because a session is a standing grant that must be able to expire; and the crypto prohibition exists because primitives fail invisibly to their authors - a broken hash or a misused cipher looks exactly like a working one from the outside.
+
 - **SC-G9** Authentication uses established, reviewed mechanisms: standard protocols and vetted libraries, MFA for privileged access, and modern password policy (length and breach screening over composition rituals).
 - **SC-G10** Session and token lifetime is bounded; revocation is real (state or short validity windows); tokens carry audience and issuer claims and are validated for all three.
 - Never roll your own crypto primitives or protocol variants; use vetted implementations and keep them current (Vol 2 tiers apply with extra scrutiny for crypto dependencies).
 
 ## 3.4 Authorization
+
+Authorization decides what an authenticated identity may do, and it is where real-world breaches concentrate - not because the concept is hard, but because object-level checks are per-resource work that is easy to skip. The statements defend in layers: enforcement lives server-side at the resource boundary on every request (**SC-G11**); policy defaults to deny, so missing rules fail closed (**SC-G12**); and every access verifies the actor's right to the specific object requested (**SC-G13**). The classic failure is the record endpoint that checks "is the caller logged in" but never "does the caller own this record" - invisible to happy-path testing, trivially exploited by changing an identifier in the URL, and exactly the defect the closing preference for negative tests exists to catch.
 
 - **SC-G11** Authorization is enforced server-side at the resource boundary on every request, from a centralized policy point - never inferred from UI state, hidden endpoints, or client-held flags.
 - **SC-G12** Default is deny (CH-G10): missing policy means no access; permissions are additive, explicit, and reviewed.
@@ -61,12 +92,17 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 
 ## 3.5 Secrets and Key Management
 
+Every other control in this volume ultimately rests on credentials, so the rules here are the strictest. They divide the problem four ways: where secrets may live (**SC-G14**), how exposure is detected (**SC-G15**), how keys are governed (**SC-G16**), and where leaks actually happen - the logging bullet's error paths, stack traces, and model contexts rather than the source review. One mechanism explains the sharpest rule: version control preserves everything ever committed, so a secret deleted from the current revision survives in history. Rotation is the only real remedy, which is why **SC-G15** treats historical findings as exposed rather than fixed.
+
 - **SC-G14** Secrets (credentials, keys, tokens, connection strings) live only in a managed secrets system: injected at runtime, short-lived where possible, rotated on schedule and on suspicion. Never in source, config files, images, tickets, logs, or AI prompts (CH-G3).
+- **SC-G45** The managed secrets system is selected against stated criteria, not adopted by default: auditability of every access, support for rotation without application downtime, per-consumer least privilege, break-glass recovery that is itself dual-controlled, and availability under incident conditions - a secrets store that cannot restore access during an outage is a single point of failure for the entire estate (SC-G14 presumes this selection happened).
 - **SC-G15** Secret scanning runs on all repositories and CI; historical findings are treated as exposed and rotated, not deleted.
 - **SC-G16** Cryptographic key handling: generation in vetted libraries or hardware/managed KMS, separation of duties for master keys, documented rotation and revocation, and prohibition of hardcoded keys anywhere including tests and fixtures.
 - Logging and error paths are audited for secret leakage: stack traces, debug dumps, and model contexts are common leak channels (SE-G14, Vol 7).
 
 ## 3.6 Data Protection
+
+Data protection runs the security argument over time rather than per request: the same record must be handled correctly from collection through storage, logging, retention, and destruction. Classification comes first (**SC-G17**) because every downstream decision keys off it - handling rules, encryption scope, retention class, who may see what - and unclassified data gets whatever handling its container happens to have. Encryption (**SC-G18**) protects the copies that exist; minimization (**SC-G19**, CH-G9) shrinks the number of copies worth protecting; and the retention bullet enforces the shrink mechanically, on the theory that policy documents do not delete data - expiry jobs do.
 
 - **SC-G17** Data is classified (public / internal / confidential / regulated) before processing; handling rules follow the class, and regulated classes carry the strictest transport, storage, retention, and access rules.
 - **SC-G18** Encrypt sensitive data in transit (modern TLS, verified peer) and at rest (managed keys); encrypt-in-use for the small set of workloads where the data's exposure demands it.
@@ -75,12 +111,16 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 
 ## 3.7 Safe Defaults and Hardening
 
+This subsection closes the loop around everything above: whatever slips past validation, encoding, authorization, or secrets discipline meets a posture that fails closed. **SC-G20** supplies the mechanism - risk is opt-in and reviewed, so the shipped state of any system is the safe state. The remaining bullets govern the residual surface: error messages that inform users without briefing attackers, rate limits that make bulk abuse expensive, and the hygiene rule behind "dead surface is attack surface" - an unused endpoint, account, or package is a door nobody is watching, and it is removed under the same review discipline as live surface.
+
 - **SC-G20** Ship with secure defaults: auth on, TLS on, debug off, verbose errors off, restrictive CORS, minimal headers; enabling risk is always an explicit, reviewed action (CH-G10).
 - Error messages serve the user, not the attacker: no stack traces, paths, versions, or queries in external-facing errors; rich diagnostics go to internal observability (SE-G7 tension resolved by audience separation).
 - Rate-limit and throttle externally reachable surfaces; unauthenticated endpoints get the strictest limits.
 - Dependency and runtime hygiene: current supported versions only (Vol 2); remove unused packages, endpoints, accounts, and features - dead surface is attack surface.
 
 # 4. Infrastructure Security Practices
+
+Sections 2 and 3 secured the code; this section secures the system the code runs in, where a failure's blast radius is measured in environments rather than requests. The statements move from the network inward to the workload: segmentation with default-deny zones (**SC-G21**), identity replacing network location as the perimeter (**SC-G22**), hardened administrative paths (**SC-G23**), hardened runtimes (**SC-G24**), protected security logging (**SC-G25**), backups defended as production assets (**SC-G42**), and scoped credentials for third-party integrations. The reasoning behind the identity-first shift is blast-radius arithmetic: on a flat network with static keys, one phished credential or one compromised pod is total compromise, while short-lived workload identities bound the same failure to a single credential's lifetime.
 
 - **SC-G21** Network segmentation follows least privilege: default-deny between zones, explicit allows for known flows, no flat networks; administrative surfaces are unreachable from the public internet.
 - **SC-G22** Identity is the perimeter: machine identities (workload identities, service accounts) authenticate with short-lived credentials; long-lived static cloud keys are phased out and banned for new systems.
@@ -92,11 +132,15 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 
 ## 4.1 Agent Identities at Fleet Scale
 
+Agentic systems multiply machine identities - one per agent class, each acting across pipeline stages, tools, and MCP servers - and the statements here extend **SC-G22**'s identity-first perimeter to that fleet. Lifecycle management (**SC-G37**) makes rotation and revocation work at fleet granularity: the registry binding identity to agent class to owner to scope is what lets revocation propagate in minutes rather than at the next audit. Per-stage scoping (**SC-G38**) is blast-radius control inside the pipeline: an agent holding only build-stage credentials cannot turn a build-stage compromise into a release-stage incident. Agent-to-agent calls (**SC-G39**) apply zero trust at the newest trust boundary - one agent's word about another is never proof; verification is server-side.
+
 - **SC-G37** Agent identities are lifecycle-managed at fleet scale: each agent class has an identity with issuance, scheduled and on-compromise rotation, and revocation that propagates to all its tools and MCP servers within minutes; a fleet registry binds identity → agent class → owner → allowed scopes (SC-G22 and Vol 7 AI-G16 operationalized at fleet granularity).
 - **SC-G38** Credentials are scoped per stage and per task class, never per factory: an agent acting in the build stage holds no release-stage credentials; credential handoff between pipeline stages passes through the managed secrets system under per-stage access policy - agents never pass credentials to each other directly (SC-G14, CH-G5).
 - **SC-G39** Agent-to-agent calls authenticate as first-class requests: the calling agent's identity, authority reference, and task context are verifiable server-side; agent-to-agent trust is never inferred from network locality or shared credentials (SC-P2 zero trust applied to agency).
 
 # 5. Vulnerability and Patch Management
+
+Vulnerabilities arrive as a flow, not an event: dependency advisories, image and host scans, static and dynamic analysis findings, external reports - continuously, in volumes no heroic triage meeting can absorb. The statements govern that flow as a system: one intake queue with severity set by exploitability and exposure (**SC-G26**), a measured remediation clock with expiring exceptions (**SC-G27**), a patch rhythm of small steady upgrades instead of episodic mass patching, and runtime mitigation for the window when no patch exists. Two disciplines prevent the recurring failures: exposure analysis precedes mobilization - a CVE in a present-but-unreachable component spends the same scarce attention as a genuine exposure, so "not affected" conclusions are documented rather than implied - and mitigation without a patch is explicitly temporary, buying time for permanent remediation rather than declaring the risk handled.
 
 - **SC-G26** Vulnerability intake is continuous: dependency scanners (Vol 2), image and host scanners, SAST/DAST findings, and external reports converge into one triage queue with severities based on exploitability and exposure.
 - **SC-G27** Remediation SLAs (cross Vol 2, Section 8): actively exploited - days; critical - the current sprint; high - within a policy window; the SLA clock is measured and reported; exceptions expire (Vol 0, Section 3.3).
@@ -106,7 +150,10 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 
 # 6. Incident Readiness
 
+Incidents are the moments every other section's controls are tested for real, which is why readiness here is defined by rehearsal rather than documentation. The statements trace the arc of a security incident: detection sources and roles wired before the incident (**SC-G28**), containment before analysis (**SC-G43**), evidence preserved with integrity and analyzed on copies, blameless review feeding systemic fixes, and periodic exercises - tabletops for realistic attack classes, red-team drills for the pipeline (**SC-G41**). The reasoning behind containment-first is temporal: an attacker with live access is simultaneously expanding access and destroying the evidence analysis will need, so isolation and credential rotation come first, and forensics run on snapshots where time works in the defender's favor.
+
 - **SC-G28** Every Tier 0-1 system has a rehearsed security incident procedure: detection sources, on-call roles, containment options, evidence preservation, and communication templates; unpracticed procedures fail under stress.
+- **SC-G44** Security-incident communications are planned before the incident: who may speak externally and internally, what may be disclosed and when, regulator and customer notification obligations with their clocks, and who authorizes disclosure - rehearsed as part of incident readiness (SC-G34's privacy obligations are one input to the plan, not the plan itself; a breach discovered mid-incident is not the time to discover the notification requirements).
 - **SC-G43** Containment first, forensics second: isolate affected systems, rotate exposed credentials, and revoke sessions before deep analysis.
 - Preserve evidence with integrity (snapshots, timestamped logs, write-once storage); analysis happens on copies.
 - Post-incident: blameless review (Vol 1, Section 5.3) feeding systemic fixes, control improvements, and detection rules; track remediation to closure with owners and dates.
@@ -116,6 +163,8 @@ Security controls exist inside a legal perimeter that is not ours to redraw: pri
 # 7. AI-System Security
 
 AI components add attack surface and inherit every control above; this section adds the AI-specific classes. Vol 7 covers engineering-side implications; this section covers the security framing.
+
+What is new here is that text becomes control flow. A model cannot reliably distinguish the instructions it was given from content it is processing, so adversarial text inside any retrieved document, tool result, or user submission can act against the system's own instructions - a technique with no classical equivalent, because the payload never needs to escape its context to matter. The consequences land in what the surrounding system does with model behavior: an agent that executes suggested commands has converted text into code execution; a pipeline that logs full prompts has converted every conversation into a data-protection record (SC-G31); a retrieval flow that feeds provider retention has moved regulated data into a third party's custody. The statements that follow map the controls onto these channels, and the closing bullet draws the section's most load-bearing line - guardrails are defense in depth; least privilege on what the system can actually do is the boundary.
 
 - **SC-G29** All model and tool output is untrusted input (CH-G4 restated where it matters most): never auto-execute; validate, sandbox, and scope the privileges of anything that consumes model output.
 - **SC-G30** Prompt and instruction injection is a standing threat: separate trusted instructions from untrusted content structurally, restrict what retrieval and tool outputs may influence, and assume any text processed by a model may be adversarial (cross Vol 7, Section 6).

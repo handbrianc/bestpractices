@@ -9,6 +9,8 @@ This volume governs the daily craft of software engineering: writing, structurin
 
 ## 2.1 Clarity and Structure
 
+Code is written once and read for years - by reviewers, maintainers, debuggers, and increasingly by agents - so readability is an economic property, not a stylistic preference (CH-P1). The statements here set the stance (SE-P1, SE-P2), draw hard boundaries around unit scope, dead code, comments, and complexity (SE-G1 through SE-G4), and name the two recurring ways clarity dies (SE-A1, SE-A2). Skip them and the cost does not disappear; it is paid by every later reader, with interest, at every change.
+
 - **SE-P1 - Optimize for the reader.** Code is read far more often than written. Prefer the version that is easiest to understand, verify, and change - even when it is longer.
 - **SE-P2 - Naming is design.** Names reveal intent. A name that requires a comment to explain is the wrong name.
 - **SE-G1** A unit (function, method, class, module) does one thing at one level of abstraction. Mixing orchestration with detail in the same unit is a defect.
@@ -21,29 +23,62 @@ This volume governs the daily craft of software engineering: writing, structurin
 
 ## 2.2 Functions and Interfaces
 
+Every function is a contract in miniature: the signature is the promise, the body is the implementation, and callers pay for every ambiguity. The rules here push state and behavior to the edges of the signature - explicit inputs (no mode flags), value-returning designs, short parameter lists - because the defects that are hardest to see live in the parts of a unit its signature does not declare: hidden globals (SE-G5), implied modes, and side effects nobody agreed to. Section 3 scales the same discipline up to interfaces consumed across team and service boundaries.
+
 - Make every input explicit; avoid boolean "mode flags" that hide two functions in one signature.
 - Prefer returning values to mutating hidden state; isolate side effects to named edges of the system.
 - Keep parameter lists short; group related values into domain types rather than long primitive lists.
 - **SE-G5** Units do not read or write global mutable state. Where a language makes this unavoidable, the access is wrapped, documented, and single-purpose.
 
+A representative instance of the mode-flag defect, before and after the fix:
+
+```
+// One signature hiding two behaviors - every caller must read the body to know what "true" means:
+generateReport(rows, /* summaryOnly */ true)
+
+// Two honest signatures - intent is stated at the call site, each path is independently testable:
+generateFullReport(rows)
+generateSummaryReport(rows)
+```
+
 ## 2.3 Errors and Failure
+
+Failure is not an exceptional condition to be wished away; it is a design material. The question the statements here answer is where failures are caught and what each layer does with them: invalid input is rejected loudly at the boundary (SE-P3, SE-G6), context travels with the error (SE-G7), nothing is swallowed silently (SE-G8, SE-A10), and absent values are modeled as values rather than as errors or untyped nulls (SE-G9). The trajectory these rules prevent is CH-A3, the silent failure: a system that keeps running while corrupt, converting a small defect into an unrecoverable data problem.
 
 - **SE-P3 - Fail fast at boundaries, recover gracefully inside.** Reject invalid input immediately with actionable messages; inside the system, translate failures into safe degradation rather than corruption.
 - **SE-G6** Validate every external input - user, network, file, message, model output - at the boundary where it enters: presence, type, range, format, and authorization (CH-G4).
 - **SE-G7** Errors carry context: what failed, where, and why - sufficient for diagnosis without reproducing the fault. Never leak secrets or personal data through error messages (Vol 3).
 - **SE-G8** No silent swallowing. Every caught error is handled meaningfully, wrapped with context and re-raised, or deliberately translated - never discarded.
+
+Handle, propagate, or translate - the three legal dispositions of a caught failure - map onto SE-P3's geography: handle inside the system where a meaningful answer exists, propagate up to a layer that can decide, translate at boundaries that would otherwise leak implementation detail. Choosing none of the three is the SE-A10 pattern, and Section 5 pays its bill: every swallowed error becomes a diagnosis with the cause deleted.
+
 - **SE-G9** Model optionality explicitly (idiomatic option types, sentinel values defined once) instead of returning untyped nulls across boundaries.
 - **SE-A10 - Catch-and-log-and-continue.** A catch block that logs and proceeds converts a failure into a mystery. Decide: handle, propagate, or abort.
 
 ## 2.4 Time, State, and Concurrency
 
+Two properties of the physical world corrupt otherwise correct code: clocks drift and lie, and state changes concurrently. This section governs both. The time rules (SE-G10) keep stored and transmitted instants comparable and precise; the closing rule keeps ordering decisions off wall-clock readings. The concurrency rules keep shared mutable state rare and, where it exists, disciplined (SE-G12). Between them sit the two realities of distributed operation that every caller must design for: retries (SE-G11, hence idempotency) and slow or dead dependencies (SE-G13, hence timeouts). These are the defects that reproduce once a week in production and never on a laptop - the intermittent faults Section 5.1 warns about - which is why the rules are guardrails rather than guidelines.
+
+The clock vocabulary behind these rules, and what each kind may safely be used for:
+
+| Clock kind | What it measures | Safe uses | Unsafe uses |
+| --- | --- | --- | --- |
+| Wall clock (UTC) | Civil time on a shared reference | Timestamps for display, audit, and scheduling | Measuring elapsed time; ordering concurrent events |
+| Monotonic clock | Elapsed time since an arbitrary origin | Timeouts, benchmarking, rate limiting, elapsed durations | Human-meaningful timestamps; comparison across machines |
+| Logical clocks and version counters | Happens-before relationships between events | Ordering concurrent writes, conflict detection | Anything a human reads as a date |
+
+SE-G10's UTC rule governs the first row; the section's closing rule is an assertion about the third - only happens-before evidence supports ordering claims that matter.
+
 - **SE-G10** Store and transmit instants in UTC with explicit precision; convert to local time only at presentation. Store durations as exact values, not calendar guesses.
 - **SE-G11** Every externally triggered operation is idempotent or protected by an idempotency key, because retries are a fact of distributed life (reinforced in Vol 5, Vol 6, Vol 7).
 - **SE-G12** Minimize shared mutable state. Prefer immutable data and message passing; when shared state is unavoidable, one documented locking discipline governs it, and lock ordering prevents deadlock.
 - **SE-G13** Every outbound call - network, queue, lock, subprocess, model - carries a timeout and, where sensible, a retry policy with backoff and jitter (cross EV).
+- **SE-G45** Cancellation is a first-class path, not an afterthought: every operation that can outlive its caller's interest defines what cancellation means - what completes, what rolls back, what is orphaned - and in-flight work is cleaned up when its caller goes away: leases and locks released, partial writes reconciled or marked, callbacks and listeners detached, spawned work cancelled or adopted. Process shutdown (factor 9) is the coarse case; per-operation cancellation is the discipline that keeps the coarse case survivable.
 - Treat clocks as unreliable: never derive security decisions from wall-clock ordering alone; use logical clocks or versioned writes when ordering matters.
 
 ## 2.5 Logging and Diagnostics in Code
+
+Logs are the contract between the code that fails and the people who diagnose it later (CH-P4): Section 5.2 consumes them, so their structure is decided here. Structured events with correlation identifiers make one request followable across every boundary it crosses; the level discipline keeps verbosity from becoming a performance tax (SE-L2, with the cost mechanism detailed in Section 6.2's hidden-I/O entry). What logs must never contain - secrets, raw personal data - is owned by Vol 3 and CH-G9; this section's contribution is the shape that makes those prohibitions enforceable.
 
 - **SE-G14** Emit structured, leveled logs at boundaries and significant decisions, carrying correlation identifiers end to end. Logs contain no secrets and no raw personal data (Vol 3, CH-G9).
 - **SE-L2** Debug-level logging must be cheap when disabled (level checks or sampling) so verbosity never becomes a performance tax (Section 6).
@@ -80,6 +115,8 @@ Names are the primary interface of code: the densest documentation we write and 
 
 # 3. API and Contract Design
 
+Every interface another party consumes - an HTTP API, a library, an event schema, a CLI, a tool an agent calls - is a promise made in writing or a promise made in assumptions, and the second kind is how coupling is born. This section governs the written kind (CH-P2 applied at the interface scale): SE-P4 and SE-G15 require the contract to exist as a schema with documentation, examples, and a version; SE-G16 governs how the contract may change without ambushing consumers; the pagination, idempotency, and error-model rules define the ergonomic baseline consumers build against; SE-A11 and SE-A12 name the two shapes of contract decay. The failure trajectory is familiar: an undocumented assumption holds until the day an internal refactor changes it, and every consumer discovers the contract that never existed.
+
 - **SE-P4 - Explicit contracts over implicit assumptions.** Any interface another party consumes - HTTP API, library, event schema, CLI, or tool exposed to an agent - declares its inputs, outputs, errors, limits, and lifecycle.
 - **SE-G15** Public contracts ship with a schema, documentation, executable examples, and a version. Undocumented behavior is not part of the contract and must not be relied upon.
 - **SE-G16** Breaking changes require a version change, a documented migration path, and a sunset window; consumers are notified, not surprised.
@@ -89,7 +126,11 @@ Names are the primary interface of code: the densest documentation we write and 
 - **SE-A11 - Contract leakage.** Internal storage models exposed directly as API models, coupling consumers to implementation. Translate at the edge.
 - **SE-A12 - Chatty interfaces.** APIs that require many small calls to assemble one logical answer. Offer coarse-grained operations for the common cases.
 
+Contract stability is a correctness and operability concern, not a courtesy: shortening a sunset window to land a refactor faster trades velocity against higher rungs of the precedence ladder (Vol 0, Section 3.1) and is decided there, with a record - never unilaterally in a review. SE-G16 fixes the obligation (version change, migration path, sunset window); the concrete technique - dual-running versions, deprecation signals, consumer tracking - is a per-contract engineering choice made once and documented, not renegotiated per release.
+
 # 4. Testing and Verification
+
+Tests are where this volume's other sections get verified: a contract (Section 3) is only as real as the tests that hold it, and a refactor (Section 8) is only safe if something detects the behavior it changed. SE-P5 states the stance - tests are the executable specification, so untested behavior is unspecified - and the bullets that follow shape the portfolio (delegated in detail to QA-G2, Vol 10), enforce determinism, and protect the suite from its own two failure modes: suites that break when the implementation moves (SE-G20) and suites whose red becomes wallpaper (SE-G18). The trade-off every suite lives inside is feedback speed against coverage depth; the pyramid resolves it by spending unit-test speed on breadth and end-to-end cost on critical journeys only - it never resolves it by deleting the critical journeys.
 
 - **SE-P5 - Tests are the executable specification.** If behavior matters, a test states it. Untested behavior is unspecified behavior.
 - Keep the test portfolio shaped like a pyramid: many fast unit tests, focused contract tests at true boundaries, fewer integration tests, a thin end-to-end layer for critical journeys (canonical portfolio statement: QA-G2, Vol 10).
@@ -99,14 +140,20 @@ Names are the primary interface of code: the densest documentation we write and 
 - **SE-G18** Flaky tests are quarantined within one day and fixed or deleted within one iteration; a red-but-ignored suite trains everyone to ignore red.
 - **SE-G19** Coverage is a smoke detector, not a target: no vanity percentage goals; critical paths, error paths, and boundaries must be covered.
 - **SE-G20** Tests assert observable behavior - inputs to outputs, state transitions, emitted events - not internal implementation details, so refactoring does not shred the suite.
+- **SE-G46** Regions too poorly understood to change safely are pinned by characterization tests before refactoring: current observable behavior is captured (golden masters where output is complex), the capture is verified against today's behavior, and structure then changes under the pin - the pin is deleted when the region is legible again (SE-A5's remedy as a standing practice; portfolio placement per QA-G2, Vol 10).
 - Property-based tests where invariants exist (round-trips, ordering, idempotency); they find edge cases example tests miss.
 - Contract tests guard every consumer-provider boundary; provider changes run consumer suites before release (cross Vol 6).
+
+Two of these rules are where teams most often bargain: coverage (SE-G19) and flake (SE-G18). Coverage bargains fail quietly - a percentage target met by asserting nothing over critical paths - which is why the rule fixes the objects of coverage (critical paths, error paths, boundaries) and leaves the number unassigned. Flake bargains fail loudly but slowly: each tolerated red teaches the team to ignore red, and the suite's verdict decays to noise. Both bargains are velocity trades against correctness; they go through the ladder like any other (Vol 0, Section 3.1).
 
 # 5. Debugging and Diagnosis
 
 ## 5.1 Method
 
 - **SE-P6 - Diagnose before treating.** No fix without a hypothesis that explains the evidence; no hypothesis without reproduction or strong trace evidence.
+
+The loop's order is the discipline: reproduction before hypothesis prevents explaining evidence that is not yet established, and the written prediction before each experiment keeps one variable per test - which is what separates diagnosis from SE-A13's shotgun debugging. Intermittent faults break the loop at its first step; the standard move is to make the nondeterminism explicit first (the bullet below), because a fault that cannot be reproduced on demand can still be cornered by instrumenting its conditions.
+
 - Standard loop: **reproduce** (deterministically if possible) - **isolate** (bisect commits, inputs, or components) - **hypothesize** (write the prediction before the experiment) - **instrument** (one variable at a time) - **verify** (fix, then prove the fix addresses the cause) - **prevent** (regression test plus, where warranted, a monitor).
 - Ask "what changed?" first; consult deploy history, config, and dependency diffs before theorizing.
 - "It works on my machine" is data, not an answer: enumerate the differences (version, config, data, environment, time).
@@ -118,11 +165,15 @@ Names are the primary interface of code: the densest documentation we write and 
 
 ## 5.2 Observability-First Debugging
 
+The reproduce step of Section 5.1 is only as fast as the telemetry behind it (CH-P4). These rules keep diagnosis grounded in evidence - logs for events, metrics for symptoms, traces for causality, correlated by request identifier - so the first instrument is the telemetry that already exists, not a new print statement. The observability stack itself (what is collected, retained, and alerted on) is Vol 4's territory; the guarded-endpoint rule keeps diagnostic power from becoming a production attack surface (Vol 3).
+
 - Debug from telemetry before from guesses: logs for events, metrics for symptoms, traces for causality; correlate all three by request identifier.
 - Instrument the suspicious path first; prefer structured events with context over scattered prints.
 - Expose guarded debug endpoints or diag modes in non-production only; never in Tier 0-1 production without compensating controls (Vol 3).
 
 ## 5.3 Postmortems
+
+A postmortem is where debugging becomes institutional memory: the investigation (Sections 5.1-5.2) produced facts, and this section decides what survives the incident. The blameless stance is a design choice, not politeness - people hide from blame, and hidden causes survive to recur. The record's fixed contents (timeline, impact, contributing factors, detection gap, remediation with owners) make incidents comparable across time, and the last rule closes the loop into the series itself (Vol 0, Section 3.4): when an incident revealed a missing or misleading rule, the rule gets fixed, not just the system.
 
 - Blameless by design: examine systems and decisions, not people; a postmortem that names a culprit produces hiding, not learning.
 - Record timeline, impact, contributing factors, detection gap, and remediation with owners and due dates; systemic fixes outrank individual heroics.
@@ -131,6 +182,8 @@ Names are the primary interface of code: the densest documentation we write and 
 # 6. Performance Engineering
 
 ## 6.1 Budgets Before Tuning
+
+Performance work has a specific failure mode: optimizing what is measurable instead of what matters, and calling the result improvement. SE-P7 sequences the discipline - budgets first, measurement second, tuning third - and the guardrails make the sequence enforceable: no optimization lands without a demonstrated problem (SE-G23), and regressions beyond budget fail the build like functional failures do (SE-G24), which is the only reason budgets stay true after the quarter they were written. The budget's shape follows CH-P7: median and tail latency, throughput, memory, startup, and cost per unit of work, each with an owner. Tail figures carry special weight because user-perceived quality is governed by the worst requests, not the average one.
 
 - **SE-P7 - Measure first; budget always.** Define budgets for latency (median and tail), throughput, memory, startup time, and cost per unit of work *before* optimizing; optimization without a budget target is decoration.
 - **SE-G23** No optimization lands without a reproducible benchmark or trace demonstrating the problem and the improvement.
@@ -152,7 +205,11 @@ Work this list before exotic theories; it accounts for most real-world slowness.
 - **Cold caches:** first-request storms; warm proactively or accept and budget for warm-up.
 - **Unoptimized serialization:** redundant encode/decode hops; normalize payloads at boundaries.
 
+The list is ordered by frequency, not importance, and its entries share a signature: most real-world slowness is work that should not happen at all - redundant access, unbounded scans, hidden I/O - rather than work that needs to be faster. That is why the scaling ladder of Section 6.4 puts waste reduction first: these root causes are usually cheaper to remove than to scale around.
+
 ## 6.3 Caching Discipline
+
+Caching converts time into memory and freshness risk, and it is the only lever in Section 6.4 whose failure is data corruption rather than slowness - a stale read is a wrong answer delivered confidently. Hence the hardness of SE-G25: every cache declares how it is invalidated, how long entries live, and how large it may grow, because a cache without those three answers is not a cache but a slow leak. The bullets add the operational refinements - layer choice by hit-rate-to-staleness trade-off, stampede protection, version-keyed invalidation. An HTTP cache, an in-process memoization table, a Redis-style key-value store, and a CDN edge are the same pattern at different layers; the rules apply at each.
 
 - **SE-G25** Every cache has an explicit invalidation strategy, a TTL, and a size bound. Unbounded caches are prohibited (CH-P9, CH-G7 in spirit).
 - Cache at the layer with the best hit-rate-to-staleness trade-off; measure hit rate and memory, not just latency.
@@ -160,6 +217,8 @@ Work this list before exotic theories; it accounts for most real-world slowness.
 - Include data version in cache keys so deployments can invalidate atomically.
 
 ## 6.4 Scaling Levers, in Order
+
+The levers are ordered by cost and reversibility: each step down the list buys more capacity at the price of more moving parts, and the price is paid permanently in operability. Waste reduction and concurrency are code-level changes with local blast radius; caching adds a consistency surface (Section 6.3); replication, partitioning, and finally architectural escalation add distributed-systems problems - which is why SE-A3 closes this section as the named failure of skipping ahead. The ordering also encodes the precedence ladder of Vol 0, Section 3.1: operability is preserved by exhausting the cheap levers before adopting the expensive ones, and the lever-6 escalation is a recorded architecture decision (Vol 8), not a default.
 
 1. Reduce waste: do less work (lazy load, trim payloads, stop polling).
 2. Concurrency: parallelize independent work with bounds.
@@ -188,6 +247,8 @@ The twelve-factor methodology remains the baseline contract for services designe
 
 # 8. Technical Debt and Refactoring
 
+Every system accrues debt; the difference between a healthy and a dying codebase is whether the debt is on the books. SE-P8 makes it a managed liability - interest estimate, owner, review date - and the surrounding rules define the repayment instruments: bounded opportunistic improvement when touching a file, scheduled refactors as first-class work, the strangler-fig pattern for replacement (the remedy for CH-A2), and behavior-preserving discipline (SE-G26) that keeps structural change separable from behavioral change. Deprecation windows close the loop for retired surfaces. The trajectory being prevented is SE-A5 (Section 2.6): debt compounding silently until nobody dares change the code at all.
+
 - **SE-P8 - Debt is a managed liability, not a moral failing.** Deliberate debt carries an interest estimate (time or risk added per change), an owner, and a review date.
 - Bound opportunistic improvement: when touching a file, leave it cleaner within a small, reviewable budget (roughly ten percent of the change); deeper refactors are scheduled as first-class work with tests and review.
 - Replace systems with the strangler-fig approach: route a slice of traffic to the new implementation, verify in parallel, expand slices, retire the old - never a cliff-edge cutover (CH-A2).
@@ -195,10 +256,17 @@ The twelve-factor methodology remains the baseline contract for services designe
 - Deprecations have windows and consumers are tracked to zero before removal; "nobody uses it" requires evidence (CH-G8).
 - **SE-A4 - Refactor-by-rewrite-in-place.** Mixing structural and behavioral changes in one large diff, making review and rollback impossible.
 
+The interest estimate in SE-P8 is what turns debt arguments from taste into arithmetic: a liability that adds an hour to every change in its path, across hundreds of changes, prices itself. Velocity remains a legitimate reason to take on debt - the ladder (Vol 0, Section 3.1) permits trading cost and velocity downward for everything above them - but the trade is only legitimate when written down with the repayment trigger, which is what the review date supplies.
+
 # 9. Code Review Standards
+
+Review is the last gate before mainline (CH-G2) and the one place where the whole corpus meets a single diff: the evaluation bullet below spans correctness, security (Vol 3), dependency impact (Vol 2), observability, performance budgets (Section 6), deployment impact (Vol 4), and contract documentation, because a change can be locally correct and globally wrong in any of those dimensions. The remaining rules govern the mechanics that keep the gate honest - comments as problem-reason-suggestion, mandatory author responses, disagreement escalated to decision records rather than silence - and the diff-hygiene rule exists because review quality collapses on large diffs: a reviewer who cannot hold the change in their head approves it on faith, and the rubber-stamp approval is precisely the failure SE-G27 exists to prevent.
 
 - **SE-G27** Every change to mainline receives independent review and a recorded approval - by a qualified human or, where policy allows, a qualified agent that did not author the change. Tier 0-1 changes additionally require human approval of agent-authored work (CH-P12).
 - Review evaluates, at minimum: correctness, test adequacy, security posture (Vol 3), dependency impact (Vol 2), observability, performance budgets (Section 6), configuration and deployment impact (Vol 4), and documentation of contracts.
+
+The breadth is deliberate, and it is also why review takes time: each dimension in the list has a volume and a checklist behind it, and review is where they are applied to real changes rather than consulted in the abstract (Vol 0, Section 7.2's review gate operationalizes this). A review that checks only style is not a lighter version of review; it is a missed gate.
+
 - Review comments state the problem, the reason, and - where possible - a suggestion; purely stylistic comments are labeled non-blocking and enforced by automated formatting instead.
 - Authors respond to every comment: change, or explain; unresolved disagreements escalate to a decision record, not silence.
 - Keep diffs reviewable: small, single-purpose changes; mechanical reformatting is isolated from semantic changes.

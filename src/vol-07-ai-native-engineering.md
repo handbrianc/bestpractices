@@ -9,13 +9,19 @@ This volume governs engineering with large language models and AI agents: LLM-ba
 
 # 2. LLM-Based System Design
 
+An LLM-based system is an ordinary engineered system with one unusual component: a stochastic function behind an API, whose behavior shifts with every model version and whose failure modes are fluent rather than obvious. The statements in this section fix where that component sits. Three principles establish the stance - deterministic edges around a probabilistic core, the model held as a managed dependency, and variability treated as a design input; five guardrails then operationalize the stance at the boundaries where model meets system. The failure trajectory they prevent is consistent: a prototype in which the model quietly becomes the correctness path, until the first provider-side change, drift event, or adversarial input turns into an outage no on-call engineer can reason about.
+
 ## 2.1 Principles
 
 - **AI-P1 - Determinism at the edges, probability in the middle.** Validate inputs deterministically, apply the model where its strengths (language understanding, synthesis, judgment over ambiguous input) genuinely pay, then enforce outputs with deterministic checks. Systems where the model sits on the critical path of correctness without verification are mis-designed.
 - **AI-P2 - The model is a dependency, not an oracle.** It has a version, an owner, evaluation results, known failure modes, and a replacement plan (Vol 2 applied; DS-G26-28).
 - **AI-P3 - Design for variability.** Two runs may differ; the system's guarantees come from what wraps the model (schemas, validators, retries, fallbacks), not from the model itself.
 
+The three principles read as a placement decision in sequence. AI-P1 locates the model - valuable where language understanding is the hard part, dangerous where correctness cannot be verified after the fact. AI-P2 governs how it is held once placed: versioned, owned, evaluated, and replaceable, exactly like any third-party dependency (Vol 2). AI-P3 accepts the consequence of that placement: since the model cannot promise repeatability, every guarantee the system makes must be manufactured by what surrounds it. Read together they invert the prototype instinct - rather than asking what the model can do and building on hope, they ask what the system must guarantee and insert the model only where it pays for itself.
+
 ## 2.2 Guardrails
+
+The guardrails below are the boundary apparatus that makes AI-P1 operational. AI-G1 pins a contract at each model-facing edge, AI-G2 prices every call, AI-G3 keeps the provider swappable, AI-G4 plans the degradation path before it is needed, and AI-G5 tames sampling variance where stability matters. They bite hardest on the assumption most teams leave implicit: that the model will emit something parseable, on time, at the expected cost, on every call.
 
 - **AI-G1** Every model-facing boundary has a contract: typed input structure, constrained output schema (structured outputs/JSON schema/validation), and declared failure behavior when the model violates the contract (retry, repair, escalate, fall back).
 - **AI-G2** Model calls carry explicit budgets: token limits, cost ceilings, latency budgets, and timeouts - recorded like the SLOs of Vol 4, Section 8 (CH-P11 for tokens).
@@ -25,17 +31,23 @@ This volume governs engineering with large language models and AI agents: LLM-ba
 - **AI-A1 - Model-in-the-critical-path.** A feature that fails when the model fails because no deterministic fallback exists. Remedy: AI-P1 structure plus AI-G4 fallbacks.
 - **AI-A2 - Prompt-embedded logic.** Business rules that exist only in prose inside a prompt. Remedy: move invariant rules into deterministic code; prompts express judgment, not law (Section 4.3).
 
+A representative failure shows why the apparatus is not optional. A ticket-classification flow returns free text that a downstream service parses with a fixed pattern; it works for months because the model happens to be consistent, then a provider-side update shifts the phrasing, the pattern matches nothing, and tickets silently route to a default queue. Nothing in the repository changed - the dependency did. AI-G1's declared failure behavior is what converts that event from silent misrouting into a bounded repair loop, and AI-G2's budgets are what cap the repair loop's cost.
+
 # 3. Prompt Engineering
 
 Prompt engineering is the discipline of specifying behavior for a probabilistic executor: what counts as success, what the input looks like, what the output must satisfy, and what to do at the boundaries.
 
 ## 3.1 Principles
 
+Three principles define what kind of artifact a prompt is. AI-P4 frames it as a specification: the model is the executor, the prompt is the contract, and imprecision in the contract is a defect in the interface. AI-P5 assigns the artifact a home - version control, review, ownership - with the same standing as code. AI-P6 supplies the acceptance test that makes change safe. The order is causal: a prompt treated as a wish cannot be reviewed (AI-P4 fails), cannot be owned (AI-P5 fails), and cannot be safely changed (AI-P6 fails) - which is exactly how prompts rot into the sacred-prompt anti-pattern of Section 3.2.
+
 - **AI-P4 - A prompt is an interface specification, not a wish.** It states role, task, inputs, constraints, output contract, and failure handling with the same precision an API contract demands (CH-P2 applied to the model boundary).
 - **AI-P5 - Prompts are code artifacts.** Versioned, reviewed, tested, owned, and changed through the same pipelines as software - never edited live in a console and left undocumented (IR-G1 spirit at the prompt level).
 - **AI-P6 - Evaluate before you trust.** A prompt without an evaluation set and acceptance criteria is unreviewable and unreleasable (CH-G8: claims of success carry evidence).
 
 ## 3.2 Guardrails
+
+Five guardrails turn the principles into release discipline: AI-G6 makes the prompt a governed artifact, AI-G7 enforces its output contract mechanically, AI-G8 assumes the input side may attack, AI-G9 curates the examples that teach the model, and AI-G10 demands evaluation evidence for every change. The unnumbered composition rule that follows is the structural counterweight to all five: when a prompt accretes jobs, no guardrail can localize a regression, because every change potentially touches every job. Splitting focused steps with checkpoints restores testability; accretion destroys it.
 
 - **AI-G6** Production prompts live in version control with: purpose, owner, version history, linked evaluation results, and change rationale; "the prompt" is as real an artifact as "the schema."
 - **AI-G7** Output contracts are enforced mechanically: structured output modes, schema validation, rejection and repair loops with bounded retries - the model's prose is never parsed by hope (SE-G6 at the model boundary).
@@ -48,6 +60,8 @@ Prompt engineering is the discipline of specifying behavior for a probabilistic 
 
 ## 3.3 Prompt Structure Discipline
 
+This section is deliberately thin. Prompt-structure discipline - ordering, schema statements, ambiguity handling, verification closers - is practice material with a technique canon of its own, so its numbered statements are owned and evolved in **Vol 13**. The bullets below carry the durable summary and the extension rule; anything deeper - technique selection, template policy, prompt ops - belongs to Vol 13, and this section should not grow to restate it.
+
 - State role and scope; define success and failure explicitly; specify output schema and a canonical failure output; place stable instructions before volatile content; keep the instruction block invariant as data changes (Section 4.2); instruct on ambiguity ("if information is missing, do X") rather than leaving it undefined; and close with a verification instruction ("check your output against the schema; if unresolvable, emit the defined failure").
 - Prompt patterns are additive to this series: new techniques (reasoning scaffolds, self-critique loops, tool-format hints) enter through Section 12 extensibility with evaluation evidence, not folklore.
 - Numbered practice statements for prompt structure and the technique canon: **Vol 13** (AI-G86-G94; AI-G87 is this section's discipline in numbered form - the practice volume owns the statements, this section stays the summary).
@@ -58,11 +72,15 @@ Context engineering is the management of everything in the model's working memor
 
 ## 4.1 Principles
 
+The three principles define context as a managed resource rather than a feed. AI-P7 gives it an owner, a budget, and a garbage-collection strategy - the real-time-memory analogy is exact, because unbounded context growth degrades the way unbounded heap growth does, just more gradually and more expensively. AI-P8 sets the quality bar: curation over accumulation, with retrieval quality measured rather than assumed. AI-P9 sets the security posture: context is an ingress point, and every assembly step is a trust decision (SC-G30, CH-G4). Vol 14 owns the practice techniques - assembly, just-in-time retrieval, compaction, cache-aware design - while these statements hold the invariant that survives tooling churn.
+
 - **AI-P7 - The context window is a scarce, expensive resource managed like memory in a real-time system.** Every token competes for attention and cost; context has an owner, a budget, and a garbage-collection strategy (CH-P11, CH-P7 applied to attention).
 - **AI-P8 - Relevance beats volume.** The right 2,000 tokens outperform the available 200,000; retrieval quality is engineered, not hoped for (measure it - Section 8).
 - **AI-P9 - Context is untrusted until classified.** Retrieved documents, tool outputs, and user content are inputs with provenance and trust levels (SC-G30, CH-G4).
 
 ## 4.2 Guardrails
+
+The guardrails operationalize the principles as declarations a reviewer can check. AI-G11 makes the assembly recipe itself a versioned artifact, AI-G12 and AI-G13 govern the two flows that fail most often in practice - history management and retrieval - and AI-G14 and AI-G15 make the security and capacity consequences observable instead of emergent. The anti-patterns name the two directions this fails in: the kitchen-sink dump pays cost and confusion for redundancy, and the amnesia archive pays speed for silently discarded decisions.
 
 - **AI-G11** Every AI flow declares its context assembly: which components (system instructions, retrieved chunks, tool results, history), their budgets, their trust levels, and their freshness requirements - the assembly recipe is versioned with the flow.
 - **AI-G12** Conversation history is managed deliberately: summarization/compaction strategies with stated information-loss tolerance, pinned key facts, and explicit truncation rules; silent middle-of-context truncation is a designed-against failure.
@@ -72,7 +90,11 @@ Context engineering is the management of everything in the model's working memor
 - **AI-A5 - Kitchen-sink context.** Dumping everything possibly relevant "so the model has it all" - paying cost and confusion for redundancy. Remedy: AI-P8 relevance engineering with measured recall.
 - **AI-A6 - The amnesia archive.** Long histories compacted so aggressively that decisions made earlier are silently forgotten mid-task. Remedy: AI-G12 stated loss tolerance plus pinned state.
 
+The overflow case deserves its concrete shape: an agent run accumulates tool output until the window fills, the harness truncates the middle, and a key constraint or a mid-task decision silently disappears. The run continues - fluently, confidently, wrongly - which is what makes context overflow dangerous: it produces plausible output rather than an error. AI-G15's requirement that overflow behavior be defined is therefore a correctness control, not a capacity nicety.
+
 ## 4.3 Cross-Run Memory
+
+Cross-run memory is where context engineering stops being a per-request concern and becomes data governance. AI-G54 treats persistent memory as a governed data system - owner, schema, retention, provenance, periodic re-evaluation of whether remembered material still helps. AI-G55 bounds what an agent may teach itself: the write path is reviewed, corrections supersede rather than silently delete, and unreviewed self-modification of prompts or skills is prohibited outright. AI-A18 names the failure when review-before-influence is skipped: yesterday's bad run quietly becomes today's standing assumption.
 
 - **AI-G54** Persistent agent memory (knowledge bases, learned preferences, run histories) is a governed data system, not an emergent cache: it has an owner, a schema, retention and classification rules (DA-G1, CH-G9), provenance for what was learned from which run (AI-G21), and periodic evaluation of whether remembered material still improves task outcomes - memory entries are hypotheses with expiry, not truths (DA-G22 quality discipline; Vol 5 applies).
 - **AI-G55** Learning across runs is explicit and bounded: what an agent may write back (verified outcomes and evidence bundles only - Vol 12 DF-G24), who reviews learned content before it influences future runs, and how a bad lesson is recalled (correction entries supersede; silent deletion is prohibited - DA-G26 spirit). Unreviewed self-modification of agent instructions or skills is prohibited: prompts and skills are versioned artifacts changed through their own pipelines (AI-P5).
@@ -84,11 +106,15 @@ An agent is a system that pursues goals through an observe-think-act loop, using
 
 ## 5.1 Principles
 
+Three principles convert autonomy from an impression into a grant. AI-P10 makes it earned and proportionate: verified capability on a reversible action class, and nothing beyond that class. AI-P11 bounds every loop before the first iteration - steps, cost, wall-clock, termination conditions - because a run that discovers its own limits at runtime has already exceeded them. AI-P12 makes the actor attributable: an agent runs as an identity with scoped permissions, never as an anonymous capability. The sequencing is the point; identity and bounds are prerequisites for granting capability, not retrofits after a misbehavior.
+
 - **AI-P10 - Autonomy is granted in proportion to verified capability and reversibility.** An agent earns autonomy for an action class by demonstrating reliable performance on it; irreversible or high-consequence actions stay human-gated regardless of demonstrated skill (CH-P6, CH-P12, Vol 0 tiers).
 - **AI-P11 - The loop is bounded; the exit is defined.** Every agent run has maximum steps, maximum cost, maximum wall-clock, and explicit termination conditions (success, failure, escalation) - before the first iteration (CH-G7).
 - **AI-P12 - Agents act under delegated authority.** They run as identities with scoped permissions; every action is attributable (which agent, which run, which tool, on whose authority); there is no anonymous agency (SC-G32, SC-G22).
 
 ## 5.2 Guardrails
+
+The guardrails form four layers of control around a run. AI-G16 and AI-G17 define what the agent may do and how narrowly its tools allow it; AI-G18 and AI-G22 gate what happens when it acts on consequential systems; AI-G19 and AI-G21 make the run durable, inspectable, and auditable; AI-G20 governs what happens when agents invoke agents. The sandbox rule covers the flow where untrusted content reaches tools, and the anti-patterns name the outcome of skipping layers: capability without bounds, and capability without ownership.
 
 - **AI-G16** Agent capability is declared per agent: the tool list, the data it may read/write, the actions it may take autonomously, and the actions requiring confirmation - reviewed and versioned like IAM policy.
 - **AI-G17** Tools are least-privilege by construction: narrow scope, parameter validation, rate limits, and dry-run modes for consequential operations; an agent's tools never exceed what its task class justifies (SC-P4 applied to agency).
@@ -101,6 +127,8 @@ An agent is a system that pursues goals through an observe-think-act loop, using
 - **AI-A7 - The infinite intern.** An agent with broad tools, no bounds, "figuring it out" - admired until the bill or the incident. Remedy: AI-P11 bounds, AI-G16 capability declaration.
 - **AI-A8 - Agent sprawl.** Dozens of agents with overlapping capabilities and no ownership. Remedy: registry, owners, and retirement reviews (DA-G1 spirit at the agent level).
 
+AI-G22's per-action-class rule exists because agent reliability is not uniform. The same agent may be near-perfect at drafting documentation and unreliable at database migrations; granting trust wholesale forces a bad trade between gating everything (the agent becomes unusable) and gating nothing (the migration risk goes unmanaged). Class-level evidence lets the trade be made per risk, and progressive autonomy (AI-G18) is the mechanism that accumulates the evidence.
+
 ## 5.3 Skill Engineering and Naming Conventions
 
 A **skill** is a packaged, versioned, reusable unit of agent capability: instructions, domain rules, scripts/tools, and reference material composed to perform a class of tasks reliably. Skills are to agents what libraries are to applications (Vol 2 applies in full - DS-G1 adoption records, DS-G6 tiering, DS-G8 pinning, DS-G26 model/dataset cousins).
@@ -111,13 +139,25 @@ A **skill** is a packaged, versioned, reusable unit of agent capability: instruc
 - **AI-G40** Skill behavior is evaluated before release and on every change: task suites with acceptance thresholds, adversarial inputs, and regression evidence (AI-G32 applied at skill granularity; CH-G8).
 - **AI-G41** Skill portability: content avoids provider-specific idioms where feasible; provider-specific variants are separate, clearly named variants, not silent overrides (AI-G3 adapter principle applied to skills).
 
+The guardrails above govern a skill's substance - packaging, layered disclosure, evaluation, portability. The naming conventions below govern its surface: the registry grammar that lets humans and agents find, cite, and pin the right capability without ambiguity. Both halves are load-bearing - a well-engineered skill with a colliding name is as unusable as a well-named skill with no evaluation evidence.
+
 - Skill **naming conventions** (the registry grammar): skills are named `<domain>-<taskclass>-<variant>` in lowercase kebab-case (representative: `code-review-security`, `data-model-review`, `incident-triage-v2`); the name is stable, the version is metadata, never part of the name; variants are explicit (`-v2`, `-pro`, `-lite`); aliases prohibited (one skill, one canonical name; renamed skills deprecate the old name with a pointer per SE-G16/DA-G26 discipline); a skill registry entry binds name, owner, version, contract summary, and evaluation status (AR-G8 front-door document at skill granularity).
 - **AI-A13 - The kitchen-sink skill.** One skill covering "everything about code" that dilutes instructions and confuses activation. Remedy: task-class decomposition per the grammar above; compose skills in agents, do not accrete them (AI-P10 capability-proportional autonomy).
 - **AI-A14 - The undocumented skill.** Installed from a marketplace and trusted because it is listed. Remedy: Vol 2 evaluation before adoption (DS-G18); registry binding (AI-G38); evaluation evidence (AI-G40).
 
 ## 5.4 Agent Lifecycle
 
+Section 5.2 governs a single run; this section governs the agent as a managed artifact across its whole life. The phases compress to one line, and the paragraphs after it complete the reasoning each phase carries.
+
 - Define: goal class, capability declaration (AI-G16), bounds (AI-P11), evaluation tasks. - Build: tools with contracts, prompts as artifacts, durable state. - Evaluate: task suites including adversarial cases (Section 8). - Release: progressive autonomy (observe - suggest - act with confirmation - act within bounds). - Operate: run telemetry, cost dashboards, incident drills for runaway loops. - Retire: capability reviews on cadence; agents that no longer earn their operational cost are decommissioned (CH-A7 remedy).
+
+**Define** and **Build** instantiate the controls of Section 5 rather than inventing new ones: the goal class fixes what AI-G16's capability declaration must cover, AI-P11's bounds are set before tooling exists to violate them, and prompts, tools, and durable state are built as versioned artifacts under the discipline of Sections 3 and 5.3. Definition is the cheapest phase to get right and the most expensive to skip - an agent defined by a demo's goal class inherits the demo's accountability.
+
+**Evaluate** and **Release** are one gate in two movements: task suites with adversarial cases (Section 8; agent-evaluation practice in Vol 15) produce the evidence, and progressive autonomy converts that evidence into authority one rung at a time - observe, suggest, act with confirmation, act within bounds. Each promotion is a recorded decision (Vol 0, Section 3.5), not a milestone mood; autonomy granted by calendar time rather than verified capability is how the infinite intern gets hired.
+
+**Operate** is where AI systems meet Vol 4's operational discipline: run telemetry, cost dashboards (AI-G2, AI-G27), and incident drills for runaway loops. The characteristic incident differs from classical operations - instead of a crashed process, expect a bounded-but-wrong loop that burns budget while producing plausible output - which is why cost circuit breakers (AI-G31) are operational controls wired for paging, not finance reporting.
+
+**Retire** is the phase most organizations never define, and the anti-patterns of this section imply it: capability reviews on cadence (DS-G9 rhythm applied to agents), with decommissioning as the default outcome when an agent no longer earns its operational cost (CH-A7 remedy). Retirement is a designed path - capability revoked, tools deprovisioned, learned memory handled per AI-G54 - not an agent abandoned in a scheduler.
 
 # 6. Model Context Protocol (MCP)
 
@@ -125,10 +165,14 @@ MCP is an open standard for connecting models and agents to external context and
 
 ## 6.1 Principles
 
+Two principles set the frame, and both translate a familiar discipline to a new consumer. AI-P13 holds that the protocol changes who calls the API, not what governing it means: an MCP-exposed tool is consumed by a model routing on prose, which makes the tool description part of the contract and the governance stakes higher, not lower. AI-P14 holds that uniformity of interface is precisely what makes third-party servers easy to adopt - and easy to over-trust - so Vol 2's dependency evaluation applies unchanged. The guardrails that follow assume both: the governance rigor of an API, the trust posture of a dependency.
+
 - **AI-P13 - MCP servers are APIs with AI-native consumers: the full API governance stack applies** (SE-P4, SE-G15-16, SC-G11-13). A tool exposed over MCP is a public contract of that system, regardless of the convenience of the protocol.
 - **AI-P14 - Standardization buys interchange, not trust.** Any MCP server - like any dependency - is untrusted until evaluated (Vol 2, Section 2.2 applies with SC-G29).
 
 ## 6.2 Guardrails (Core Set)
+
+The core set covers four surfaces: the server as a governed object (AI-G23), its authorization model (AI-G24), the trust level of what flows back (AI-G25, plus the transport and adoption rules below), and what an agent may reach through it (AI-G26). The anti-pattern closes the set by naming the economic temptation behind most MCP failures: exposure is cheap, so exposure expands until curation is impossible - and the permission surface expands with it.
 
 - **AI-G23** Every MCP server has an owner, a versioned contract (tool descriptions, input schemas, output shapes, error semantics), and a documented change process; tool descriptions are maintained with API-doc rigor - they are prompts for models and contracts for agents (AI-G6 applied to tool metadata).
 - **AI-G24** MCP tool auth is per-principal and least-privilege: the server enforces authorization on every call server-side (SC-G11); agent identity propagates; shared god-credentials for tool servers are prohibited (SC-G22).
@@ -139,6 +183,8 @@ MCP is an open standard for connecting models and agents to external context and
 - **AI-A9 - The tool dump.** Exposing every internal API as an MCP tool "so agents can do everything" - unmanageable permission surface and prompt bloat at once. Remedy: capability-based curation per agent (AI-G16, AI-G17); a tool must earn exposure by task demand and governance review.
 
 ## 6.3 MCP Best Practices
+
+Where Section 6.2 governs servers as managed dependencies, this section governs the tool surface as an interface for a non-human consumer. The guardrails share one premise: the model routes on what the tool layer says and returns. AI-G42 shapes tools around tasks, AI-G43 shapes results around token budgets, AI-G44 and AI-G45 make descriptions and errors truthful and structured, AI-G46 keeps annotations honest, AI-G47 versions the surface, and AI-G48 extends the same rules to server-initiated flows. A stale description or an unbounded result is not a cosmetic defect - it is a routing error injected into every agent that consumes the tool, at scale and without a human in the loop.
 
 - **AI-G42** Servers are designed around **task capability, not internal APIs**: expose coarse-grained, task-shaped tools that return complete answers; a thin wrapper around raw internal endpoints produces chatty, injection-prone agent flows (SE-A12 chatty-interface anti-pattern at the MCP layer). Design check: "can an agent complete the task in few tool calls without needing our internal data model?"
 - **AI-G43** Tool results are **token-engineered**: return summaries-first with pagination/detail-on-demand, strip secrets and unbounded blobs, and carry self-describing structure (field names are documentation for the model - SE-G34 applied to tool output); large results overflow context and degrade behavior (AI-G15).
@@ -158,7 +204,11 @@ The Jevons paradox: when efficiency increases, consumption often rises rather th
 - **AI-P15 - Efficiency gains are budget decisions, not windfalls.** When a model/technique makes a workload 10x cheaper, the question is explicit: consume 10x more, bank the savings, or unlock new workloads - decided, recorded, and reviewed (CH-P11, CH-P7).
 - **AI-P16 - Cost per outcome outranks cost per token.** The unit of economics is the completed task at acceptable quality (cost per resolved ticket, per generated release note, per verified contract), including retries, eval runs, and human review time - not the invoice line (CH-G8 applied to economics).
 
+The two principles split the discipline. AI-P15 governs the rebound: an efficiency gain is a decision about future consumption, and the default is a recorded choice, not an emergent drift. AI-P16 fixes the unit of account - cost per completed outcome, retries and human review included - because the Jevons effect hides precisely in the gap between what is cheap (a token) and what is valuable (a finished task). Every statement in this section measures against the second while guarding against the first.
+
 ## 7.2 Decision Models
+
+The decision models turn the two principles into operating machinery. AI-G27 prices the unit of value, AI-G28 places workloads on a deliberate tiering, AI-G29 makes caching an economic control, AI-G30 gates every expansion of usage, and AI-G31 arms the budget with circuit breakers. The unnumbered selection rule and the two anti-patterns trace the failure arc in between: without a unit price, expansion is invisible (AI-A11); with a unit price but no gate, efficiency silently funds unauthorized growth (AI-A10).
 
 - **AI-G27** Every AI-powered workload declares its unit of value, its current cost per unit, and its ceiling; dashboards track cost-per-outcome over time - invoice totals alone hide the Jevons effect (Section 8 telemetry).
 - **AI-G28** Workload placement is a deliberate tiering: cheap-fast models for high-volume/low-stakes steps, capable models for judgment-dense steps, humans for consequence-dense steps - reviewed on cadence as models and prices evolve (CH-P7 budgeting; AI-G4 chains).
@@ -182,7 +232,19 @@ Model selection is the highest-leverage economic decision in AI engineering: cap
 - **AI-A16 - The flagship-everywhere fleet.** Premium model on every call because "it is the best" - paying premium for trivial tasks; the mirror-image anti-pattern of over-optimizing on price alone. Remedy: AI-G50 difficulty routing + AI-G51 ladders.
 - **AI-A17 - Index chasing.** Selecting by leaderboard position without task-fit evidence. Remedy: AI-G52 pre-filter-then-verify discipline.
 
+A matrix illustrates AI-G50 and AI-G51 mechanics with representative task classes - an illustration of routing shape, not policy; each fleet's recorded map is its own reviewed artifact (AI-G50):
+
+| Task class | Difficulty and stakes profile | Representative route |
+| --- | --- | --- |
+| High-volume summarization of structured inputs | Simple, high volume, low stakes | Economical model; caching short-circuits repeats (AI-G29) |
+| Pull-request review triage | Judgment-dense, moderate stakes | Standard model with a premium escalation rung (AI-G51) |
+| Production-incident synthesis for on-call | Judgment-dense, high stakes | Premium model or human review - consequential stakes route up (AI-G51) |
+
+Two properties make such a map governance rather than folklore: every route is re-validated when prices or capability indices shift (AI-G53 cadence), and every row states what happens at the boundary - the escalation trigger, not only the default.
+
 ## 7.3 Fleet Capacity and Provider Resilience
+
+Sections 7.1-7.2 govern cost per unit; this section governs capacity as a shared, finite resource. AI-G56 applies the concurrency discipline of any shared compute pool - budgets, queueing, priority classes - to model providers, and AI-G57 maps which stages and agent classes depend on which providers so that degradation is a rehearsed path rather than a discovery. The anti-pattern describes the usual discovery mechanism: a silent concurrency race to a provider rate limit that stalls every stage at once.
 
 - **AI-G56** Fleet-level capacity is planned like any shared compute: concurrent agent-run budgets per provider and per environment, queueing with priority classes instead of unbounded concurrency, and utilization reviewed on cadence (CH-P7, OP-G22 applied to model fleets); rate-limit and quota exhaustion is a designed state - stages degrade along their fallback chains (AI-G4) rather than failing independently.
 - **AI-G57** Provider outage posture is mapped and rehearsed: dependency maps state which stages and agent classes depend on which providers; quota headroom is monitored; degradation to alternate providers or lights-on modes (Vol 12 DF-G21/22) is tested at stage level - a single-provider outage degrades delivery, it does not halt it, unless Tier 0 bounds say otherwise.
@@ -199,7 +261,11 @@ A second sense shares this section's title: **System One judgment models** - sma
 - **AI-G61** Judgment models are dependencies with evaluations (AI-P2 applied): the model is pinned and versioned (DS-G26-28), the question pack has an owner, and the gate runs in shadow mode first - answers logged beside the human verdict, gating nothing - and earns gating authority only on labeled evidence from realistic cases, with drift monitored and thresholds re-tuned on cadence (DS-G9 rhythm).
 - **AI-A20 - The confident shrug.** Sending a whole repository, or a raw unbounded diff, to a judgment model and asking "ship it?" - confident, unaccountable, and wrong in both directions. Remedy: AI-G58 narrow questions over curated evidence; AI-P19 policy decides.
 
+The four guardrails divide the gate's trust problem cleanly. AI-G58 bounds what is asked and on what evidence; AI-G59 bounds what counts as an answer; AI-G60 bounds what a verdict may cause; AI-G61 bounds how the judge itself earns authority. Skip any one and the gate fails in a characteristic way - vague questions produce confident noise, missing bands produce coin flips, missing lanes produce autonomous action, and unevaluated judges produce drift nobody measured.
+
 # 8. Evaluation and Observability for AI Systems
+
+Evaluation is the control that makes every other section in this volume releasable: prompts, models, agent capabilities, and judgment gates all change underneath a running system - some on the provider's schedule, not ours - and evaluation is the discipline that notices. The section forms a two-sided loop. AI-G32 owns the offline side: an evaluation strategy proportionate to risk tier, run on every change. AI-G33 owns the production side: the telemetry that detects what offline suites cannot, because a system can pass its suite in staging and degrade in traffic. The two unnumbered rules connect the halves: model version changes are dependency changes with mandatory re-evaluation, and user feedback is instrumentation that converts production corrections into regression cases rather than anecdotes. The anti-pattern names the failure when either side is skipped: iteration on vibes, where improvements are felt, asserted, and never proven. AI evaluation gates wired into CI are specified in Vol 10 (QA-G14), and agent-evaluation practice in Vol 15 - this section owns the system-level strategy that ties both to the flows of Sections 2-7.
 
 - **AI-G32** Every AI-bearing system has an evaluation strategy proportionate to its risk tier: golden datasets for bounded tasks, rubric-based judges for open tasks, adversarial sets for injection resistance, and regression suites run on every prompt/model/flow change (SC-G4 discipline at the AI layer; Vol 0 tiering).
 - **AI-G33** Production telemetry for AI flows covers: request/response volumes, latency, token usage and cost by unit of value (AI-G27), validation-failure and repair-loop rates, fallback activations, user corrections/acceptance rates, and injection-attempt signals.
