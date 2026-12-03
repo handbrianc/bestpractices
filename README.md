@@ -10,6 +10,19 @@ A compilation of information technology best practices, primarily in Markdown.
 | `openspec/` | [OpenSpec](https://github.com/Fission-AI/OpenSpec) workspace: `specs/` for current specifications, `changes/` for change proposals and their archive |
 | `.opencode/` | OpenCode integration: OpenSpec skills and `opsx-*` slash commands |
 
+## The volume series
+
+Twenty volumes in `src/`, numbered so each class occupies one contiguous
+block; read in number order:
+
+| Volumes | Group | Covers |
+| --- | --- | --- |
+| `vol-00` | Charter | Conventions, statement classes, identifier scheme, precedence, agent adherence protocol |
+| `vol-01`–`vol-11` | Core statement volumes | Software engineering, dependencies/supply chain, security, infrastructure, data, eventing, AI-native engineering, architecture, delivery/operations, QA, frontend/UI |
+| `vol-12` | Dark factory | The agentic software factory as a first-class system |
+| `vol-13`–`vol-15` | AI practice deep-dives | Practice manuals for Vol 7: prompt engineering (§3), context engineering (§4), agentic engineering (§5) |
+| `vol-16`–`vol-19` | Companion volumes (advisory) | Agile-planning research reports: requirements to epics, story mapping, human-centered design, epic to solution architecture |
+
 ## Working with OpenSpec
 
 Changes to how content is organized or specified go through the OpenSpec

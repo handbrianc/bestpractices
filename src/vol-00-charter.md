@@ -26,6 +26,8 @@ This charter defines the shared foundation for a series of engineering principle
 
 ## 2.1 Volume Map
 
+Volumes are numbered in contiguous class blocks: the charter (0), the core statement volumes (1-11), the dark factory (12), the AI practice deep-dives (13-15), and the companion advisory reports (16-19). Filenames are zero-padded (`vol-NN-<topic>.md`). Reorganized 2026-12 by maintainer decision, retiring the former acquisition-order numbering (companions 13-16, deep-dives 17-19): volume numbers are stable from this reorganization forward, and new volumes append to their class block. Citations to the old numbers map as: Vol 13→16, Vol 14→17, Vol 15→18, Vol 16→19, Vol 17→15, Vol 18→14, Vol 19→13.
+
 - **Volume 0 - Charter & Cross-Cutting Principles** (this document). Binding conventions, precedence, universal guardrails, agent adherence protocol.
 - **Volume 1 - Software Engineering Foundations.** Writing and reviewing code, API contracts, testing, debugging, performance, twelve-factor alignment.
 - **Volume 2 - Dependency & Supply-Chain Governance.** Selecting third-party libraries, adoption tiers, version and upgrade discipline, SBOM generation and risk, supply-chain threat controls.
@@ -39,13 +41,13 @@ This charter defines the shared foundation for a series of engineering principle
 - **Volume 10 - Quality Assurance & Continuous Delivery.** The QA approach, test strategy and data, defect management, TDD/BDD methods, test automation at scale, end-to-end and performance testing, non-functional verification, and the quality-gate architecture wired into CI/CD pipelines.
 - **Volume 11 - Frontend & Web UI Engineering.** Interface design practice, component and state architecture, web performance, accessibility (with its legal mandates), browser security and privacy, and UI testing.
 - **Volume 12 - Dark Factory & Agentic Pipeline.** The agentic software factory as a first-class system: factory reference architecture and stage contracts, kanban flow discipline as the line's operating model, stage model economics (per-stage model routing, tier assignment, and judgment-gate triage), change atomicity (worktree isolation, one-proposal units, precise apply order), intake quality control, the lights-out exception protocol, the control room (fleet health, watchdogs, kill switch, quarantine), factory disaster recovery and lights-on fallback, the factory-speed learning loop into this series, and the operating organization and control tower for the humans who remain.
-- **Volume 13 - Requirements to Epics (companion).** Advisory research report: turning vague requirements into well-defined epics - elicitation, investability, and definition-of-ready discipline.
-- **Volume 14 - Story Mapping (companion).** Advisory research report: story mapping for epics - breaking down big work into mapped, sliced, outcome-linked stories.
-- **Volume 15 - Human-Centered Design (companion).** Advisory research report: human-centered design practice for software development, including agentic authoring of HCD artifacts.
-- **Volume 16 - Epic to Solution Architecture (companion).** Advisory research report: from epic to enterprise-ready solution - bridging epics into solution architecture.
-- **Volume 17 - Agentic Engineering Practice.** Practice deep-dive for Volume 7, Section 5: architecture selection on the complexity ladder, orchestration patterns and the shared-context/single-writer discipline, delegation contracts, harness engineering for long-running agents (bootstrap, incremental progress, checkpoints and resets, evidence-gated completion), tool engineering as the agent-computer interface, and agent evaluation practice.
-- **Volume 18 - Context Engineering Practice.** Practice deep-dive for Volume 7, Section 4: the attention budget, declared context assembly, just-in-time retrieval, the long-horizon mechanisms (compaction, structured note-taking, sub-agent isolation, context resets with handoff artifacts), history management and hygiene, and cache-aware assembly.
-- **Volume 19 - Prompt Engineering Practice.** Practice deep-dive for Volume 7, Section 3: the specification standard (the colleague test, intent-and-reason instructions, examples as specifications), the proportionate technique canon, numbered prompt-structure discipline, prompt ops (templates with policy variables, model-snapshot pinning), and the prompting of agents.
+- **Volume 13 - Prompt Engineering Practice.** Practice deep-dive for Volume 7, Section 3: the specification standard (the colleague test, intent-and-reason instructions, examples as specifications), the proportionate technique canon, numbered prompt-structure discipline, prompt ops (templates with policy variables, model-snapshot pinning), and the prompting of agents.
+- **Volume 14 - Context Engineering Practice.** Practice deep-dive for Volume 7, Section 4: the attention budget, declared context assembly, just-in-time retrieval, the long-horizon mechanisms (compaction, structured note-taking, sub-agent isolation, context resets with handoff artifacts), history management and hygiene, and cache-aware assembly.
+- **Volume 15 - Agentic Engineering Practice.** Practice deep-dive for Volume 7, Section 5: architecture selection on the complexity ladder, orchestration patterns and the shared-context/single-writer discipline, delegation contracts, harness engineering for long-running agents (bootstrap, incremental progress, checkpoints and resets, evidence-gated completion), tool engineering as the agent-computer interface, and agent evaluation practice.
+- **Volume 16 - Requirements to Epics (companion).** Advisory research report: turning vague requirements into well-defined epics - elicitation, investability, and definition-of-ready discipline.
+- **Volume 17 - Story Mapping (companion).** Advisory research report: story mapping for epics - breaking down big work into mapped, sliced, outcome-linked stories.
+- **Volume 18 - Human-Centered Design (companion).** Advisory research report: human-centered design practice for software development, including agentic authoring of HCD artifacts.
+- **Volume 19 - Epic to Solution Architecture (companion).** Advisory research report: from epic to enterprise-ready solution - bridging epics into solution architecture.
 - Companion volumes are advisory members of the series (Section 2.5): preserved verbatim as supplied, carrying no statement identifiers.
 
 ## 2.2 Statement Classes
@@ -74,11 +76,11 @@ Every normative statement carries one of five classes so readers and agents can 
 
 ## 2.5 Companion Volumes
 
-Volumes 13-16 of the series (the agile-planning practice research reports, adopted by maintainer decision) are **companion volumes**: advisory, non-normative members of the series - not statement volumes.
+Volumes 16-19 of the series (the agile-planning practice research reports, adopted by maintainer decision) are **companion volumes**: advisory, non-normative members of the series - not statement volumes.
 
 - They carry no `{Domain}-{Class}{Number}` identifiers and make no SHALL claims on implementations.
 - They are preserved verbatim as supplied; their value is collated evidence and worked method, not compliance targets.
-- On conflict, statement-volume guardrails (Volumes 0-12) govern (Section 3.1 ladder applies); resolving a conflict never requires modifying a companion volume.
+- On conflict, statement-volume guardrails (Volumes 0-15) govern (Section 3.1 ladder applies); resolving a conflict never requires modifying a companion volume.
 - Agents may cite them as sources and background; agent adherence is reported only against statement volumes.
 - Companion status is designated by the volume map (Section 2.1); a companion volume never enters the identifier scheme (Section 2.3).
 
@@ -182,7 +184,7 @@ This section defines how an autonomous agent uses this series as a working skill
 
 ## 7.1 Loading and Relevance Mapping
 
-- At task intake, the agent maps task properties to volumes: code changes load Vol 1; library or package changes load Vol 2; anything touching auth, data, or external input loads Vol 3; deployment, infrastructure, or environment changes load Vol 4; schema or query work loads Vol 5; messaging or scheduling work loads Vol 6; model, prompt, tool, agent, or judgment-gate work loads Vol 7, plus the matching practice deep-dive - agent architecture, orchestration, harness, or tool work loads Vol 17; context assembly, compaction, retrieval, or memory work loads Vol 18; prompt authoring, templates, or prompt-ops work loads Vol 19; new or changed services, system boundaries, inter-system contracts, or quality-target and structural decisions load Vol 8; pipeline, GitOps, platform, pull-request or review-process, release-gate, or on-call/SLO process work loads Vol 9; test strategy, test automation, or quality-gate configuration loads Vol 10; page, component, design-system, or any user-facing surface change loads Vol 11; factory, pipeline, flow-discipline or scheduling work, stage model-routing or token-economics work, change-atomicity or apply-order work, agent-fleet, exception-protocol, or control-room work loads Vol 12; requirements, epic, story-mapping, human-centered-design, or solution-architecture method work loads the companion volumes (Vols 13-16) as advisory context - never as compliance targets.
+- At task intake, the agent maps task properties to volumes: code changes load Vol 1; library or package changes load Vol 2; anything touching auth, data, or external input loads Vol 3; deployment, infrastructure, or environment changes load Vol 4; schema or query work loads Vol 5; messaging or scheduling work loads Vol 6; model, prompt, tool, agent, or judgment-gate work loads Vol 7, plus the matching practice deep-dive - prompt authoring, templates, or prompt-ops work loads Vol 13; context assembly, compaction, retrieval, or memory work loads Vol 14; agent architecture, orchestration, harness, or tool work loads Vol 15; new or changed services, system boundaries, inter-system contracts, or quality-target and structural decisions load Vol 8; pipeline, GitOps, platform, pull-request or review-process, release-gate, or on-call/SLO process work loads Vol 9; test strategy, test automation, or quality-gate configuration loads Vol 10; page, component, design-system, or any user-facing surface change loads Vol 11; factory, pipeline, flow-discipline or scheduling work, stage model-routing or token-economics work, change-atomicity or apply-order work, agent-fleet, exception-protocol, or control-room work loads Vol 12; requirements, epic, story-mapping, human-centered-design, or solution-architecture method work loads the companion volumes (Vols 16-19) as advisory context - never as compliance targets.
 - Volume 0 is always in context (directly or as distilled rules) because precedence, classes, and bounds govern everything else.
 - The agent states which volumes it loaded and the workload tier (Section 3.2) in its plan.
 
@@ -241,10 +243,10 @@ This section defines how an autonomous agent uses this series as a working skill
 - **Skill** - A packaged, versioned, reusable unit of agent capability: instructions, tools, and reference material composed to perform a class of tasks.
 - **WCAG** - Web Content Accessibility Guidelines; the representative conformance standard for interface accessibility.
 - **Toil** - Repetitive, manual, automatable operational work that grows with the system; an SRE engineering target.
-- **Agent-computer interface (ACI)** - The tool layer an agent acts through - names, descriptions, parameters, and result shapes - engineered with the same rigor as a human-facing interface (Vol 17, Section 6).
-- **Agent harness** - The engineered environment an agent runs in: session structure, durable state, checks, and handoffs that carry coherence across context windows (Vol 17, Section 4).
-- **Attention budget** - The finite share of model attention each token competes for; the unit against which context is curated (Vol 18, Section 2).
-- **Compaction** - Summarizing a context window's contents to continue with a distilled history; governed by declared preservation and discard rules (Vol 18, Section 4).
-- **Context rot** - The measured degradation of a model's accuracy and recall as context grows; the reason context is a budgeted resource, not a warehouse (Vol 18, Section 2).
-- **Just-in-time retrieval** - Holding lightweight identifiers in context and loading detail on demand through tools, instead of pre-loading material that might matter (Vol 18, Section 3).
+- **Agent-computer interface (ACI)** - The tool layer an agent acts through - names, descriptions, parameters, and result shapes - engineered with the same rigor as a human-facing interface (Vol 15, Section 6).
+- **Agent harness** - The engineered environment an agent runs in: session structure, durable state, checks, and handoffs that carry coherence across context windows (Vol 15, Section 4).
+- **Attention budget** - The finite share of model attention each token competes for; the unit against which context is curated (Vol 14, Section 2).
+- **Compaction** - Summarizing a context window's contents to continue with a distilled history; governed by declared preservation and discard rules (Vol 14, Section 4).
+- **Context rot** - The measured degradation of a model's accuracy and recall as context grows; the reason context is a budgeted resource, not a warehouse (Vol 14, Section 2).
+- **Just-in-time retrieval** - Holding lightweight identifiers in context and loading detail on demand through tools, instead of pre-loading material that might matter (Vol 14, Section 3).
 - **Zero trust** - Security model that authenticates and authorizes every request regardless of network location.

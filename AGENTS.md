@@ -8,16 +8,19 @@ A compilation of IT best practices, primarily in Markdown. This is a
 documentation-first repository: the "product" is versioned Markdown content,
 not application code. There is no build step.
 
-The core content is a **twenty-volume engineering-principles series**:
-`vol-0-charter.md` is the governing document (statement classes, identifier
+The core content is a **twenty-volume engineering-principles series** in
+`src/`, numbered so each class occupies one contiguous block (zero-padded
+filenames; reorganized 2026-12 by maintainer decision, and volume numbers
+are stable from that reorganization forward):
+`vol-00-charter.md` is the governing document (statement classes, identifier
 scheme, precedence ladder, agent adherence protocol); volumes 1-11 cover
 software engineering, dependencies/supply chain, security, infrastructure,
 data systems, eventing/workflow, AI-native engineering, architecture,
 delivery/operations, quality assurance, and frontend/UI; volume 12 covers
-the dark factory (the agentic software factory); volumes 13-16 are companion
-planning-practice research reports (advisory, preserved verbatim); volumes
-17-19 are the AI practice deep-dives of Vol 7's Sections 5, 4, and 3
-(agentic engineering, context engineering, and prompt engineering practice).
+the dark factory (the agentic software factory); volumes 13-15 are the AI
+practice deep-dives of Vol 7's Sections 3, 4, and 5 (prompt engineering,
+context engineering, and agentic engineering practice); volumes 16-19 are
+companion planning-practice research reports (advisory, preserved verbatim).
 
 ## Repository layout
 
@@ -39,28 +42,31 @@ planning-practice research reports (advisory, preserved verbatim); volumes
 
 - Markdown files: kebab-case names, one topic per file, relative links
   between documents.
-- Volume series: filenames `vol-N-<topic>.md`, never renumbered; statements
-  use the charter's `{Domain}-{Class}{Number}` identifiers (CH, SE, DS, SC,
-  IR, DA, EV, AI, AR, OP, QA, UI, DF) and follow the charter's additive-evolution
-  rules (deprecate, never delete or renumber).
+- Volume series: filenames `vol-NN-<topic>.md` (zero-padded 00-19; volumes
+  were renumbered once, 2026-12, by maintainer decision - numbers are stable
+  from that reorganization forward, and new volumes append to their class
+  block); statements use the charter's `{Domain}-{Class}{Number}` identifiers
+  (CH, SE, DS, SC, IR, DA, EV, AI, AR, OP, QA, UI, DF) and follow the
+  charter's additive-evolution rules (deprecate, never delete or renumber).
 - Prose stays in the documents; use tables and fenced code blocks for
   examples and checklists.
 - Do not restructure content across files without an OpenSpec change.
 
 ## Working with the library (agent protocol)
 
-Per `vol-0-charter.md` Section 7: before a task, map it to volumes and load
+Per `vol-00-charter.md` Section 7: before a task, map it to volumes and load
 them - code changes → Vol 1; library/package changes → Vol 2; auth, data, or
 external input → Vol 3; deployment/infrastructure/environment → Vol 4;
 schema/query work → Vol 5; messaging/scheduling → Vol 6; model/prompt/tool/
 agent/judgment-gate work → Vol 7, plus the matching practice deep-dive
-(agent architecture/orchestration/harness/tools → Vol 17; context
-assembly/compaction/retrieval/memory → Vol 18; prompt authoring/templates/
-prompt ops → Vol 19); system boundaries or structural decisions → Vol 8;
+(prompt authoring/templates/prompt ops → Vol 13; context
+assembly/compaction/retrieval/memory → Vol 14; agent
+architecture/orchestration/harness/tools → Vol 15); system boundaries or
+structural decisions → Vol 8;
 pipeline/GitOps/platform/PR-review-process/on-call process → Vol 9; test strategy/quality
 gates → Vol 10; any user-facing surface → Vol 11; dark-factory/agentic-pipeline
 work, change atomicity/apply order → Vol 12; requirements/epic/story/HCD/solution-architecture method
-questions → Vols 13-16 as advisory context (not compliance targets). Vol 0's precedence ladder
+questions → Vols 16-19 as advisory context (not compliance targets). Vol 0's precedence ladder
 and bounds always apply; state the loaded volumes and workload tier in the
 plan.
 
