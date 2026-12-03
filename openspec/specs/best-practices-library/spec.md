@@ -92,7 +92,7 @@ The library SHALL include the four agile-planning best-practices research report
 
 ### Requirement: Dark-factory operations volume is chartered and present
 
-The library SHALL contain `src/vol-12-dark-factory.md` governing the agentic software factory as a first-class system — its reference architecture, lights-out exception protocol, control room with kill-switch and quarantine semantics, mechanized intake quality control, factory disaster recovery with a lights-on fallback mode, factory-speed learning loop into the corpus evolution, operating organization, control-tower UX, and factory unit economics — using only `{DF}-{Class}{Number}` identifiers under the charter's `DF` domain code, with the charter's volume map (§2.1), identifier scheme (§2.3), and agent loading map (§7.1) each referencing Volume 12. The volume SHALL declare the canonical work-item taxonomy its intake triage (`DF-G5`) resolves against, and its composition map (§10) SHALL include every statement volume 0–11.
+The library SHALL contain `src/vol-12-dark-factory.md` governing the agentic software factory as a first-class system — its reference architecture, kanban flow discipline as the line's operating model, lights-out exception protocol, control room with kill-switch and quarantine semantics, mechanized intake quality control, factory disaster recovery with a lights-on fallback mode, factory-speed learning loop into the corpus evolution, operating organization, control-tower UX, and factory unit economics — using only `{DF}-{Class}{Number}` identifiers under the charter's `DF` domain code, with the charter's volume map (§2.1), identifier scheme (§2.3), and agent loading map (§7.1) each referencing Volume 12. The volume SHALL declare the canonical work-item taxonomy its intake triage (`DF-G5`) resolves against, and its composition map (§10) SHALL include every statement volume 0–11.
 
 #### Scenario: The factory volume is located and chartered
 
@@ -102,7 +102,7 @@ The library SHALL contain `src/vol-12-dark-factory.md` governing the agentic sof
 #### Scenario: Lights-out subjects are covered
 
 - **WHEN** the factory volume's sections are enumerated
-- **THEN** each of the following subjects carries at least one normative statement: factory reference architecture and stage artifacts; lights-out exception protocol (asynchronous approvals, approval-timeout policies, delegated authority, residual attention budget); control room (fleet health telemetry, watchdogs, kill switch, quarantine-and-hold); mechanized intake quality control; factory disaster recovery and lights-on fallback; factory-speed learning loop; operating organization and exception-queue ownership; control-tower UX; factory unit economics
+- **THEN** each of the following subjects carries at least one normative statement: factory reference architecture and stage artifacts; kanban flow discipline (flow visualization, pull-based admission and WIP-limit governance, explicit machine-readable policies, bounded classes of service, flow-metric forecasting, mechanized replenishment and review cadences); lights-out exception protocol (asynchronous approvals, approval-timeout policies, delegated authority, residual attention budget); control room (fleet health telemetry, watchdogs, kill switch, quarantine-and-hold); mechanized intake quality control; factory disaster recovery and lights-on fallback; factory-speed learning loop; operating organization and exception-queue ownership; control-tower UX; factory unit economics
 
 #### Scenario: Factory controls resolve to owning volumes
 
@@ -118,6 +118,11 @@ The library SHALL contain `src/vol-12-dark-factory.md` governing the agentic sof
 
 - **WHEN** Vol 12's composition map (§10) is enumerated for the statement volumes routing factory subjects
 - **THEN** the map includes Volume 1 (software engineering foundations) and Volume 2 (dependency and supply chain), and every factory subject names an owning statement volume
+
+#### Scenario: Flow discipline is the line's stated operating model
+
+- **WHEN** a reader or agent consults Vol 12 for how work is admitted, sequenced, limited, or scheduled on the line
+- **THEN** the flow-discipline section states the kanban-derived rules — a single true board rendering the real pipeline state, pull-based admission under capacity-derived WIP limits, explicit machine-readable policies, bounded classes of service with cost-of-delay profiles, flow-metric forecasting from measured distributions, and mechanized replenishment and review cadences — and cites `DF-G3`, `DF-G14`, and `DF-G5` where those statements are canonical, restating no conflicting guidance
 
 ### Requirement: Companion documents are advisory
 
