@@ -30,7 +30,7 @@ This charter defines the shared foundation for a series of engineering principle
 - **Volume 1 - Software Engineering Foundations.** Writing and reviewing code, API contracts, testing, debugging, performance, twelve-factor alignment.
 - **Volume 2 - Dependency & Supply-Chain Governance.** Selecting third-party libraries, adoption tiers, version and upgrade discipline, SBOM generation and risk, supply-chain threat controls.
 - **Volume 3 - Security Practices.** Secure development lifecycle, code-level risk mitigation, secrets and key management, infrastructure security practices, vulnerability management, AI-system security.
-- **Volume 4 - Infrastructure & Runtime.** Infrastructure as code, cloud architecture, containerization, Kubernetes, virtualization and compute placement, reliability operations.
+- **Volume 4 - Infrastructure & Runtime.** Infrastructure as code, cloud architecture, containerization, Kubernetes, zero-downtime release strategies, virtualization and compute placement, reliability operations, observability and telemetry.
 - **Volume 5 - Data Systems.** Database operational support, relational modeling, NoSQL access-pattern modeling, caching, data quality and governance.
 - **Volume 6 - Eventing, Messaging & Workflow.** Event-driven architecture, log-based streaming (Kafka as representative), delivery semantics, sagas and compensation, durable workflow management.
 - **Volume 7 - AI-Native Engineering.** LLM-based system design, prompt engineering, context engineering, agentic engineering, MCP, Jevons-type decision models (the economics of the paradox and System One judgment gates), AI governance.

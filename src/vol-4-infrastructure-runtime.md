@@ -1,6 +1,6 @@
 # 1. Scope
 
-This volume governs how software is housed and run: infrastructure as code, cloud architecture, containerization, Kubernetes operations, virtualization and compute placement, and the operational practices that keep environments reliable. It is provider-agnostic; clouds, container runtimes, and orchestrators are representative instances of durable patterns.
+This volume governs how software is housed and run: infrastructure as code, cloud architecture, containerization, Kubernetes operations, zero-downtime release strategies, virtualization and compute placement, and the operational practices that keep environments reliable. It is provider-agnostic; clouds, container runtimes, and orchestrators are representative instances of durable patterns.
 
 - Pairs with **Vol 3** (security implementation of identity, network, and hardening), **Vol 1** (twelve-factor application contract), **Vol 5** (data stores as attached services), **Vol 6** (messaging infrastructure).
 
@@ -67,7 +67,14 @@ Kubernetes is the representative instance of a declarative, API-driven runtime; 
 - **IR-G16** Rolling updates are the default with readiness probes gating traffic and max-unavailable/max-surge set deliberately; database-schema-breaking changes coordinate with rollout strategy (cross Vol 5, Section 5).
 - **IR-G17** Progressive delivery for Tier 0-1 services: canary or staged rollout with automated analysis (error rate, latency) and automatic rollback on regression (CH-G6).
 - **IR-G18** Pre-stop hooks and termination grace periods are configured so in-flight requests complete on shutdown; disruption budgets (PDBs) protect availability during node maintenance.
+- **IR-G40** Deploying code and releasing it to users are distinct events; exposure moves deliberately through dark launches and feature flags rather than as a deployment side effect (flag ownership and removal dates per SE-P8; IR-G17 is the traffic-side counterpart for Tier 0-1).
+- **IR-G41** Every Tier 0-1 service declares its zero-downtime strategy - rolling (default, IR-G16), blue-green, or canary (IR-G17) - chosen from the service's state shape and tier; the strategy names the platform mechanism (rolling update, load-balancer swap with connection draining, DNS cutover), how versions coexist, and how cutover reverses, and is recorded in the service's decision record (IR-G19 pattern). The properties, not the product, are the standard.
+- **IR-G42** Cutover gates on health, not elapsed time: readiness gating applies at every traffic shift (IR-G16), success criteria are pre-declared, and the declared critical journeys are verified post-shift - synthetically or by smoke - before old capacity is destroyed.
+- **IR-G43** Version skew is engineered, not tolerated: old and new versions serve concurrently within a declared skew window - contracts stay backward-compatible across it (SE-G16), connections and sessions drain on the way out (IR-G18), and shared state (caches, queues, schemas) is readable by both versions; schema steps deploy independently of code steps (DA-G19 expand-migrate-contract is the canonical pattern).
+- **IR-G44** Reversal is rehearsed, not theoretical: each release names its reversal operation in platform terms and exercises it in staging at release-rehearsal cadence; a reversal that requires state incompatible with the old version is not a reversal, it is a second migration (DA-G19 discipline). OP-G8 stays canonical for the GitOps revert-and-reconcile mechanism.
 - Secrets reach workloads through the platform's secret mechanism with least privilege per workload; environment-scoped namespaces enforce blast-radius boundaries (SC-G14 at runtime).
+- **IR-A15 - Deploy-night heroics.** Cutover improvised at deploy time, driven from a console, with rollback attempted for the first time in production. Remedy: declared strategy and rehearsed reversal (IR-G41, IR-G44); emergency console actions are codified within one business day (IR-G24).
+- **IR-A16 - The schema-coupled release.** Code and schema ship as one indivisible big-bang, so neither can roll back without breaking the other. Remedy: DA-G19 expand-migrate-contract with IR-G43 skew discipline - every step deployable and revertible alone.
 
 ## 5.2 Platform Hygiene
 
@@ -160,9 +167,11 @@ Section 8.3 defines the minimum per-service observability payload; this section 
 - [ ] IR-C12 Drift check performed post-change; discrepancies reconciled or filed (IR-G5).
 - [ ] IR-C13 Workloads carry standard labels, owner annotations, and documented naming; admission policies pass (IR-G29, IR-G30).
 - [ ] IR-C14 New/changed signals follow telemetry schema, cardinality, retention, and alert-actionability rules (IR-G32, IR-G33, IR-G36).
+- [ ] IR-C15 Release strategy declared for the service: deploy and release decoupled, strategy and reversal named, skew window stated (IR-G40, IR-G41, IR-G43, IR-G44).
+- [ ] IR-C16 Cutover was health-gated and critical journeys verified post-shift before old capacity was destroyed; reversal exercised in staging (IR-G42, IR-G44).
 
 # 11. Extensibility and Cross-References
 
-- New runtimes (serverless containers, WASM hosts, edge platforms) and new control planes extend Sections 4-6 additively: declarative state, minimal immutable artifacts, progressive rollout, and failure-domain engineering are the constants.
+- New runtimes (serverless containers, WASM hosts, edge platforms) and new control planes extend Sections 4-6 additively: declarative state, minimal immutable artifacts, progressive health-gated rollout, and failure-domain engineering are the constants.
 - New telemetry backends and correlation standards extend Section 9 additively; the signal disciplines (schema stability, cardinality budgets, retention by class, actionability) are constants.
 - **Cross-references:** security hardening specifics - Vol 3; backing-service data concerns - Vol 5; event backbone infrastructure - Vol 6; twelve-factor application contract - Vol 1, Section 7; system structural design and failure-domain architecture - Vol 8; delivery/operations practice (DevOps, GitOps, platform, SRE) - Vol 9; quality gates in pipelines - Vol 10; frontend hosting and edge delivery - Vol 11; precedence and exceptions - Vol 0.
