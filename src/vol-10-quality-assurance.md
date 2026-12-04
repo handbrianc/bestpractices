@@ -35,6 +35,10 @@ Scripted suites verify what someone thought to specify; **QA-G4** exists because
 - **QA-G4** Exploratory testing is a scheduled, chartered activity for Tier 0-1 systems - time-boxed investigations with documented charters and findings - because scripted suites only verify what is already specified.
 - User acceptance testing (UAT) runs against production-like data and environments (Vol 9, OP-G2), with entry/exit criteria; UAT sign-off is evidence, not ceremony.
 
+One number in the strategy needs its meaning bounded before review weaponizes it: coverage.
+
+- **QA-G44** Coverage is a gap detector, not a quality measure: it names the code no test executed - a map of where the portfolio is silent - and nothing more. High coverage over weakly-asserting tests measures execution, not verification (QA-G39 measures the difference); coverage targets are set by risk (QA-P3), and chasing the number produces tests that execute code without testing anything - the suite grows while its detection power does not.
+
 ## 2.3 Test Data and Environments
 
 Tests are only as trustworthy as the reality they stand in for. This section governs the two substances every test consumes - data and environments - and draws the volume's one hard line: production personal data never enters test contexts (QA-G5). The line is not a compliance preference; test environments historically carry weaker access controls than production, so a "copy of prod with real customer rows" is an unmonitored secondary data store - a breach with the original's blast radius and none of its defenses (CH-G9).
@@ -56,6 +60,9 @@ TDD is a design method that happens to produce tests: write the failing test tha
 - **QA-P5 - Test-first is a design activity.** The value of TDD is the design pressure: tests written first force units to be small, decoupled, and consumed through their interface before they exist (SE-P4 enforced by construction). Tests written after the fact verify, but cannot retroactively provide that design pressure.
 - **QA-G21** TDD is the default method for logic-dense, rule-bearing code (calculations, state machines, parsers, validation, policy): the test list is built from acceptance criteria (QA-G3), one behavior at a time, and each cycle ends with a refactor pass before the next test is added.
 - **QA-G22** TDD discipline: observe the cycle's order (red first - a test that cannot fail is not a test), assert one behavior per test, keep the steps minutes-sized, and let the growth of tests drive extraction of design seams rather than pre-planned architecture (SE-G1, SE-G4 in feedback loop form).
+
+The cycle in miniature: an acceptance criterion reads 'an overdrawn account cannot withdraw', and from it a test list - overdraw blocks the withdrawal, exactly-at-limit blocks, a withdrawal that itself causes the overdraft blocks. The first test runs red, and red-by-absence is the point: the behavior does not exist yet, which is what makes it a test rather than a check. The simplest sufficient code that passes it forces a decision about where authorization lives; the second test - the boundary at exactly the limit - pushes that rule out of the transaction flow and into a seam, an authorization check consumed through its interface. The tests are the residue; the seam is the product. Each pass buys one decision, not an architecture.
+
 - **QA-G23** TDD applicability is judged honestly: it excels for deterministic logic; it is inappropriate (or is reduced to scaffolding tests) for exploratory UI styling, throwaway scripts, and spike work - spikes are explicitly disposable and get characterization tests only if promoted (SE-P8; CH-A8).
 - **QA-A6 - Test-first dogma.** Mandating TDD mechanically on unsuitable work, producing ritual red-green cycles with no design benefit and brittle over-specified tests. Remedy: QA-P5 judgment on where the method pays; QA-P3 risk-based depth.
 - **QA-A7 - The mock avalanche.** TDD practiced with heavy mocking of everything, pinning tests to implementation and making refactoring (QA-G21 step three) impossible. Mock boundaries only; prefer contract-level doubles (SE-G20).
@@ -79,6 +86,9 @@ Defect management is where detected failure becomes institutional learning. The 
 - **QA-G7** Every defect has a lifecycle with recorded state (new, triaged, in-progress, verified, closed) and every closed defect links its verifying test (SE-G17).
 - **QA-G8** Severity measures user impact; priority measures fix urgency; both are assigned in triage by named owners with SLAs by severity tier (SC-G27 pattern applied to defects: actively-exploitable/sev-1 within days, sev-2 within the sprint, high within a policy window, the rest batched).
 - **QA-G9** Defect escape analysis runs on cadence: where did defects originate, where should they have been caught, and which gate/phase upgrade prevents the class - individual findings feed systemic prevention (Vol 1, Section 5.3 blameless discipline).
+
+One case makes the loop concrete. A pricing defect escapes: the unit suite exercised the discount rule as written, but a rounding edge surfaced only in a customer's invoice. The analysis asks its three questions in order. *Origin*: the rounding edge was absent from the acceptance criterion itself - the defect was born in the requirement, not the code. *Catch-point*: the criterion's owning test would have caught it had the edge been listed - QA-G3's traceability was satisfied on paper and hollow in substance, a criterion testable as written but incomplete. *Gate upgrade*: the fix is not one more test but a class-level gate - a property-based check that every discount composition reconciles to the invoice total - added at the merge gate for the pricing module (QA-G16's depth by tier). The next rounding defect dies at the gate instead of in an invoice.
+
 - **QA-A1 - The defect graveyard.** A backlog of stale tickets nobody triages, decaying into noise. Remedy: triage cadence with owners and SLAs (QA-G8); anything older than policy is re-triaged or closed with rationale.
 - **QA-A2 - Test-the-ticket QA.** Verifiers manually re-checking what an automated test already proves. Reserve human verification for judgment (exploratory, UAT, acceptance) - automation covers the repeatable (CH-P3).
 
@@ -164,6 +174,17 @@ Non-functional properties - performance, security, recovery, accessibility - fai
 - **QA-G14** Security verification is a gate, not a review-note: SAST, dependency scanning, secret scanning, IaC scanning, and DAST run in-pipeline with tiered blocking policy (SC-G4); AI-bearing flows additionally gate on evaluation suites (AI-G32) and injection-resistance tests (SC-G30).
 - **QA-G15** Recovery verification is exercised in-pipeline where feasible and in drills always: restore drills (DA-G5), failover tests (IR-G26), and rollback rehearsal (OP-G8) carry evidence like any other gate (CH-G8).
 - Accessibility conformance is part of the definition of done for user-facing change, verified by automated checks plus targeted manual review (Vol 11, Section 6).
+
+The four attributes above decay on different clocks, and verification depth scales with tier (Vol 0, Section 3.2; QA-G16's depth-by-tier rule) - compressed to one view:
+
+| Attribute | What decays silently | Which gate catches it | Verification depth by tier |
+| --- | --- | --- | --- |
+| Performance | Tail latency creeps and budgets erode; nothing crashes when p99 drifts | Deploy-gate smoke against budget; regression beyond budget blocks promotion (QA-G13) | Full load/stress/soak/spike suites (QA-G33) at Tier 0-1; deploy-gate budget smoke at Tier 2; isolated-environment smoke at Tier 3 |
+| Security | Scan coverage lapses, dependency debt accumulates, secrets sprawl | In-pipeline SAST, dependency, secret, and IaC scans, DAST (QA-G14) | Scans run on every change at every tier; blocking thresholds and DAST depth scale by tiered policy (SC-G4) |
+| Recovery | Restore paths rot as state and topology change; decay surfaces only when the drill runs | Restore drills, failover tests, and rollback rehearsal carried as gate evidence (QA-G15) | Rehearsal currency checked at the Tier 0-1 release gate (QA-G16); drills always, not tiered away (QA-G15) |
+| Accessibility | Automated checks pass while keyboard traps, contrast regressions, and screen-reader failures accumulate | Definition-of-done automated checks plus targeted manual review (Vol 11, Section 6) | Automated checks on every user-facing change at all tiers; manual review depth weighted by risk (QA-P3) |
+
+The common shape: none of these decays loudly, which is why each row's gate lives at pipeline depth rather than audit depth, and QA-P3's risk-based allocation moves the depth where consequence lives.
 
 # 9. Quality Gates in CI/CD
 

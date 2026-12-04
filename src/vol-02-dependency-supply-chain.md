@@ -32,6 +32,18 @@ Before adopting a third-party dependency, evaluate and record:
 
 The checklist is recorded evidence, not a quiz to pass: the adoption record of DS-G1 (Section 2.3) is built from these answers, and the tier assigned in Section 3 determines how deeply each is investigated. Two items deserve emphasis because they are the most often skipped and the most valuable later: alternatives - it is the comparison that justifies the choice, not the choice alone - and the exit plan, because every dependency is eventually replaced, abandoned, or turned hostile, and the cost of that day is set by how isolated the usage was made at adoption.
 
+Worked once, the evaluation reads like this - two candidates for the same need, a retry-and-backoff library for outbound calls:
+
+| Evidence | Candidate A | Candidate B |
+| --- | --- | --- |
+| Trajectory (DS-P3) | Quarterly releases; last one six weeks ago | One release fourteen months ago |
+| Maintenance signals | Three active maintainers; issues answered in days; PRs merged | Single maintainer; issues unanswered since spring; PRs open |
+| License | Apache-2.0, stable history | Custom source-available; terms changed last year |
+| Transitive tree | Small; all leaves maintained | Large; three unmaintained leaves |
+| Fit for the problem | Full | Full |
+
+The evidence, not the name, decides: A wins on trajectory and license position; B is not wrong, it is riskier for the same function. The DS-G1 record, one line: *Adopted A - purpose: retry/backoff for outbound calls; tier: Tier 1; evaluator: payments team; alternatives: B evaluated, declined on maintenance trajectory and license churn; review date: +6 months.*
+
 ## 2.3 Selection Guardrails
 
 The guardrails convert evaluation into governance: nothing enters production without a record (DS-G1), every dependency has exactly one owner (DS-G2 - without an owner, upgrades and incident response have no addressee), and maintainer trust is weighted explicitly (DS-G3). The two risk-specialized rules target the sharpest edges. DS-G4 covers code that executes at install time - the npm/PyPI pattern of lifecycle scripts running arbitrary code before any scanner sees it - and DS-G5 extends the full rulebook to vendored and forked code, because copying a dependency does not copy away its risks.
@@ -60,6 +72,12 @@ Classify every dependency into one of four tiers; the tier drives review depth, 
 - **DS-G7** A Tier 0 dependency's failure mode is analyzed and mitigated at adoption time (what breaks, how we detect it, what we fall back to).
 - Dependencies may be re-tiered as usage grows; re-tiering upward triggers the review obligations of the new tier.
 
+The tier is assigned on three discriminators, stated explicitly because the examples above can mislead: **blast radius** - what fails when this dependency fails, and how much of the system falls with it; **replaceability effort** - what it costs to remove, the line that separates load-bearing from merely ubiquitous; **data exposure** - whether it touches, stores, or decides about personal or financial data. Re-tiering re-runs the assignment whenever one of the three changes.
+
+Worked case: the JSON parser that stars in Section 6.2's Friday-night scenario - present in every service. Ubiquity suggests Tier 0; the discriminators disagree. Blast radius is real (a parser defect can surface everywhere), but replaceability effort is low - the interface is narrow and standard (parse, serialize), ecosystems offer drop-in equivalents, and the swap is a mechanical, testable change rather than a re-architecture - and data exposure is incidental. Tier 1, not Tier 0: Tier 0 is for components whose removal is a project (frameworks, drivers, crypto, auth), not for components whose removal is an afternoon.
+
+One vocabulary caution before review conflates two axes: this section's Tier 0-3 ranks **dependency criticality** - a component's role inside one system; Vol 0, Section 3.2's Tier 0-3 ranks **workload consequence** - what the system's own failure costs people and data. The axes cross freely: a Tier 0 workload (Vol 0) includes Tier 0 dependencies (crypto, auth) and Tier 2 ones (build-time tooling), while a Tier 0 dependency here can equally serve a Tier 3 experiment. In plans and reviews both tiers are stated with their volume - "Vol 0 Tier 1 workload, Vol 2 Tier 0 dependency" - never as a bare number.
+
 # 4. Versioning and Upgrades
 
 ## 4.1 Discipline
@@ -82,6 +100,9 @@ Abandonment is a certainty of schedule, not a possibility of chance: projects di
 - **DS-G11** A dependency that becomes unmaintained (no releases or no maintainer response beyond the review window) is flagged: plan a replacement, budget a fork, or accept documented risk with compensating controls.
 - **DS-G12** Replacement or fork evaluation precedes security acceptance: running unmaintained code in Tier 0 paths requires a named risk owner and an expiry date (CH exception rules, Vol 0, Section 3.3).
 - Before reaching for a new dependency to replace an abandoned one, re-run the selection evaluation (Section 2.2) - ecosystem positions shift.
+- **DS-G31** Upstream health is watched, not discovered: Tier 0-1 dependencies (and models adopted under Section 9) are observed for the events that change a dependency's risk profile - release silence or project archival, maintainer turnover, governance or license changes (Section 5), anomalous release patterns - and each event routes to the dependency's owner for re-evaluation against the Section 2.2 record (DS-G1) rather than waiting for the next scheduled review or an outage to reveal it. DS-G11's flag and Section 5's license-flip rule both *trigger* on such events; this statement is what guarantees someone is watching for them.
+
+The failure trajectory is a reviewed-to-death adoption of a dependency whose upstream died the following quarter: nothing in the corpus was watching, so the discovery rode the next review cadence - or the build. A watch is cheap (release feeds, repository activity, registry metadata are machine-readable signals) and converts upstream death from a surprise into a work item with an owner, which is the whole difference between DS-G11's three honest responses being a plan and being a scramble.
 
 # 5. Licensing and Legal Hygiene
 
@@ -184,6 +205,7 @@ Models earn their own section because they are dependencies with properties pack
 - [ ] DS-C8 Any dependency fetched by digest or verified signature where supported (DS-G18).
 - [ ] DS-C9 Models/datasets I introduced are pinned, licensed, and inventoried (DS-G26, DS-G27, DS-G28).
 - [ ] DS-C10 Abandoned or risky dependencies I noticed are flagged with a replacement plan, not left silent (DS-G11, DS-G12).
+- [ ] DS-C11 Upstream health signals on Tier 0-1 dependencies or adopted models - release silence, archival, maintainer turnover, governance or license changes - route to the dependency's owner for re-evaluation rather than waiting for the next review (DS-G31).
 
 # 11. Extensibility and Cross-References
 

@@ -19,6 +19,10 @@ An LLM-based system is an ordinary engineered system with one unusual component:
 
 The three principles read as a placement decision in sequence. AI-P1 locates the model - valuable where language understanding is the hard part, dangerous where correctness cannot be verified after the fact. AI-P2 governs how it is held once placed: versioned, owned, evaluated, and replaceable, exactly like any third-party dependency (Vol 2). AI-P3 accepts the consequence of that placement: since the model cannot promise repeatability, every guarantee the system makes must be manufactured by what surrounds it. Read together they invert the prototype instinct - rather than asking what the model can do and building on hope, they ask what the system must guarantee and insert the model only where it pays for itself.
 
+One placement decision is common enough and expensive enough to carry its own principle: once the model earns its place, how is it adapted to the task?
+
+- **AI-P33 - Choose the least invasive adaptation that meets evaluated quality.** Prompt and context engineering first (Vols 13-14), retrieval-supplied knowledge second, fine-tuning or custom weights only when evaluated evidence shows the capability gap survives both - every adaptation layer is a versioned, evaluated artifact with an owner and an upgrade path (AI-P2, AI-P5; Vol 2, Section 9), and invasiveness compounds across model upgrades, because each layer re-enters AI-G93's re-verification.
+
 ## 2.2 Guardrails
 
 The guardrails below are the boundary apparatus that makes AI-P1 operational. AI-G1 pins a contract at each model-facing edge, AI-G2 prices every call, AI-G3 keeps the provider swappable, AI-G4 plans the degradation path before it is needed, and AI-G5 tames sampling variance where stability matters. They bite hardest on the assumption most teams leave implicit: that the model will emit something parseable, on time, at the expected cost, on every call.
@@ -150,6 +154,15 @@ The guardrails above govern a skill's substance - packaging, layered disclosure,
 Section 5.2 governs a single run; this section governs the agent as a managed artifact across its whole life. The phases compress to one line, and the paragraphs after it complete the reasoning each phase carries.
 
 - Define: goal class, capability declaration (AI-G16), bounds (AI-P11), evaluation tasks. - Build: tools with contracts, prompts as artifacts, durable state. - Evaluate: task suites including adversarial cases (Section 8). - Release: progressive autonomy (observe - suggest - act with confirmation - act within bounds). - Operate: run telemetry, cost dashboards, incident drills for runaway loops. - Retire: capability reviews on cadence; agents that no longer earn their operational cost are decommissioned (CH-A7 remedy).
+  - *Unpacked, one phase per line:*
+    - **Define:** goal class, capability declaration (AI-G16), bounds (AI-P11), evaluation tasks.
+    - **Build:** tools with contracts, prompts as artifacts, durable state.
+    - **Evaluate:** task suites including adversarial cases (Section 8).
+    - **Release:** progressive autonomy (observe - suggest - act with confirmation - act within bounds).
+    - **Operate:** run telemetry, cost dashboards, incident drills for runaway loops.
+    - **Retire:** capability reviews on cadence; agents that no longer earn their operational cost are decommissioned (CH-A7 remedy).
+
+One interlock holds the six together: each phase applies Section 5's controls to the artifact at a new point in its life, so authority at any moment traces through the chain - nothing granted at Release that Evaluate did not evidence, nothing left running past Retire's review.
 
 **Define** and **Build** instantiate the controls of Section 5 rather than inventing new ones: the goal class fixes what AI-G16's capability declaration must cover, AI-P11's bounds are set before tooling exists to violate them, and prompts, tools, and durable state are built as versioned artifacts under the discipline of Sections 3 and 5.3. Definition is the cheapest phase to get right and the most expensive to skip - an agent defined by a demo's goal class inherits the demo's accountability.
 
@@ -194,6 +207,8 @@ Where Section 6.2 governs servers as managed dependencies, this section governs 
 - **AI-G47** Versioning and compatibility: tool schemas follow additive compatibility (SE-G16); tool removal is a deprecation with sunset windows, consumer tracking, and agent-capability re-evaluation (AI-G16 capability declarations reference tool versions explicitly).
 - **AI-G48** Sampling and notification surfaces (server-initiated flows) follow the same untrusted-input and least-privilege rules as tools; server-initiated requests carry identity and are logged like tool calls (SC-G25).
 - **AI-A15 - The MCP god server.** One server exposing dozens of loosely related tools with broad permissions, becoming both an attack surface and a routing hazard. Remedy: capability-curation per server (AI-G17); split by capability domain and owner (AR-G5 bounded-context discipline at MCP level).
+
+The description, before and after (AI-G44 in miniature). Before: `deploy_service - Deploy your services with ease! Supports all environments with maximum flexibility and speed.` After: `deploy_service - Deploys a built image to a named environment. Use when a reviewed build exists and the task declares the target environment; do NOT use for rollbacks (rollback_service) or environments outside the task's declaration. IMAGE_NOT_BUILT is terminal - run the build step; ENV_LOCKED is retryable - retry after the environment's lock clears; DENIED is terminal - the principal lacks the deploy role. Failure leaves the previous release running.` The second reads worse as prose and routes better as interface: it names the situations, the neighbors, and the failure shapes the model consumes it by. A stale or marketing-flavored version misroutes every agent that reads it - the description is part of the contract (AI-G23), not its decoration.
 
 # 7. Jevons-Type Decision Models
 
@@ -246,9 +261,13 @@ Two properties make such a map governance rather than folklore: every route is r
 
 Sections 7.1-7.2 govern cost per unit; this section governs capacity as a shared, finite resource. AI-G56 applies the concurrency discipline of any shared compute pool - budgets, queueing, priority classes - to model providers, and AI-G57 maps which stages and agent classes depend on which providers so that degradation is a rehearsed path rather than a discovery. The anti-pattern describes the usual discovery mechanism: a silent concurrency race to a provider rate limit that stalls every stage at once.
 
+The pools are three - provider concurrency slots, per-minute token quotas, the spend ceiling - and no stage sees more than its own slice of them. That is what makes capacity a shared resource in the strict sense: one stage's burst is another stage's queue wait, and contention is invisible at its cause, visible only as latency somewhere else.
+
 - **AI-G56** Fleet-level capacity is planned like any shared compute: concurrent agent-run budgets per provider and per environment, queueing with priority classes instead of unbounded concurrency, and utilization reviewed on cadence (CH-P7, OP-G22 applied to model fleets); rate-limit and quota exhaustion is a designed state - stages degrade along their fallback chains (AI-G4) rather than failing independently.
 - **AI-G57** Provider outage posture is mapped and rehearsed: dependency maps state which stages and agent classes depend on which providers; quota headroom is monitored; degradation to alternate providers or lights-on modes (Vol 12 DF-G21/22) is tested at stage level - a single-provider outage degrades delivery, it does not halt it, unless Tier 0 bounds say otherwise.
 - **AI-A19 - The quota cliff.** Fleet concurrency grows silently until a provider rate limit stalls every stage at once. Remedy: AI-G56 concurrency budgets; AI-G57 dependency mapping.
+
+The standing tension is fairness against latency: interactive work has a human waiting at the queue's end, batch work has throughput as its point, and an undeclared queue arbitrates by arrival time - fairness to neither. Declared priority classes arbitrate instead: interactive classes run ahead, batch absorbs surplus capacity, and the assignment is reviewed like any routing decision (AI-G50's recorded map as precedent). At exhaustion the enforcement pair acts - stages degrade along AI-G4's designed fallback chains, and AI-G31's cost breakers halt the escalation a queue wait invites.
 
 ## 7.4 System One Judgment Models (Jev/Kev)
 

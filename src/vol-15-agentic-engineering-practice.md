@@ -61,6 +61,22 @@ Read-only parallelism is the stable point of this discipline: sub-agents that ex
 - **AI-G98** Delegation contracts state failure semantics: retry and timeout policy, what a partial return means and who reconciles it, and who owns the orphaned work when a sub-agent fails mid-task (AI-G67 contracts the happy path; this contracts the unhappy one) - a delegation whose failure mode is undefined converts one agent's error into an unrecoverable middle state (CH-G7's bounds apply to the delegation loop).
 - **AI-G101** Sub-agent reporting is contract-bound like return values: what streams live (progress signals, interim findings) versus what arrives only at completion (the final structured result) is declared in the delegation contract - consumers that assume live reporting build on signals that may never come, and consumers that assume silence miss early failure (CH-P2's explicit contracts applied to the agent boundary).
 - **AI-G100** Model selection applies within an orchestration, not only across pipeline stages: each sub-agent's model tier is a routing decision on the same evidence discipline as the fleet's (AI-P18, AI-G49-53) - capability matched to the sub-task, cost attributed per agent, and "inherits the orchestrator's model" is a default to justify, not a law.
+- **AI-G102** Interactive agents declare ask-versus-proceed per decision class: which classes the agent proceeds on within its delegated bounds - reversible, in scope, evidence-backed (AI-P10, AI-P11, AI-G71) - and which it surfaces to the principal, with questions batched and assumptions stated rather than silently made. An agent that proceeds on everything is CH-A6's unbounded autonomy wearing a friendly face; one that asks about everything converts delegation into dictation; the split is part of the agent's declared contract (CH-P2) and is reviewed like any other contract term.
+
+One delegation in full, as a contract block rather than a brief (representative, not a template):
+
+```text
+objective:  inventory every enum-typed column in the billing schema; return its valid values
+output:     one line per column - table.column: value, value, ... - plus a total count; no prose
+tools:      schema-inspection tool; metadata before sampling; no table-content queries
+boundaries: schema inventory only - no migration proposals, no writes
+effort:     at most ten tool calls; stop at the boundary and report
+failure:    after two bounded retries, return what was inventoried and mark the rest unverified;
+            the orchestrator reconciles partials - no silent gaps (AI-G98)
+reporting:  progress signals every third column; the structured result only at completion (AI-G101)
+```
+
+The block sits in a stack, and the stack is the design: the system prompt (Vol 13 AI-G94) owns the standing strategy and the loop's bounds - effort scaling, stop conditions, the never-list - for every delegation the agent takes; the delegation prompt (AI-G67) owns exactly the per-task contract above; the harness (Vol 13 AI-G90) owns what prose cannot guarantee - the budget counter that halts the run, the schema check on the return. Each layer guarantees what it alone can; the block reads as one artifact a newcomer can reconstruct the delegation from.
 
 A representative topology shows the discipline assembled: an orchestrator holds the plan and the decision log; two read-only sub-agents investigate independent areas and return condensations; a single writer integrates their findings and owns every shared-file edit. The system looks like three agents and behaves like one thread of decisions with extra eyes - which is the test any topology must pass.
 
@@ -121,7 +137,22 @@ Independence is the load-bearing property: a builder grading its own work grades
 
 Starting small is a sequencing rule with a reason: tens of realistic tasks find the failure classes that matter - the wrong tool, the premature exit, the ignored criterion - at a cost that permits the fix-and-rerun loop, while a large suite built before behavior exists encodes expectations the first iterations falsify wholesale. The suite earns its cost only when findings change artifacts, which the closing loop below states as the rule rather than the hope.
 
+A rubric in miniature - AI-G73's dimensions, each assigned to the cheapest judge that can be trusted with it:
+
+| Dimension | Judged by | Passing shape |
+| --- | --- | --- |
+| Accuracy against sources | Deterministic where checkable (tests, verified citations); judge-rated where open | Hard threshold: a failed check fails the run |
+| Completeness | Judge-rated against the declared rubric | Rating band; a below-band score names the missing element |
+| Tool efficiency | Deterministic counters over the trajectory: call counts, dead-end loops, retries | Threshold: bounded retries respected, no dead-end loops |
+| Cost | Deterministic: tokens and wall-clock against the declared budget | Inside the budget (AI-P11) |
+
+The assignment is the design decision: counters grade what they measure, the rubric-bound judge grades what they cannot, and a judge's ratings are hypotheses about quality - tuned on labeled outcomes, not settled by first instinct.
+
 - Improvement loops close on the artifacts: when agents misuse a tool or misread a description, the fix lands in the tool or prompt (Vol 7 AI-G23, AI-G44; Section 6) with evaluation evidence - agents may draft these improvements, and drafts ship through the same review and versioning as human-authored changes (AI-P5, AI-G55: no unreviewed self-modification).
+
+The loop in one walk: trajectory review (AI-G73) surfaces a pattern - the agent passes free-text dates to the search tool, receives malformed results, and retries until the run's budget absorbs the loop. The diagnosis indicts the interface, not the wording, so the fix lands in the tool: a constrained date parameter and a structured unparseable-date error (Section 6, AI-G75), not louder exhortation in the prompt. The suite re-runs; the loop disappears from the trajectories and cost per task falls with it. The change ships on that before/after - the evidence is the adoption record, and the agent's draft of the fix passed through the same review and versioning as a human-authored change (AI-P5, AI-G55).
+
+AI-G72 and AI-G73 are one evaluation with two properties, and each catches what the other misses. Independence (AI-G72) buys freedom from narration bias: a fresh-context evaluator inherits no story about why the artifact works, so it catches the confident gap - the criterion explained away, the edge case the build conversation talked past. Breadth (AI-G73) buys outcome plus process across suites, human testing, and production tracing: it catches the mirror failure - the artifact that passes its narrow check while the trajectory shows the dead-end loop or misused tool that fails on the next task. Independence without breadth grades narration cleanly and misses process rot; breadth without independence grades the builder's story fluently. Reviewed together they are one gate; either alone is half of one.
 
 # 6. Tool Engineering: The Agent-Computer Interface
 
@@ -144,6 +175,8 @@ Set-level and per-tool design fail differently, and the second failure is the mo
 - **AI-A25 - The blame-the-model tool.** A tool whose descriptions, parameters, or result shapes drive repeated misuse, reported as "the model is unreliable" while the interface that induced the errors ships unchanged. Remedy: AI-P23 rigor; AI-G74/G75 redesign; AI-G73's evidence (tool-call metrics and failure transcripts) as the diagnosis source.
 
 A representative redesign: a search tool that returns raw pages of internal records becomes one that takes a semantic identifier and returns a compact, decision-ready result, with errors that name the closest valid match instead of a stack trace. Three interface changes, no model or prompt change, and a whole class of misuse removed - which is why tool-call metrics and failure transcripts (AI-G73) are read as interface evidence before the model is blamed.
+
+The description earns its keep before/after. Before: `search_records - Powerful, flexible search across all your records. Blazing fast.` After: `search_records - Finds billing records by customer ID or invoice number. Use for retrieving a specific record's values; do NOT use for aggregate counts (summarize_records) or schema discovery (describe_schema). NOT_FOUND is terminal - verify the identifier; RATE_LIMITED is retryable - back off per the retry guidance.` The first is a feature page; the second routes - it names the situations, the neighbors, and the failure shapes a model navigating by prose actually consumes.
 
 # 7. Agent Adherence Checklist
 

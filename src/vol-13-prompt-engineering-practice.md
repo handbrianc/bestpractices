@@ -50,6 +50,21 @@ The rungs and their economics, as a selection aid (AI-G86's order; each techniqu
 | Task chaining | One prompt's jobs exceed its reliability | An orchestration to build and monitor |
 | Uncertainty permission | Speculation would otherwise be trusted as fact | Declines must be handled by consumers |
 
+The canon in motion. A prompt fails: "Fix the bug in the attached log." The repair climbs **AI-G86**'s rungs, each bought by a failure the rung before did not close - never by anticipation. The colleague test names the first defect: a newcomer would ask what "fixed" means, so the first rung is clarity - name the deliverable ("identify the root cause; return the corrected function"). The model still rewrites whole functions on inputs the prompt never described; that observed failure earns the reason (**AI-P31**): the function sits on a hot path, so minimal change beats rewrite, and the reason generalizes where the bare imperative did not. Output format still drifts; one canonical before/after pair (**AI-P32**, **AI-G88**) pins the judgment that words approximate. Only when a consumer began parsing the answer mechanically did structural output control (**AI-G89**, AI-G7) earn its schema. Four rungs, four observed failures - and the ladder is climbed again from the bottom on every new failure, not stepped over.
+
+The repaired prompt's shape is **AI-G87**'s six sections (representative, not a product):
+
+```text
+role:        You are the log-triage assistant for {{service}}.
+task:        Identify the root cause and the minimal fix for the attached failure.
+input:       {{log_excerpt}}
+constraints: Prefer the minimal change; state why each alternative was ruled out.
+output:      JSON - {root_cause, fix_diff, confidence}; the consumer parses mechanically.
+failure:     Check the output against this contract; if the log cannot support a cause, emit {"insufficient": true, "missing": [...]}.
+```
+
+Stable instructions precede volatile data; the last line is both the closing verification instruction and the explicit ambiguity path, emitting the defined failure output (AI-G1) instead of a confident guess.
+
 # 4. Prompt Ops
 
 Prompts in production are artifacts, not incantations kept in a document: they version (AI-G6), they evaluate (AI-G10), and they operate against a model that changes underneath them. This section owns the two ops disciplines that keep a prompt family maintainable - templating with typed policy variables (AI-G92) and snapshot-pinned re-verification (AI-G93) - and the anti-pattern (AI-A30) that templating done badly produces. The failure trajectories prevented: a variant family drifting into per-case prompt copies that no evaluation suite covers, and an upgrade shipping because the prompt "still worked" on someone's manual spot-check.
@@ -79,6 +94,8 @@ A new market or audience is a new validated value, not a forked prompt (AI-G92);
 
 Agent prompts are heuristics frameworks, not rigid scripts: they encode expert strategy (decompose before acting, evaluate source quality, adapt on findings, choose depth versus breadth), make planning visible, and carry the guardrails that bound the loop. The delegation contract - objective, output format, tool guidance, task boundaries, effort budgets - is Vol 15 AI-G67's; the orchestration anti-patterns (premature swarms, vague delegations) are AI-A21/AI-A22's.
 
+Three layers share the work of directing an agent, and each guarantees what only it can. The system prompt (**AI-G94**) owns standing strategy - the heuristics that scale effort, expose planning, and bound the loop across every task the agent will meet. The delegation prompt (Vol 15, **AI-G67**) owns the per-task contract - objective, format, tool guidance, boundaries, effort budget - binding one task at a time, where standing strategy is too coarse and task-specific wording too perishable to keep. The harness (**AI-G90**) owns enforcement - the rules that must hold on every turn, held by permission rules and validators that cannot be argued with. Strategy that adapts, contracts that bind one task, enforcement that cannot be persuaded: a layer asked to do a neighbor's job fails in that neighbor's characteristic way - a system prompt carrying per-task detail goes stale by the second task, and a contract whose teeth are prose emphasis is a suggestion.
+
 ## 5.1 Guardrails
 
 An agent system prompt does two jobs at once that a task prompt never faces: teach the strategy that chooses among actions the prompt cannot enumerate ahead of time, and bound the loop that strategy drives. **AI-G94** states both halves - effort-scaling heuristics with reasons, visible planning, spiral guards, and the never-list - and the enforcement split (AI-G90) decides where each half's guarantees actually live: the prompt persuades, the harness enforces.
@@ -86,6 +103,8 @@ An agent system prompt does two jobs at once that a task prompt never faces: tea
 - **AI-G94** Agent system prompts teach strategy and self-bound: effort-scaling rules are embedded in the prompt (match work to task complexity; stop when the goal's evidence is met, AI-G71); planning steps are explicit and inspectable (AI-G19's durable state); guardrails against known spirals are stated as heuristics with reasons (AI-P31) - "you have enough results" beats an unbounded instruction to be thorough; and the prompt names what the agent must never do (AI-G90's enforcement split: the never-list is backed by the harness, not by wording).
 
 The texture of a working heuristic line - a register to match, not wording to copy: "Stop and report when the evidence answers the goal's question, even if the answer is inconclusive; inconclusive is a result." The reason attached is what lets the heuristic survive the case its author did not anticipate (AI-P31): an agent that knows why stopping early is correct can apply the rule to a situation the example never described.
+
+The migration in motion, for a never-list item. A system prompt carries "never push to main" as emphasized prose. The agent obeys for days, then pushes once while resolving a rebase - the model read the instruction as intention, not as a wall. The diagnostic is the repetition: the rule is re-emphasized, the miss recurs, and repeated emphasis on a rule the model still misses is **AI-G90**'s signal that the rule lives in the wrong layer (AI-A29's incantation pile assembling one brick at a time). The move: the never-list item leaves the prompt's prose and enters the harness as a permission rule - the push to main is blocked mechanically, the agent sees the block and routes around it (open a branch, open the merge request), and the prompt's wording shrinks to the reason and the sanctioned alternative. What remains in prose is judgment ("prefer feature branches, because review happens there"); what moved to the harness is the bound ("main is not pushable"). The prompt persuades; the rule cannot be persuaded - which is the property the rule needed.
 
 # 6. Agent Adherence Checklist
 

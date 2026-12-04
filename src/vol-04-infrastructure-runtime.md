@@ -50,6 +50,9 @@ The cloud's defining property is the programmable control plane: capacity, netwo
 - **IR-G8** Multi-environment (at minimum: non-production and production) with identity, network, and data isolation between them; promotion between environments follows the same artifact (Vol 1, factor 5).
 - Design identity-first: workloads authenticate as identities with scoped roles; humans federate through SSO with MFA; static long-lived credentials are phased out (SC-G22 implemented here).
 - Capacity and quotas are engineered: pre-request increases before they are needed; autoscaling limits and cost ceilings are set with alerts, so scaling incidents are not cost incidents.
+
+Read together, the two bullets above are the two standing postures of the programmable control plane. Identity-first is what makes **IR-G7**'s dependency inventory enforceable: an exit sketch can only be written by someone who can see which workloads hold which provider identities, and a dependency hidden inside a shared static key is a dependency the inventory never records. Capacity engineering is what keeps the portability spectrum honest on cost - rented capacity is priced per unit of shape, so autoscaling limits and quotas left at defaults accumulate an exit cost **IR-P4** does not name: the monthly bill for a shape nobody chose. Neither posture is a project with an end date; both are standing properties of operating inside someone else's datacenter.
+
 - **IR-A4 - Lift-and-shift-by-default.** Migrating monolith assumptions onto elastic platforms without re-architecting state, scaling, or failure models - paying cloud prices for datacenter behavior.
 - **IR-A5 - regions-as-an-afterthought.** Availability and data-residency requirements discovered after architecture. Decide placement, redundancy, and residency explicitly per workload tier (Vol 0, Section 3.2).
 
@@ -79,6 +82,8 @@ The guardrails split into two groups: what the image contains (minimal pinned ba
 The ban on `latest` carries its reasoning: a tag is a mutable pointer, so two pulls of `latest` can be different artifacts, and the image that passed testing is then not guaranteed to be the image that runs. Digest pinning makes the reference itself immutable, which is what lets IR-P5's promotion model work at all.
 - Application code runs as the main process (PID 1 or supervised); signals are handled for graceful shutdown (Vol 1, factor 9); sidecar responsibilities (proxy, log shipper) are separate images.
 - **IR-A6 - Snowflake containers.** Images patched by hand at 2 a.m. Remedy: rebuild from base updates; emergency fixes become code.
+
+What crosses the image boundary is more than files. The process model (what runs as PID 1 or under a supervisor), signal handling (whether shutdown drains in-flight work or kills it), and the sidecar split (proxy, log shipping as separate images and lifecycles) together are the runtime contract: behavior the image promises to whatever runs it. That promise is part of what gets built once and promoted by digest, not configuration layered on afterwards - which is why **IR-A6** is the failure when the contract is patched by hand instead of rebuilt: an image edited at 2 a.m. carries its fix outside the build, so the next rebuild restores a contract nobody verified. Emergency fixes become code; the contract is rebuilt, not patched.
 
 # 5. Kubernetes Operations
 
@@ -112,8 +117,12 @@ The cluster itself is a product with maintenance obligations, and this subsectio
 
 - **IR-G39** Namespace-per-team/service boundary with resource quotas and network policies default-deny; admission policy (schema validation, security context, provenance verification) enforced platform-wide, not per-team folklore.
 - Autoscaling (HPA/VPA or equivalents) tuned from load tests, not guesses; scale-out is exercised before it is needed (Vol 1, factor 8).
+
+  The rationale: autoscaling is a designed response to load that has not arrived yet, and only a load test distinguishes the design from the guess.
 - Cluster upgrades are routine, scheduled, and rehearsed in a staging cluster; addon and API-version deprecations are tracked as dependency risk (Vol 2 cadence applied to platform).
 - Node hygiene: minimal host OS, automated patching cadence, taints for specialized workloads (GPU, memory-optimized), and consolidation ratio measured against cost.
+
+  The rationale: every workload's guarantees rest on the host beneath it, so hygiene deferred at the node is invisible until it is every tenant's problem.
 - **IR-A7 - YAML sprawl without ownership.** Thousands of manifests nobody can explain. Remedy: modules/templates with owners, generated docs, and removal review for unused resources.
 - **IR-A8 - Pet clusters.** Hand-configured clusters outside the IaC flow. Remedy: cluster definition as code with rebuild drills.
 
@@ -129,6 +138,8 @@ These conventions make workloads discoverable, governable, and safely schedulabl
 # 6. Virtualization and Compute Placement
 
 Virtualization remains the substrate under most clouds, clusters, and CI runners; its principles persist even as interfaces change.
+
+The statements govern four decisions that are easy to make by default and expensive to make wrongly: compute shape (host to VM to container to function), the placement classification that decides where a workload lands, the headroom each failure domain carries, and the hygiene of the hosts underneath. Misplacement fails quietly - it surfaces as unexplained tail latency when a latency-critical workload shares a host with a batch neighbor, or as stranded cost when capacity was bought for a shape the workload outgrew. Both are discovered after they are expensive to fix, which is why **IR-G19** records the placement rationale while the decision can still be revisited cheaply.
 
 - **IR-P7 - Choose the smallest compute unit that satisfies the workload's isolation, performance, and operational needs** - from physical host to VM to container to function. Each level trades control for elasticity; choose deliberately per workload (CH-P7 budgeting applies to compute shape).
 - **IR-G19** Workloads are classified (latency-critical, batch, bursty, stateful, GPU) and placed accordingly; the placement rationale is recorded in the workload's decision record.

@@ -27,6 +27,19 @@ The guardrails turn the budget into two production artifacts. AI-G76 requires th
 - **AI-G76** The assembly recipe is declared per flow: which components (system instructions, tool definitions, examples, retrieved content, tool results, history) enter the window, each with its token budget, freshness requirement, and trust level - versioned with the flow (AI-G11 canonical); the recipe names its degradation behavior (compact, trim, reject) so overflow is designed, not emergent (AI-G15).
 - **AI-G95** The assembly recipe's budgets are measured in operation, not assumed: per-component token accounting (system, history, retrieved material, tool output) runs on representative real runs, and the measurements feed the recipe's revision as evidence (AI-G15's budget discipline made operational for assembled contexts) - a recipe whose budgets are never observed is a guess with version numbers.
 
+The recipe as a filled-in instance (representative, not policy - AI-G95 is what replaces the illustrative shares with measured ones):
+
+| Component | Budget share | Freshness rule | Trust level | Overflow behavior |
+| --- | --- | --- | --- | --- |
+| System instructions | 5% | Pinned; changes only with the flow's version | Trusted - authored | Never overflowed; it defines what overflow means |
+| Tool definitions | 10% | Pinned with the toolset version | Trusted - authored | A tool leaves only by declared removal, never silently |
+| Few-shot examples | 10% | Stable; swapped on evaluation evidence | Trusted - curated (Vol 7 AI-G9) | Trimmed whole, oldest first |
+| Retrieved material | 35% | Re-fetched at the declared cadence (Section 3) | Untrusted until classified (AI-P9) | Rank-ordered cut, lowest trust first |
+| Tool results | 25% | Per-turn; cleared when superseded (AI-G79) | Untrusted until classified | Cleared first, placeholders left in place |
+| History | 15% | Recency rule: decision-relevant turns retained (AI-G83) | Mixed; user content is untrusted | Summarized per the declared preservation rule |
+
+Every later section acts on this artifact: Section 3 decides which rows hold identifiers and which hold detail, Section 4 rewrites the tool-result and history rows under pressure, Section 5 fixes the row order so the stable rows cache. A component absent from the table is a token with no policy - which is how the failure trajectory at the top of this section starts.
+
 The recipe governs what enters the window each turn; the instructions govern behavior across all of them. The two meet on the same artifact: instructions are the recipe's most stable entry, which is why AI-G77's altitude discipline and Section 5's byte-stability rule (AI-G85) land on the same text - instructions must be specific enough to steer and stable enough to cache.
 
 - **AI-G77** System instructions sit at the right altitude: specific enough to guide behavior, general enough to survive variation - brittle step-by-step logic hardcoded into instructions breaks on the first unanticipated case, and vague guidance assumes shared context the model does not have; instructions are sectioned (consistent delimiters - tagged sections or headers), start minimal and grow only on observed failure modes, and carry no rule that belongs in deterministic code (AI-A2; Vol 13 AI-G90's enforcement split).
@@ -40,6 +53,8 @@ This section governs the fetch decision: what the window holds outright versus w
 AI-P26 states a default, not a ban. Some content is genuinely stable and always needed - system instructions, tool definitions, core reference - and pre-loading it is correct; the hybrid case, a stable core held in the window with volatile detail fetched on demand, is legitimate provided the split is declared in the assembly recipe (AI-G76) rather than emerging from habit. The rule bites when "might matter" becomes the retrieval policy, because the window's size is then set by the union of every turn's hypothetical needs rather than by any actual one.
 
 - **AI-P26 - Just-in-time beats just-in-case.** Hold lightweight identifiers (paths, queries, links, record keys) in context and load detail on demand through tools, rather than pre-loading material because it might matter; pre-retrieval is reserved for stable, always-needed content, and hybrids declare the split explicitly.
+
+The split in miniature: a code-review flow holds its rubric and the language's style rules in the window - stable, needed every turn - while the file under review, its imports, and the module's prior review decisions load through tools on demand. The declaration lands in Section 2's recipe as a per-row freshness rule: the rubric row reads "pinned with the flow's version," the file row reads "re-read at task start." Declared, the hybrid is AI-P26 working as designed; held by habit, it is just-in-case retrieval with extra steps.
 
 ## 3.2 Guardrails
 
@@ -78,6 +93,19 @@ The guardrails are ordered by increasing structural intervention. AI-G79 trims t
 - **AI-G80** Durable notes are structured, written by the agent, and read back on start: plans, progress records, and acceptance-criteria lists live outside the window in formats that resist accidental overwrite (structured over free prose where fidelity matters), are updated as work progresses, and are the first thing read at every session start (Vol 15 AI-G68); notes are working state, not a learning record - what persists across tasks is governed memory (AI-G54-55).
 - **AI-G96** Durable notes carry a schema version: notes written under one harness or model generation must remain readable after an upgrade, so format evolution is a migration with a compatibility path, not a silent rewrite (AI-G80 governs note structure; this governs its stability across the upgrades that would otherwise orphan the note store).
 
+The shape in miniature - six labeled fields a reader parses without the conversation that wrote them (representative, not a format mandate):
+
+```text
+plan:           migrate billing schema v2 to v3; sub-agents own table exploration
+progress:       [done] table inventory  [active] enum-column mapping
+decisions:      enums map to lookup tables, not CHECK constraints (2026-12-02)
+open issues:    enum ordering for shipping tiers ambiguous - owner needed
+next steps:     extract enum definitions; freeze mapping before any write
+schema-version: notes/v1
+```
+
+Each field updates in place without rewriting the rest (AI-G80's overwrite resistance), each is parseable at session start (Vol 15 AI-G68's bootstrap), and the last line is AI-G96's: a note store that cannot state its own version cannot be migrated. Free prose carries the same content and buries it.
+
 AI-G79 and AI-G80 manage content within one thread; AI-G81 and AI-G82 change the thread's structure. Isolation buys parallel fresh windows at the price of orchestration and distillation quality, and a reset buys clean attention at the price of a handoff - structural moves whose overhead must be justified by the task's shape, which is why Vol 15's delegation contracts (AI-G65-G67) and this volume's recipe (AI-G76) govern them instead of improvisation.
 
 - **AI-G81** Sub-agent isolation is the declared compression mechanism: parallel sub-agents explore with full local context and return bounded, condensed distillations (their detailed trajectories stay isolated); the orchestrator's window holds plans, decisions, and distillations - not exploration bulk (Vol 15 AI-G65-G67 govern the delegation contracts and write discipline; AI-G20 governs topology).
@@ -113,6 +141,8 @@ Hygiene and caching are the same discipline seen from two sides: pruning dead ma
 - **AI-G85** Assembly is cache-aware: stable content is ordered first and kept byte-stable across calls (instructions, tool definitions, few-shot examples), volatile content (retrieved data, tool results, user input) enters last, histories append where supported rather than rewrite, and cache hit rate is monitored per flow (AI-P29); anything that injects a volatile value into the stable prefix - timestamps, per-request counters, re-ordered tools - is a defect against this statement.
 - **AI-G97** Sharing cached prefixes across tenants is an isolation decision, not a caching detail: tenant material must not be recoverable from shared prefix state, the sharing boundary is reviewed under Vol 3's data-isolation rules before adoption, and the review is repeated when the cache topology or tenant mix changes (CH-G9's minimization applied to infrastructure-level reuse).
 - **AI-A28 - The cache buster.** Per-call volatility injected into the prompt prefix (rotating timestamps, reshuffled tool lists, regenerated instructions) silently converting every call into a full-price call. Remedy: AI-G85 ordering discipline; AI-P29 monitoring.
+
+One drifted timestamp, both costs. A per-request stamp - `report_as_of: 2026-12-03T09:14:22Z` - placed at the top of a 20k-token assembly: call one's prefix matches nothing cached, so every token bills full price, the visible cost. Call two regenerates the stamp, the prefix now differs at its first byte of variance, and the turn also pays churn: instructions, tool definitions, and reference material that should have been hits re-read at miss rates - the invisible cost, paid on every turn the stamp keeps moving. The repair is ordering, not omission (AI-A28's remedy): the stamp moves behind the stable prefix as the volatile entry it is, the prefix goes byte-stable (AI-G85), and hit rate per flow (AI-P29) shows the repair within one turn of the move.
 
 Hit rate is the honest observable: a flow running at full price on every call is reporting that something volatile entered its stable prefix (AI-A28), and the repair is usually one moved value rather than a redesign - which is why hit rate is monitored per flow (AI-P29) rather than inferred from the bill after the fact.
 

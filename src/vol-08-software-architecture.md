@@ -42,6 +42,15 @@ Quality attributes are the requirements architecture actually serves; boundaries
 - Quality requirements are written as scenarios: **source - stimulus - artifact - environment - response - measure**. Example: "peak sale event; 50x normal order rate; checkout service; production; sustains throughput with p99 latency under budget and zero order loss."
 - Testability, operability, and debuggability are first-class quality attributes: a structure that cannot be tested or operated cheaply fails its other qualities in practice (Vol 1 Section 4, Vol 4 Section 8).
 
+A ranked pair for one checkout system shows the arbitration the ranking exists for:
+
+| Rank | Scenario |
+| --- | --- |
+| 1 | Peak sale event; 50x order rate; checkout service; production; p99 latency under budget, zero order loss |
+| 2 | Disputed charge, months after the fact; any order; audit trail; production; every accept/reject decision reconstructable with its inputs and rule version |
+
+Writing the full decision trail synchronously inside the checkout path taxes every order to serve a query that happens months later; deferring the trail to the event log protects rank 1's latency and makes rank 2's reconstruction asynchronous. Rank 1 takes the critical path, and **AR-G6** records precisely what rank 2 lost - not its completeness, which the event log preserves, but its synchrony, with the exchange accepted now rather than litigated by the first dispute. The loser keeps its scenario and its measure; what it surrenders is a claim on the critical path. That record is what keeps the next ranking honest.
+
 ## 4.2 Trade-Off Analysis
 
 Trade-offs are not an occasional event in architecture - they are the job. Every structural choice raises some qualities and lowers others, and the choice that matters is whether the exchange is made explicitly or discovered later by production. The statements below require the exchange to be recorded per decision and then guard the target list itself: qualities drift out of scope by silence far more often than by decision, and AR-G9 makes silence impossible.
@@ -67,6 +76,9 @@ Boundaries are architecture's primary artifact: where one part ends, who owns wh
 The first four guardrails are one rule read from four angles: a boundary is real only if what is inside can change without permission from what is outside. Declared dependency direction (AR-G2) keeps influence one-way; versioned contracts (AR-G3) make outsiders depend on promises rather than internals; banning shared mutable state and shared stores (AR-G4, AR-G5) removes the channels through which internals leak anyway. When a change requires editing three contexts to stay consistent, one of these guardrails is violated or one boundary is drawn wrong - the cohesion test below is how to tell which.
 
 - Cohesion test: can the module's responsibility be stated in one sentence without the word "and"? Elements that always change together are one module, however large; elements that change for different reasons are separate, however convenient to merge.
+
+The split in miniature: a fulfillment module whose responsibility statement reads "validates orders and renders packing slips" - the "and" is the diagnosis. Validation changes when business rules change; packing slips change when warehouse hardware or carrier label formats change; the two have never changed together. Split along that seam of change and the units are honest: an order-validation module owning the rules, a fulfillment-documents module owning the render, each stated in one sentence without the "and". Split along any other line - by layer, by team convenience - and both halves still carry both reasons to change: a module with two responsibilities has become two modules with the same two.
+
 - Prefer **information hiding**: hide what varies behind stable interfaces so algorithms and representations change inside without rippling outward.
 - Minimize **temporal, format, and deployment coupling** as deliberately as data coupling: synchronous call chains couple availability (EV-A4); shared file formats couple release trains.
 - **AR-G10** Every module, service, or component earns its existence by serving a named quality requirement; structure that serves none is removed (CH-A7 remedy).
@@ -115,6 +127,10 @@ Selection discipline concentrates in the statements that follow: AR-G12 sets the
 
 A selection in miniature shows the vocabulary at work: a mid-size ordering system with four teams ships as a modular monolith - the AR-G12 default - with hexagonal separation where pricing rules must outlive framework churn. When a fulfillment component's change rate and team count start arguing for extraction, AR-G12's criteria decide; until they all hold, the component stays internal and the pressure expresses itself as cleaner internal boundaries instead of a second deployable. The failure the criteria prevent is AR-A4: extraction as status, producing a distributed system with all of microservices' costs and none of its autonomy.
 
+The vocabulary scales up one level, to the estate: the same pricing discipline applies to decisions made above any single system.
+
+- **AR-G19** Estate- and portfolio-level decisions - build versus buy, capability duplicated across systems, concentration risk in shared platforms or providers - are architecture decisions with the same record-and-review discipline (Section 7): each names its qualities, its price, and its owner (AR-G6), and concentration is recorded and reviewed as the reversibility bet it is (CH-P6) - a platform half the estate depends on is a dependency in CH-G5's sense, whether or not it is packaged as one.
+
 # 7. Governance: Decisions, Reviews, Fitness Functions
 
 Architecture that lives only in decision meetings decays the day the meeting ends; governance is how structure stays true between them. The instruments divide the work by timescale: decision records answer "why is it this way" for years (7.1), reviews arbitrate the individual change (7.2), fitness functions check every commit against declared invariants (7.3), and documentation keeps the human and agent picture congruent with the running system (7.4). They are load-bearing together - a record without fitness functions is intention, fitness functions without records are unexplained gates, and both without documentation leave newcomers and agents to reverse-engineer the design from source.
@@ -132,6 +148,16 @@ Review is where the declared structure meets the individual change: does this de
 
 - **AR-G14** Architecture reviews are risk-proportionate (Vol 0, Section 3.2) and evaluate designs against named qualities and scenarios (AR-G1) - never against pattern-name compliance or diagram aesthetics.
 - Review output is decisions and recorded trade-offs, not generic concerns; an unresolved review blocks only the work it guards.
+
+Worked contrast, two changes the same morning: one adds a retry decorator to an internal admin tool's export button - no sensitive surface, fully reversible - and its review is a skim: walkthrough read, checks green, merged, senior attention unspent. The other moves money-movement logic behind a new public endpoint and reorders how balances are computed - expensive to reverse, load-bearing for correctness - and its review is deep: scenario evidence against **AR-G1**, trade-offs against **AR-G6**, boundary contracts against **AR-G3**, a specialist lens on the computation, and the migration and rollback path walked. The depth is declared before review starts, from the change's risk, not negotiated from who is available. A representative depth ladder:
+
+| Risk | Depth | Reviewer |
+| --- | --- | --- |
+| Low: internal surface, reversible, no sensitive data or contract | Skim: walkthrough, green checks | Owning team's reviewer |
+| Medium: crosses a declared boundary or changes a contract | Design evaluated against named scenarios (AR-G1) and recorded trade-offs (AR-G6) | Owning team plus architecture review |
+| High: money movement, authentication, public contracts, infrastructure; hard to reverse | Deep: scenario evidence, trade-off record, migration and rollback path, specialist lenses | Senior architect plus the relevant specialists |
+
+Where architecture review ends and delivery review begins is routing, not re-litigation: Vol 9's **OP-G26** fixes the risk class at PR-open from a versioned rubric and drives reviewer scope, seniority, and specialist lenses from it, and **OP-G28** triages attention so low-risk changes clear on their tier's normal path while uncertain or sensitive ones escalate with findings attached. The structural verdicts made here travel with the change; the delivery pipeline re-derives none of them.
 
 ## 7.3 Fitness Functions and Continuous Verification
 

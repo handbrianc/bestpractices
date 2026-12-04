@@ -15,6 +15,8 @@ The five principles are the volume's spine: **UI-P1** and **UI-P2** are product 
 - **UI-P4 - State is the central engineering problem of UIs.** Every piece of state has a declared owner, tier, and mutation path; undefined state ownership is the root of most UI defects.
 - **UI-P5 - Progressive enhancement and graceful degradation.** Core function survives constraint - slow networks, old browsers, failed third parties, missing JavaScript where feasible - by design, not accident (CH-P9 at the interface).
 
+UI carries the series' sharpest tensions because its quality attributes collide in the same milliseconds and the same pixels, and the principles arbitrate rather than average them. When design richness meets the bundle budget, **UI-P2** decides: speed is a felt feature, so budgets are set at the experience layer and a design that cannot ship inside them is redesigned, not exempted (UI-G15 enforces the per-route number). When optimistic UX meets correctness, **UI-G4** decides: optimism is bought only with designed rollback and reconciliation (SE-G11), because a latency win that corrupts state is a correctness incident wearing a speed costume. When client rendering meets SEO and accessibility, **UI-P5** and **UI-G11** decide: core function survives the constraint by design, and rendering strategy is a measured per-page-class decision in which SEO and accessibility are recorded inputs, not casualties of the default.
+
 # 3. UI Design Practice
 
 Interface design practice is where engineering meets judgment that historically lived outside it - layout, interaction, content, motion. This volume's position is that those are engineering decisions with quality attributes: testable, reviewable, and owned like any other (UI-P1), because the expensive UI failures are precisely the ones users see - the undesigned error state, the form that loses input, the layout that collapses in another locale. The statements below carve the practice into journey completeness (UI-G1), the design system as shared infrastructure (UI-G2), a naming grammar that keeps artifacts findable (UI-G3), and the recurring constraint classes of forms, viewports, locales, and perceived speed (UI-G4 through UI-G7).
@@ -22,6 +24,20 @@ Interface design practice is where engineering meets judgment that historically 
 ## 3.1 Design as Engineering
 
 - **UI-G1** Every user journey defines its complete state set: loading, empty, partial, error, success, and recovery - each designed deliberately. A beautiful happy path with an undesigned error state is an unfinished feature (CH-P9 at the UI layer).
+
+The six states, exercised on one journey - paying an invoice by card - designed against the undesigned twin that ships when only the happy path gets hours:
+
+| State | Designed (what it shows) | Undesigned (what it does instead) |
+| --- | --- | --- |
+| Loading | Pay button enters a busy state, amount stays visible, double-submit blocked; a slow authorization shows named progress ("authorizing with your bank") | The whole form is replaced by a spinner; the button stays live, so the charge can fire twice |
+| Empty | No saved method yet: the add-card path is designed, fees and currency stated up front | An empty method dropdown; the user supplies the design |
+| Partial | Authorization returned, settlement pending: reference shown, status stated, the remaining step named | A half-drawn page - some fields real, some placeholders - and no way to tell what is confirmed |
+| Error | Card declined inline, tied to the decline reason, input preserved, next action offered (another card, another method) | A generic "payment failed" banner, the form wiped, a blind retry |
+| Success | A receipt: amount, reference, what happens next, a deep link to the record (UI-G10) | A silent redirect to a dashboard; the anxious user pays again to be sure |
+| Recovery | Timeout mid-authorization: "we could not confirm your payment - check before retrying", an idempotent retry (SE-G11), the server reconciles | Browser-back into a form that no longer knows what happened; a double charge or an abandonment |
+
+The undesigned column is the cost ledger: every cell is a support ticket, a double charge, or a churned user, and none of them appear in the happy path's demo.
+
 - **UI-G2** The design system is a product: design tokens (color, type, spacing, motion) plus versioned components, each with a contract, documentation, tests, an owner, and a deprecation path (AR-G3 applied to UI; SE-G16 for component APIs). Tokens are the API of the visual language.
 
 The design system (UI-G2) is what makes the rest of the section tractable at scale: tokens centralize visual decisions so a theme change is a data change, and versioned components with contracts turn review into checking against a system instead of relitigating taste. **UI-G3**'s naming grammar is the navigation layer of the same discipline - a codebase whose components and tokens cannot be guessed cannot be maintained by anyone but their authors (CH-A4).
@@ -57,11 +73,24 @@ Section 3 designed what interfaces look like; this section governs how they are 
 
 - **UI-G8** Components are small, composable units with typed prop contracts (SE-P4), unidirectional data flow, and isolated side effects; rendering stays pure with respect to its inputs, and I/O lives at named edges (SE-G1, SE-G29 applied to UI).
 - **UI-G9** State is tiered explicitly, per application: **server-state cache** (fetched data with freshness and invalidation rules), **application state** (cross-view business state in a store), **URL state** (location, filters, view modes - shareable and restorable), and **transient component state** (local interaction). Each tier has one owner and one mutation path; shadow copies of server state in local stores are prohibited (DA-G21 coherence rules applied to UI caches).
+
+Classified on one real page - a product page with filters, a detail drawer, and a cart - each tier gets exactly one owner and one mutation path:
+
+| Tier (UI-G9) | On this page | Owner | Mutation path |
+| --- | --- | --- | --- |
+| URL state | active filters, sort order, page number | the router | navigation - every filter change is a link, restorable from the URL |
+| Server-state cache | product data, price, availability | the fetching layer's cache | fetch per cache key; invalidation per declared freshness rules |
+| Transient component state | drawer open/closed, hover, in-progress input | the owning component | local events; the state dies with the component |
+| Application state | cart contents | the store | named cart actions - the only writers |
+
+The classification is the review: filters that migrate into the store become unshareable and unrestorable (UI-G10 loses its source of truth), and product data copied into application state is the first brick of the state monolith (UI-A3). One tier per concern, one owner per tier.
+
 - **UI-G10** The URL is the source of truth for location: every meaningful view is deep-linkable, back/forward behaves correctly, and navigation guards exist for UX only - **authorization is enforced server-side** (SC-G11); client checks are interface, never the boundary.
 - **UI-G11** Rendering strategy is a per-page-class decision, recorded: client-rendered, server-rendered, statically generated, or island/partial hydration - justified by measured TTFB/interactivity needs and SEO requirements, not default (CH-P7).
 - **UI-G12** Code splitting and lazy loading follow usage: route-level splitting by default, heavy components on demand, and no speculative pre-loading of everything (CH-A7); hydration cost is measured and budgeted like any runtime (UI-P2).
 - **UI-G13** Frontend dependencies follow the full supply-chain discipline of Vol 2 (pinned, scanned, tiered); the UI package ecosystem carries elevated risk from transitive npm-class trees and is reviewed accordingly (DS-G3, DS-G16).
 - **UI-G34** Design-system breaking changes ship with a consumer-migration path: codemods or a documented step-by-step migration, a compatibility window with published sunset (SE-G16's contract discipline applied to the design system), and adoption tracked per consuming surface - the migration is part of the release, not an act of goodwill afterward (UI-G2's deprecation duty completed).
+- **UI-G36** Offline and intermittent operation is a designed degradation path: which surfaces work offline is declared, not discovered; actions taken offline queue with idempotency keys and reconcile on reconnect (SE-G11); and client-side storage (local storage, IndexedDB-class stores) carries a declared owner, scope, retention, and expiry per tier - it never becomes an unauthorized shadow copy of server state (UI-G9's shadow-copy prohibition extended to the storage layer; DA-G21 coherence; CH-G9 bounds whatever personal data persists client-side).
 - **UI-A3 - The state monolith.** One global store absorbing server cache, URL state, and transient UI state until mutations become unknowable. Remedy: UI-G9 tier separation.
 - **UI-A4 - Client-side authorization theater.** Hidden routes/menu items as "security". Remedy: UI-G10 server enforcement; client hides are UX polish only.
 

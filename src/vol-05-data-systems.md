@@ -164,6 +164,8 @@ Read as a trade-off summary:
 
 The weakness column is the integrity plan's input: whatever the family will not enforce becomes application machinery under **DA-P6** or moves to a relational subsystem, and the per-subsystem record makes that split auditable.
 
+The scope's central decision permits a move the family table does not show: splitting one subsystem across the two philosophies. The relational core keeps the entities whose invariants the engine must enforce - orders, balances, entitlements - while an access-pattern store beside it serves the reads that would tax the core: profiles, sessions, feed pages, search. The store is a projection, not a second source of truth: fed by events or synchronized writes (Vol 6), its consistency owned under **DA-P6**, and **DA-G17**'s relational-subsystem option names exactly this arrangement. Review reads the core's schema and the projection's access-pattern map as one design, and the per-subsystem record carries both.
+
 ## 4.4 Naming Conventions (NoSQL)
 
 Names carry more weight here than in relational stores because the engine enforces less structure: the name plus the access-pattern map is often the entire documentation of what an item means. The statements extend DA-G24's standard across the store boundary and bind names to the map, so the namespace and the documented access patterns tell one coherent story.
@@ -201,6 +203,8 @@ The pattern's power is that every step ships and reverts independently: adding a
 
 ## 5.2 Backward Compatibility
 
+Three statements outside this subsection lean on it: **DA-G2** and **DA-G11** require a schema change to name its backward-compatibility strategy (this subsection is that strategy), and Vol 4's **IR-A16** prescribes it as the remedy for the schema-coupled release. The property they all rely on sits in **DA-G19**'s final clause: each step is deployable and revertible alone, so no step concentrates the release's risk. Expand-migrate-contract is what makes a breaking change boring.
+
 - **DA-G19** Expand-migrate-contract is the default pattern for breaking changes: add new structure alongside old, migrate data with verification (counts, checksums, sampled correctness), switch reads and writes, then remove the old - each step deployable and revertible (CH-A2 avoided at the schema level).
 
 # 6. Caching and Data Presentation Layers
@@ -211,6 +215,8 @@ A cache is a correctness bet: it asserts that a stored answer still matches its 
 - Write-through vs. write-behind vs. read-through is a per-cache decision with a stated consistency tolerance; "the cache is eventually consistent" is a designed property with a bounded window, not an accident.
 
 The write-path options differ in where they put the risk: write-through keeps cache and store synchronized at write time and costs write latency; write-behind buys fast writes and pays with a loss window on cache failure; read-through pays on first access instead. None is universally right, which is why the choice is per-cache with a stated tolerance - and "eventually consistent" is only honest when the window is bounded and measured. Materialized views and read models scale the same logic up: as derived data they need an owner, a refresh strategy, monitored freshness, and a tested rebuild path, because the rebuild is what separates a maintained read model from a slowly rotting one.
+
+An arithmetic case makes the bound concrete. A price changes in the store at 10:00; the cache entry was written at 09:55 under a five-minute TTL. With TTL alone, users see the old price until 10:00 - worst-case staleness equal to the TTL, average roughly half. With explicit invalidation, the old entry dies at the write and staleness collapses to the invalidation's propagation time. The window is bounded by declaring the mechanism per cache and measured by recording entry age at read - a staleness nobody measures is a staleness that grows.
 
 - Materialized views / read models: treat as derived data with an owned refresh strategy (incremental where possible), monitored freshness, and a rebuild procedure (they are caches with a longer memory).
 - **DA-A12 - The cache as source of truth.** Data that exists only in a cache - behind eviction, expiry, or a rebuild that never re-reads the backing store - is data that can silently vanish. Remedy: the backing store owns truth and the cache is disposable by construction - prove it by deleting the cache in rehearsal and verifying the system repopulates correctly.

@@ -60,6 +60,8 @@ Every normative statement carries one of five classes so readers and agents can 
 - **Anti-pattern (A).** A named, recurring failure mode. Presence in a design must be justified or removed.
 - **Checklist item (C).** A concrete, verifiable adherence step used at gates and by agents for self-audit.
 
+The slip readers make most often is between the first two classes: a principle is a durable rule whose rationale you weigh - CH-P6 (prefer reversible decisions) invites judgment about which safeguards fit - while a guardrail is a hard boundary you do not weigh, only meet or exception (Section 3.3). The class also fixes the modal verb: Must marks a guardrail, Should marks a guideline, May marks a permitted option, and a principle, anti-pattern, or checklist item carries its own force - rationale-bound rule, presence to be justified or removed, step to be verified.
+
 ## 2.3 Identifier Scheme
 
 - Format: **{Domain}-{Class}{Number}**, for example `SC-G4` is Security guardrail 4.
@@ -98,6 +100,10 @@ When principles conflict, resolve toward the higher-priority concern and record 
 
 CH-G1 mandates this ladder. Velocity may be traded down for anything above it; safety is never traded for velocity.
 
+The ladder is a procedure, not a slogan; run once, it looks like this. A team wants to shorten a deprecated API version's sunset window from ninety days to thirty, to cut the cost of dual-running old and new while a refactor lands. Up the rungs: safety - untouched by either window. Correctness - engaged: the published contract promised consumers a migration window (SE-G16, Vol 1); shortening it unilaterally breaks the system's own stated promise. Operability - engaged on both sides: dual-running doubles the watched surface, but a surprise consumer breakage is an operational incident this team owns. Cost - the pressure behind the change: two versions to run, patch, and observe. Velocity - the refactor lands sooner with the short window. Correctness outranks Cost, so the window is not shortened for anyone who did not agree; the trade happens lower down instead - freeze the old version to security fixes, offer consumers opt-in early cutover, keep the ninety-day guarantee for the rest. The record, one line:
+
+> *Sunset window stays 90d (SE-G16, Vol 1); v1 frozen to security fixes, opt-in early cutover offered; dual-run cost drops without breaking the contract. Correctness over Cost. Owner: platform team. Review: next quarter.*
+
 ## 3.2 Risk-Based Tailoring
 
 Apply checklists proportionally to consequence, not uniformly.
@@ -108,6 +114,10 @@ Apply checklists proportionally to consequence, not uniformly.
 - **Tier 3 - Experimental.** Isolated environments only; fast iteration; promotion to higher tiers requires full compliance pass.
 
 Agents must infer or be told the tier at task start and state it in their plan.
+
+What concretely moves a system from Tier 1 to Tier 2: data drops to internal-only classes (no personal or financial data), blast radius shrinks to a team that can absorb an hour of its downtime, and actions become reversible - re-deploys and config changes rather than irreversible writes. The three move together, and a Tier 2 system that starts ingesting customer personal data has re-tiered itself by fact, whatever its registration says.
+
+These workload tiers rank consequence - what a system's failure costs. They are a different axis from Vol 2, Section 3's dependency tiers, which rank a component's criticality inside a system; the numbers collide, the meanings do not, so plans and reviews state both with their volume.
 
 ## 3.3 Exceptions
 
@@ -127,11 +137,15 @@ Agents must infer or be told the tier at task start and state it in their plan.
 - Challenge path: any engineer or agent may file a change proposal with evidence; proposals are reviewed on a fixed cadence; accepted changes are published with a changelog entry.
 - Version marker: this evolution rule set is v1.0, current as of 2026-12; changes to these rules themselves follow the MAJOR-cycle process above.
 
+Illustrated: appending a statement to an existing domain is MINOR; reordering the Section 3.1 ladder, changing what an existing identifier means, or moving a rule from guideline to guardrail force is MAJOR.
+
 ## 3.5 Decision Records
 
 - Significant choices (architecture, dependency adoption, data model, autonomy level, provider selection) produce a short decision record: context, options, decision, consequences, and statement identifiers applied or exceptioned.
 - Decision records are stored with the system they govern, not in personal notes.
 - Agents propose decision records for non-obvious trade-offs instead of silently choosing.
+
+The test for "significant": expensive to reverse, hard to see from the outside, or binding on other people's future work - everything else is a commit message.
 
 # 4. Cross-Cutting Principles
 
@@ -152,18 +166,30 @@ These twelve principles apply across every volume. Volumes may refine them but n
 
 # 5. Universal Guardrails
 
+Every volume in this series specializes; these ten statements generalize. They exist because the same small set of failures recurs in every domain, at every scale, wearing different clothes: the change nobody can attribute, the credential that leaked into a prompt, the loop that ran for six hours because nothing told it to stop. Each guardrail below is the series' answer to one such trajectory, stated once here so the specialized volumes can assume it rather than restate it; their own guardrails add domain-specific edges on top.
+
 These guardrails bind across all volumes and all tiers unless an exception is recorded per Section 3.3.
 
 - **CH-G1** Conflicts between concerns are resolved by the precedence ladder in Section 3.1; the resolution and its rationale are recorded.
+  *Prevents: priority inversion by seniority or habit - conflicts settled by whoever argued last, the trade-off gone before review could see it.*
 - **CH-G2** No change reaches production without review and an audit trail (who, what, why, when, evidence).
+  *Prevents: the unattributable change - production states nobody can explain afterward, the starting point of every slow incident.*
 - **CH-G3** Secrets never appear in source code, configuration repositories, logs, tickets, or AI prompts; they live in a managed secrets system with rotation.
+  *Prevents: durable leakage - a credential in a commit, log, or prompt outlives its rotation and every purge, because last Tuesday's prompt cannot be unsent.*
 - **CH-G4** All external input - user, system, network, model, or tool output - is untrusted until validated at the boundary where it enters.
+  *Prevents: boundary trust - the attack that arrives dressed as data: user input, a partner payload, a model's tool output.*
 - **CH-G5** Every dependency (library, image, model, dataset, external service) has a named owner, an adoption tier, and a review date.
+  *Prevents: the orphaned dependency - adopted, forgotten, rediscovered by its vulnerability announcement (the discipline Vol 2 elaborates).*
 - **CH-G6** Production deployments are reversible or progressively safe (staged, canaried, feature-flagged) with a rehearsed rollback.
+  *Prevents: the irreversible deploy - the release that can only be rolled forward, which turns minutes of recovery into hours.*
 - **CH-G7** Every autonomous loop - agent, workflow, retry policy, autoscaler - has explicit bounds: maximum steps, time, cost, and blast radius.
+  *Prevents: unbounded autonomy (CH-A6) - the loop that outspends its task: retry storms, autoscalers fighting themselves, agents that kept going because nothing told them to stop.*
 - **CH-G8** Claims of success carry evidence: test results, metrics, logs, or eval outputs. Assertion without evidence fails review.
+  *Prevents: success theater - "done" as a feeling; reviews and postmortems filled with claims that were never testable.*
 - **CH-G9** Personal and sensitive data is minimized: collect the least, mask in logs, shorten retention, and classify before copying anywhere - including into AI context.
+  *Prevents: data hoarding - the customer-table copy pasted into a prompt or test fixture, outliving its purpose and its deletion schedule.*
 - **CH-G10** Defaults are fail-safe: deny by default, close by default, require opt-in for risk, and prefer allowing an explicit action over permitting an implicit one.
+  *Prevents: the permissive default - systems open unless someone remembers to close them; the staging endpoint never locked because nothing forced the question.*
 
 # 6. Named Anti-Patterns
 
@@ -184,8 +210,29 @@ This section defines how an autonomous agent uses this series as a working skill
 
 ## 7.1 Loading and Relevance Mapping
 
-- At task intake, the agent maps task properties to volumes: code changes load Vol 1; library or package changes load Vol 2; anything touching auth, data, or external input loads Vol 3; deployment, infrastructure, or environment changes load Vol 4; schema or query work loads Vol 5; messaging or scheduling work loads Vol 6; model, prompt, tool, agent, or judgment-gate work loads Vol 7, plus the matching practice deep-dive - prompt authoring, templates, or prompt-ops work loads Vol 13; context assembly, compaction, retrieval, or memory work loads Vol 14; agent architecture, orchestration, harness, or tool work loads Vol 15; new or changed services, system boundaries, inter-system contracts, or quality-target and structural decisions load Vol 8; pipeline, GitOps, platform, pull-request or review-process, release-gate, or on-call/SLO process work loads Vol 9; test strategy, test automation, or quality-gate configuration loads Vol 10; page, component, design-system, or any user-facing surface change loads Vol 11; factory, pipeline, flow-discipline or scheduling work, stage model-routing or token-economics work, change-atomicity or apply-order work, agent-fleet, exception-protocol, or control-room work loads Vol 12; requirements, epic, story-mapping, human-centered-design, or solution-architecture method work loads the companion volumes (Vols 16-19) as advisory context - never as compliance targets.
-- Volume 0 is always in context (directly or as distilled rules) because precedence, classes, and bounds govern everything else.
+- At task intake, the agent maps task properties to volumes:
+
+| Task property | Load |
+| --- | --- |
+| Code changes | Vol 1 |
+| Library or package changes | Vol 2 |
+| Anything touching auth, data, or external input | Vol 3 |
+| Deployment, infrastructure, or environment changes | Vol 4 |
+| Schema or query work | Vol 5 |
+| Messaging or scheduling work | Vol 6 |
+| Model, prompt, tool, agent, or judgment-gate work | Vol 7, plus the matching practice deep-dive (Vols 13-15) |
+| Prompt authoring, templates, or prompt-ops work | Vol 13 |
+| Context assembly, compaction, retrieval, or memory work | Vol 14 |
+| Agent architecture, orchestration, harness, or tool work | Vol 15 |
+| New or changed services, system boundaries, inter-system contracts, or quality-target and structural decisions | Vol 8 |
+| Pipeline, GitOps, platform, pull-request or review-process, release-gate, or on-call/SLO process work | Vol 9 |
+| Test strategy, test automation, or quality-gate configuration | Vol 10 |
+| Page, component, design-system, or any user-facing surface change | Vol 11 |
+| Factory, pipeline, flow-discipline or scheduling work, stage model-routing or token-economics work, change-atomicity or apply-order work, agent-fleet, exception-protocol, or control-room work | Vol 12 |
+| Requirements, epic, story-mapping, human-centered-design, or solution-architecture method work | Companion volumes (Vols 16-19) as advisory context - never as compliance targets |
+
+Most real tasks touch several rows; the load is the union, not the first match - a change that adds a dependency to a service loads Vols 1, 2, and 8 together, and each volume's statements apply in full. When a task fits no row cleanly, load the broader volume and state the ambiguity in the plan rather than resolving it silently (Section 7.4).
+- Volume 0 is always in context (directly or as distilled rules) because precedence, classes, and bounds govern everything else. A distillation carries that machinery - precedence, classes, bounds - and leaves volume-specific statements in their volumes: a rule quoted without its section and its siblings loses the context that makes it applicable.
 - The agent states which volumes it loaded and the workload tier (Section 3.2) in its plan.
 
 ## 7.2 Compliance Gates

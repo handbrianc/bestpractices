@@ -74,6 +74,7 @@ SE-G10's UTC rule governs the first row; the section's closing rule is an assert
 - **SE-G12** Minimize shared mutable state. Prefer immutable data and message passing; when shared state is unavoidable, one documented locking discipline governs it, and lock ordering prevents deadlock.
 - **SE-G13** Every outbound call - network, queue, lock, subprocess, model - carries a timeout and, where sensible, a retry policy with backoff and jitter (cross EV).
 - **SE-G45** Cancellation is a first-class path, not an afterthought: every operation that can outlive its caller's interest defines what cancellation means - what completes, what rolls back, what is orphaned - and in-flight work is cleaned up when its caller goes away: leases and locks released, partial writes reconciled or marked, callbacks and listeners detached, spawned work cancelled or adopted. Process shutdown (factor 9) is the coarse case; per-operation cancellation is the discipline that keeps the coarse case survivable.
+  *Micro-case: a caller takes a lease, starts a long operation, and dies mid-operation - crash, cancellation, lost connection. The answer was decided before the operation started: the lease carries a TTL so it expires without its holder, the partial write lands in a state the next caller can detect and finish or discard, and nothing waits on a heartbeat that will never come.*
 - Treat clocks as unreliable: never derive security decisions from wall-clock ordering alone; use logical clocks or versioned writes when ordering matters.
 
 ## 2.5 Logging and Diagnostics in Code
@@ -97,6 +98,8 @@ Clean code is code that communicates: its structure mirrors the domain, its inte
 - **SE-L4** Structure for testability by default: dependency injection at boundaries, pure logic separated from I/O shells, seams where time/randomness/network enter (Vol 1, Section 4 determinism) - code hard to test is code hard to change.
 - **SE-A5 - Lava flow.** Layers of past compromises nobody understands well enough to remove, preserved out of fear. Remedy: characterization tests around the region (Vol 1, Section 4), then small behavior-preserving extractions (SE-G26) until the structure is legible again.
 - **SE-A6 - Comment-supported complexity.** Long prose comments justifying convoluted logic instead of restructuring it. Remedy: rewrite the logic; if truly unavoidable, record why in a decision reference, not an apology.
+
+One interlock with Vol 0: SE-G27 permits review by a qualified agent that did not author the change, but the authority is delegated and the accountability is not (CH-P12) - a human defines the policy that allows agent review, and Tier 0-1 changes keep their human approval. The agent can hold the pen; it cannot hold the accountability.
 
 ## 2.7 Naming Conventions
 

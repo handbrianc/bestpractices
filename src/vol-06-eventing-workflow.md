@@ -50,6 +50,8 @@ The asymmetry deserves emphasis: consumers can aggregate fine-grained facts into
 
 ## 2.3 Topology and Boundaries
 
+Decoupling is bought at the moment of publication and lost one undeclared seam at a time. Producers stay ignorant of consumers only while every connection between contexts is declared, because coupling re-enters through the seams nobody declared: a consumer reading another context's store, a consumer that silently requires another to act first, a topic or endpoint nobody owns anymore. The statements below are one seam discipline for keeping those seams visible: **EV-G5** assigns ownership to bounded contexts, the publish-subscribe-versus-request-response criterion decides how a seam communicates, **EV-G29** makes the synchronous-feeling case a designed pattern, and flow documentation records who publishes, who consumes, and in what order of dependence. The registry (**EV-G27**) makes the discipline auditable; **EV-A7** and **EV-A8** name the sprawl it exists to catch.
+
 - **EV-G5** Event ownership follows bounded contexts: a context owns its topics/events; other contexts consume through declared contracts. Cross-context direct database access is prohibited - the contract, not the schema, is the interface (SC-P4 for data).
 - Prefer the **publish-subscribe** relationship for facts; use **request-response** only where a synchronous answer is genuinely part of the calling context's logic; converting every synchronous call to events (or vice versa) without a stated reason is architecture by fashion.
 - **EV-G29** Request-reply over messaging is a designed pattern, not an accident: correlation identifiers tie replies to requests, reply routing is explicit (dedicated reply topics or queues), timeout and fallback semantics are declared per call, and the synchronous feel is acknowledged as an implementation of RPC - adopted deliberately where decoupling or buffering earns its latency and complexity, never as a default way to make async feel sync.
@@ -161,10 +163,17 @@ Reconciliation is the distinctive practice here: lag and error rates can both be
 
 - Exactly-once-style pipelines validate end-to-end: duplicate rates, loss rates, and reconciliation counts between source and destination are measured continuously (SC-C2 spirit - claims carry evidence).
 - Event data is subject to data governance: sensitive fields are minimized or encrypted at the event level; retention follows classification (SC-G17, CH-G9 - an event log is a long-lived data copy).
+- **EV-G32** Event-flow compatibility is verified like a restore, not assumed like a schema: consumer contracts are validated against producer schemas on change (EV-G12's contract tests; the registry as source of truth), and rebuild/replay paths are exercised in staging against real retention windows as acceptance evidence - a replay contract that has never been replayed is DA-A1's untested restore in event-driven clothing (EV-G7's retention promise kept by drill, per DA-G5's discipline).
+
+Schema-compatibility gates prove consumers can parse what producers emit; only a replay exercise proves the whole chain - producer, log, consumer, destination - rebuilds state within the retention window that EV-G7 promises. The drill is cheap in staging and catastrophic to discover in recovery, which is the same arithmetic that makes DA-G5's restore drills mandatory.
+
+Lag, error rate, and reconciliation are not three views of one health metric but three guards against three different silent failures, which is why no two substitute for the third. Lag guards pace: a consumer falling behind breaks nothing and alerts nothing - it simply arrives later, until retention expires under it. Error rate guards processing: records can flow on schedule and still be wrong at the destination. Reconciliation guards loss, the failure in which the other two sit green and nothing else sees it. Read together, they are data quality specified, measured, and owned like service reliability (**DA-P9**) applied at the event seam, and **DA-G22**'s automated assertions - counts, nullability, freshness, reconciled between source and destination - are what turn that ownership into an audit trail.
 
 # 6. Workflow Management
 
 Workflows encode multi-step processes - human or machine, synchronous or spanning days - as explicit, durable, inspectable state machines.
+
+The failure trajectory is quiet: business logic spread across callbacks, timers, and process memory runs correctly right up until the deploy that discards every in-flight instance it was holding - orders half-approved, payments half-compensated, retries forgotten. Durable workflows are the sibling discipline of Section 4.2's sagas: a saga carries one distributed transaction through to compensation, while a durable workflow carries a business process across days with the same resumability and the same visibility into where every instance stands.
 
 ## 6.1 Principles
 
@@ -185,6 +194,9 @@ Timeout policies are where workflows earn their keep: a step that can hang conve
 
 - Human-in-the-loop steps are modeled as first-class states with assignment, escalation, and deadline semantics - not as "someone will eventually look at the queue."
 - Versioning: in-flight instances either complete on their original definition or migrate deliberately (documented per engine capability); ad-hoc mutation of running instances is prohibited.
+
+The versioning provision is schema-compatibility discipline applied to process definitions: a definition is a contract with its in-flight instances, and every running instance holds state written against the version that started it. Additive changes ride the existing definition, the way **EV-G2** permits optional event fields; redefining steps is a breaking change and takes the path **DA-G19** gives schema change - a new definition version, verification that the new version behaves, and old instances that either complete on their original definition or migrate deliberately. Skip the migration window and the definition mutates underneath running instances - which is the zombie workflow (**EV-A5**), not versioning.
+
 - Workflow observability: current-step distribution, completion rates, failure histograms, and age-of-oldest-instance are the vital signs; alert on stuck or aging instances (EV-G16 extended).
 - **EV-A5 - The zombie workflow.** Instances from a retired definition version, stuck forever, consuming attention and storage. Remedy: retirement policy per definition version with migration or archival.
 - **EV-A6 - Cron as workflow.** Business processes glued from crontabs with no state, no retry, and no visibility. Remedy: EV-G18 durable workflows with the same reliability contract as services.

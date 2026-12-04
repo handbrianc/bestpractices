@@ -34,11 +34,29 @@ The guardrails wire the principles into the path change actually takes. **SC-G1*
 
 Security controls exist inside a legal perimeter that is not ours to redraw: privacy law, export control, accessibility mandates, licensing terms, and sector regulation. These are engineering requirements with the same standing as functional ones (AR-G1 quality attributes with legal force).
 
+The statements below are the volume's densest and carry the least narrative: each compresses a compliance program into a single line. The compression hides an anatomy that is also the review structure - every obligation named here has three parts: the obligation itself (what must be true), an owner (who answers for it), and evidence (how compliance is shown without an audit-season scramble). Where the owner or the evidence is missing, what remains is policy paperwork - **SC-A2**'s failure mode - and the statement is quoted rather than implemented. The two clause-heaviest statements, **SC-G34** and **SC-G40**, are walked through below in that structure - statement lines verbatim, the breakdown following each.
+
 - **SC-G34** Legal/privacy requirements are identified, tracked, and evidenced like security requirements: data-protection obligations (GDPR-class regimes as representative: lawful basis, purpose limitation, data-subject rights, breach notification), sector rules where applicable, export/licensing constraints on components and models (Vol 2, DS-G13), and accessibility mandates (Vol 11, UI-G18); each obligation has an owner and evidence of compliance, produced by the pipeline where possible (QA-G16 gates - CH-G8).
+
+  The line is dense because it carries four obligation domains with the owner and evidence clauses riding at the end. Unpacked, clause by clause:
+
+  - *Obligations:* data-protection duties (GDPR-class regimes as representative: lawful basis, purpose limitation, data-subject rights, breach notification); sector rules where applicable; export/licensing constraints on components and models (Vol 2, DS-G13); accessibility mandates (Vol 11, UI-G18).
+  - *Owner:* each obligation has an owner - a duty whose owner cannot be named is unowned however well it is documented.
+  - *Evidence:* evidence of compliance for each obligation, produced by the pipeline where possible (QA-G16 gates - CH-G8).
 - **SC-G35** Privacy-by-design is default: data minimization (CH-G9), purpose declaration before collection, consent UX aligned to lawful basis (UI-G28), retention schedules enforced technically (SC-G19), and data-subject rights (access/erasure/portability) implemented as designed flows with SLAs - not as one-off heroics when a request arrives.
 - **SC-G36** Regulated data handling is structural: classification precedes processing (SC-G17), regulated classes get geo-fencing/data-residency enforcement where required, cross-border transfer mechanisms are reviewed before flows are built, and vendor/AI-provider data-handling terms are reviewed like vendor security terms (SC-G31, Vol 7 AI-C14).
 - **SC-G40** AI-specific regulation is tracked like privacy law: where AI regimes apply (EU AI Act-class obligations as the representative case - risk classification of AI uses, transparency and disclosure duties, conformity and logging requirements), each obligation has an owner, an evidence trail, and pipeline enforcement where possible; machine-authored artifacts carry declared provenance (which model, which agent, under whose authority) wherever disclosure duties require it (SC-G34's mechanism applied to AI regimes; QA-G20 evidence bundles; Vol 7 AI-G21).
+
+  The same anatomy, applied where the regime is AI-specific:
+
+  - *Obligations:* where AI regimes apply (EU AI Act-class obligations as the representative case - risk classification of AI uses, transparency and disclosure duties, conformity and logging requirements).
+  - *Owner and evidence:* each obligation has an owner and an evidence trail, with pipeline enforcement where possible.
+  - *Provenance:* machine-authored artifacts carry declared provenance (which model, which agent, under whose authority) wherever disclosure duties require it (SC-G34's mechanism applied to AI regimes; QA-G20 evidence bundles; Vol 7 AI-G21).
 - **SC-A2 - Compliance-as-paperwork.** Policies published, controls unevidenced, audit-time scrambles routine. Remedy: SC-G34's evidence-by-pipeline; audit readiness is a system property, not a season.
+
+A worked case shows the statements cooperating rather than merely listing. A data-subject files an erasure request. Classification (**SC-G17**) has already fixed which handling rules apply to each store holding the person's data, so the request fans out along known paths instead of being investigated from scratch. The primary store erases the record as a designed flow with an SLA (**SC-G35**), not as a hero's weekend project. Backups are the honest hard case: an immutable backup cannot be edited, so completion waits on the retention schedule that ages the backup out - the alternative, editing backups, would break the integrity that makes them trustworthy. Logs are the quiet win: **SC-G19**'s pseudonymization means the log copies reference the person only through a mapping the erasure deletes, so append-only log storage (SC-G25) needs no surgery. The exercise itself leaves evidence - request, actions, timestamps (**SC-G34**) - which matters because a breach-notification clock may still start later.
+
+Read together, **SC-G35** (retention schedules enforced technically), **SC-G36** (residency enforced structurally), and **SC-G19** (minimization before collection) are one data-lifecycle posture: how much of a datum exists, where it may live, and how long it stays. Review treats them as one concern, because optimizing any single one only moves the exposure to another moment of the datum's life.
 
 # 3. Code-Level Risk Mitigation
 
@@ -73,6 +91,17 @@ Validation controls what enters; encoding controls what the same data means wher
 - **SC-G8** Encode output for the context it enters (HTML, attribute, JavaScript, URL, SQL, shell, header). One encoder does not fit all contexts; know which boundary you are crossing.
 - Framework auto-escaping is a default, not a guarantee: raw/unsafe escapes require justification at review.
 
+**SC-G8** in miniature. One value - a product name a customer typed, `Widget "M" & Sons <Ltd>` - lands in four destinations, and the safe rendering differs in each:
+
+| Context | Rendered safely | Rendered unsafely | What the unsafe form does |
+| --- | --- | --- | --- |
+| HTML body | `Widget &quot;M&quot; &amp; Sons &lt;Ltd&gt;` | raw insertion | `<Ltd>` parses as a tag; crafted as `<script>`, it executes |
+| HTML attribute (`title="..."`) | quotes and `&` escaped | raw insertion | a `"` closes the attribute early; the remainder becomes new attributes - event handlers included |
+| URL query value | `Widget%20%22M%22%20%26%20Sons%20%3CLtd%3E` | raw insertion | `&` splits parameters and spaces truncate; crafted text can change the request |
+| SQL | bound parameter - no encoding at all | string concatenation | a quote ends the literal; the remainder runs as SQL |
+
+The last row is the deeper point: in the SQL context the safe column is not an escaped string but a bound parameter - **SC-G6**'s structure rather than encoding, the interpretation channel removed entirely. One encoder does not fit all because each context parses by different rules.
+
 ## 3.3 Authentication and Session Management
 
 Authentication is the control the rest of the system trusts; when it fails, every downstream check still runs - it just runs for the attacker. That asymmetry is why this subsection is conservative where others allow judgment. Established protocols and vetted libraries (**SC-G9**) exist because authentication protocols fail in subtle, hard-to-detect ways; bounded token lifetime and validated claims (**SC-G10**) exist because a session is a standing grant that must be able to expire; and the crypto prohibition exists because primitives fail invisibly to their authors - a broken hash or a misused cipher looks exactly like a working one from the outside.
@@ -80,6 +109,9 @@ Authentication is the control the rest of the system trusts; when it fails, ever
 - **SC-G9** Authentication uses established, reviewed mechanisms: standard protocols and vetted libraries, MFA for privileged access, and modern password policy (length and breach screening over composition rituals).
 - **SC-G10** Session and token lifetime is bounded; revocation is real (state or short validity windows); tokens carry audience and issuer claims and are validated for all three.
 - Never roll your own crypto primitives or protocol variants; use vetted implementations and keep them current (Vol 2 tiers apply with extra scrutiny for crypto dependencies).
+- **SC-G46** Account recovery and credential-reset flows are authentication surface held to login's standard or higher: threat-modeled per SC-G1, assurance at least equal to primary login (MFA preserved or re-established under dual control), rate-limited and monitored like login, and tested against social-engineering paths - because recovery is the classic bypass of every control above it (MFA defeated through the reset flow is MFA defeated), and the attacker attacks the unhardened door, not the strong one.
+
+The asymmetry of Section 3.3's opening applies twice over here: the reset flow serves exactly the user who cannot authenticate, so friction there is felt by legitimate users at their most frustrated - which is why reset flows erode quietly toward convenience. The engineering answer is the same as login's: the flow's assurance is designed and tested, helpdesk and support resets are in scope as the social-engineering path they are, and a reset that cannot be rate-limited and evidenced is a second front door with the first one's lock.
 
 ## 3.4 Authorization
 
