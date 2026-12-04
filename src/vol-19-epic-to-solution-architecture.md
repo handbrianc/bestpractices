@@ -22,7 +22,7 @@ Key findings from the research:
 
 1. **NFRs are the primary input to architecture.** A functional requirement ("display a product catalog") can be met with one database query; the NFR ("<200 ms for 10,000 concurrent users") is what drives CDN placement, caching layers, read replicas, and connection pooling. Skipping NFRs means designing for correctness alone, with performance left to chance [S3]. 
 
-2. **Unspecified quality is expensive.** Carnegie Mellon's Software Engineering Institute estimates 60–80% of software development cost stems from rework, much of it traceable to poorly specified or missing quality attributes [S3]. 
+2. **Unspecified quality is expensive.** Carnegie Mellon's Software Engineering Institute is long cited for the estimate that 60–80% of software development cost stems from rework, much of it traceable to poorly specified or missing quality attributes [S3]; the figure descends from a 2001-era estimate whose methodology has been criticized, so read it as illustrating the cost of unspecified quality, not as a measured constant. 
 
 3. **Every epic needs an MVP and a lean business case before design begins.** Epics are significant initiatives governed at portfolio level through a Kanban system, implemented via the Lean Startup cycle (build MVP → measure → pivot or persevere) [S1]. 
 
@@ -795,7 +795,7 @@ Performance: e.g., <100 ms to render 1,000 tasks [S5]
 
 ##### • 
 
-- Accessibility: e.g., WCAG 2.1 AA [S5] 
+- Accessibility: e.g., WCAG 2.2 AA [S5] 
 
 Each story then adds its own specific criteria on top of the inherited epic-level set [S5]. This is the mechanism by which the enterprise NFR catalog (Section 9) reaches every increment of code. 
 
@@ -835,7 +835,7 @@ Research Report · October 2026
 
 ## **9. The Enterprise NFR Catalog — Operationalizing at Scale** 
 
-ISO/IEC 25010:2023 formalizes the internationally recognized NFR taxonomy across nine quality characteristics — performance efficiency, reliability, compatibility, interaction capability, security, maintainability, portability, usability, and functional suitability [S3]. The standard explicitly links NFR definition to test planning: eliciting requirements and identifying testing objectives are two sides of the same engineering contract [S3]. Practitioner checklists extend this to ~14 operational categories with numeric thresholds [S8], and NFR sets differ by deployment type — cloud, SaaS, on-prem, hybrid, and COTS each need their own set, validated against the actual vendor architecture before sign-off [S4]. 
+ISO/IEC 25010:2023 formalizes the internationally recognized NFR taxonomy across nine quality characteristics — functional suitability, performance efficiency, compatibility, interaction capability, reliability, security, maintainability, flexibility, and safety [S3]. (The 2023 revision replaced the 2011 edition's portability and usability with flexibility and safety; lists mixing the two editions are a known citation error.) The standard explicitly links NFR definition to test planning: eliciting requirements and identifying testing objectives are two sides of the same engineering contract [S3]. Practitioner checklists extend this to ~14 operational categories with numeric thresholds [S8], and NFR sets differ by deployment type — cloud, SaaS, on-prem, hybrid, and COTS each need their own set, validated against the actual vendor architecture before sign-off [S4]. 
 
 **How to use this catalog:** every category below is expressed as the **default enterprise posture** plus the **measurable thresholds** to negotiate per epic. Mark each requirement Mandatory / Desirable / Optional based on regulatory obligation, risk appetite, and business impact — not technical preference [S4]. Source tags: [S3] RadView NFR guide · [S4] BA Toolkit templates · [S8] Forasoft 2026 checklist · **practice** = widely accepted industry practice added by this report. 
 
@@ -1020,7 +1020,7 @@ Research Report · October 2026
 
 ### **<mark>9.14 Usability & accessibility</mark>** 
 
-- WCAG 2.1 AA accessibility as a mandatory default across deployment types [S4]; screen-reader support (SaaS) [S4]; epic-level inheritance (Section 8.3) [S5]. 
+- WCAG 2.2 AA accessibility as a mandatory default across deployment types [S4] (EN 301 549 v4.1.1 adopts WCAG 2.2; the European Accessibility Act applies since 28 June 2025); screen-reader support (SaaS) [S4]; epic-level inheritance (Section 8.3) [S5]. 
 
 - Error messages easily understandable by non-technical users; hybrid interfaces must clearly distinguish onprem vs. cloud data sources and identify the origin environment in errors [S4]. 
 
@@ -1314,7 +1314,7 @@ Research Report · October 2026
 
 5. **[S5]** AgileToolHub — _"How to Break Down Epics Into User Stories: Step-by-Step Guide."_ Seven-step decomposition; slicing strategies; acceptance-criteria inheritance; pitfalls; worked examples. agiletoolhub.com (22 Sep 2026). 
 
-6. **[S6]** AWS Prescriptive Guidance — _"Architectural decision record process."_ ADR scope and triggers (Richards & Ford 2020); contents (context/decision/consequences); adoption, review, and supersession lifecycle; use in code review. docs.aws.amazon.com. 
+6. **[S6]** AWS Prescriptive Guidance — _"Architectural decision record process."_ ADR scope and triggers (Richards & Ford 2020); contents (context/decision/consequences); adoption, review, and supersession lifecycle; use in code review. docs.aws.amazon.com. (The ADR practice originates in Michael Nygard's 2011 article _"Documenting Architecture Decisions"_.) 
 
 7. **[S7]** liemqv — _"Solution Architecture Document (SAD) Best Practices."_ SAD template and best practices using modern standards and the C4 model. github.com/liemqv/sad-adr-best-practices (2026). 
 

@@ -2,7 +2,7 @@
 
 This volume governs the selection, adoption, upgrading, and continuous risk assessment of third-party software: open-source libraries, packages, images, models, datasets, SDKs, and external services. It is technology-agnostic; registries, lockfile formats, and scanners are representative instances of durable controls.
 
-- Third-party code is the largest share of modern software and the most common origin of security incidents; dependency decisions are therefore engineering decisions with owners, not conveniences.
+- Third-party code is the largest share of modern software and a leading contributor to security incidents - third-party involvement appears in roughly 30% of analyzed breaches, with credential abuse the most common initial access vector (Verizon DBIR 2025) - so dependency decisions are engineering decisions with owners, not conveniences.
 - Pairs with **Vol 3** (vulnerability handling and supply-chain security), **Vol 1** (using dependencies well in code), **Vol 0** (ownership and exceptions).
 
 # 2. Selection Principles
@@ -154,12 +154,15 @@ Naming the classes is worth the space, because each control below answers a spec
 | Attack class | Typical mechanism | Primary control |
 | --- | --- | --- |
 | Typosquatting / dependency confusion | Lookalike name published where resolvers find it first | DS-G19 internal mirror and allowlist; DS-A5 verify-before-trust |
+| Package hallucination (slopsquatting) | AI-suggested package name that does not exist, later squatted by an attacker | Verify the package exists in the registry before adoption; treat AI-suggested dependencies as unverified input (Section 2.2; Vol 12 for machine-authored manifests) |
 | Compromised maintainer credentials | Poisoned version pushed from a legitimate account | DS-G20 scan-and-quarantine; DS-G21 provenance |
 | Install-time code execution | Lifecycle script runs during a routine install | DS-G4 adoption scrutiny; DS-G22 hook control |
 | Mutable tag substitution | Tag re-pointed to different content after trust is granted | DS-G18 digest or signature pinning |
 | CI pipeline compromise | Untrusted input flows into privileged build steps | DS-G23 pipeline review rigor; DS-A6 trust separation |
 
 DS-G20's discover-then-block ordering carries an economics worth stating: blocking first turns every scanner delay into a delivery delay and trains teams to bypass the mirror, while discovering first with quarantine keeps the honest path fast and contains the payload until the scan clears it. The trade mirrors the precedence ladder (Vol 0, Section 3.1): estate safety is preserved by containment plus scan speed, not by making the honest path slow enough that people route around it.
+
+- AI-suggested packages are untrusted input: a model-proposed dependency name is verified to exist (registry lookup) and evaluated like any other candidate (Section 2.2) before it enters a lockfile - hallucinated names are an attack class (slopsquatting: attackers pre-register plausible AI-hallucinated names; USENIX Security 2025 measured the suggestion rate at 5.2% for commercial and 21.7% for open-weight models), and Vol 12's machine-authored manifests pass the same gate.
 
 - **DS-G18** Artifacts are pulled from trusted, verified sources only: pinned by cryptographically verifiable digests or signatures where the registry supports it; version tags alone are mutable claims.
 - **DS-G19** CI builds resolve dependencies only through an internal proxy or mirror; direct registry access from build and production environments is prohibited or tightly allowlisted.
@@ -178,6 +181,7 @@ Scanning is easy; triage is the discipline. Continuous scanning (DS-G24) produce
 - **DS-G24** Every production dependency set is continuously scanned; findings are triaged by exploitability and exposure, not by CVSS score alone.
 - **DS-G25** Remediation SLAs for dependency vulnerabilities follow the canonical table in SC-G27 (Vol 3); the dependency-specific delta: an actively exploited vulnerability in a Tier 0 dependency is the canonical "days" case, and low-severity findings are batched. SLAs are measured and reported per SC-G27.
 - "Not affected" conclusions are documented with the reasoning (vulnerable function not reachable, configuration not enabled) - so the conclusion is auditable when the exploit understanding changes.
+- Triage ranking uses threat intelligence over raw scores: a known-exploited catalog (KEV), exploitation probability (EPSS), and SSVC-style decision tables are the representative instances; CVSS is a base-severity input only, and 3.1 and 4.0 scores are not comparable - a mixed estate is never ranked by raw CVSS across versions.
 - When no fixed version exists: assess exposure, apply compensating controls (WAF rules, feature flags disabling the path, isolation), record an exception with expiry, and track upstream.
 - Feeds and scanner noise grow without curation; tune for the estate's actual languages and runtimes, and deduplicate by component, not by alert.
 

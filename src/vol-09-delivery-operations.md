@@ -22,7 +22,7 @@ The three principles are load-bearing together: OP-P1 defines what is being opti
 
 The guardrails make the principles measurable and safe: flow health gets honest metrics (OP-G1), environments get parity (OP-G2), change gets a shape that stays reversible (OP-G3), and ownership gets its operational payload (OP-G4). The anti-patterns close the section by naming the two ways DevOps fails as a label rather than a practice.
 
-- **OP-G1** Delivery health is measured by the four flow metrics (lead time for changes, deployment frequency, change-failure rate, time to restore - the DORA set as the representative standard), tracked as trends per system, never as individual performance scores (metrics gaming is an anti-pattern, not a target).
+- **OP-G1** Delivery health is measured by the DORA flow metrics (lead time for changes, deployment frequency, change-failure rate, failed deployment recovery time - "time to restore" before 2023 - and rework rate, added in 2024), tracked as trends per system, never as individual performance scores (metrics gaming is an anti-pattern, not a target).
 - **OP-G2** All environments are produced by the same mechanisms with production-like parity by default (Vol 1, factor 10; Vol 4, Section 7); divergence between environments is recorded debt with an owner (CH-A8).
 - **OP-G3** Work lands in small, reversible, continuously integrated increments; trunk-based development is the preferred pattern, with feature flags decoupling *deploy* from *release* (IR-G24, CH-P10).
 - **OP-G4** Every change carries its operational payload: monitoring updates, runbook revisions, and capacity notes ship with the code, not after the first incident (CH-P4, IR-G25).
@@ -32,14 +32,15 @@ The guardrails interlock because speed is only safe when its preconditions hold:
 - **OP-A1 - DevOps theater.** Renaming the ops team and buying toolchains while handoffs, hand-built environments, and after-the-fact QA remain unchanged. Remedy: measure lead time and change-failure rate; fix the flow, not the org chart labels.
 - **OP-A2 - The handoff relay.** Dev-to-QA-to-Ops baton passing where each stage batches and delays the work. Remedy: cross-functional ownership (OP-P2), single continuous pipeline (Section 6).
 
-The four flow metrics of OP-G1 are the representative standard for delivery measurement; each answers a distinct question about the system under improvement, and each has a characteristic corruption:
+The DORA flow metrics of OP-G1 are the representative standard for delivery measurement; each answers a distinct question about the system under improvement, and each has a characteristic corruption:
 
 | Metric | Question it answers | What corrupts it |
 | --- | --- | --- |
 | Lead time for changes | How long does a commit take to reach production? | Batching approvals; timing only "planned" releases |
 | Deployment frequency | How small and routine is change? | Dismissing config-only or rollback deploys as "not real" |
 | Change-failure rate | Does speed cost quality? | Booking failed deployments as hotfixes |
-| Time to restore | How quickly does the system recover? | Excluding degraded or partial outages |
+| Failed deployment recovery time | How quickly does the system recover? | Excluding degraded or partial outages |
+| Rework rate | How much delivered change is re-done? | Excluding unplanned rework or refactoring done "off the books" |
 
 Every corruption above is a symptom of a metric becoming a target instead of a signal - which is why OP-G1 fixes the unit of analysis at the system trend, not the individual.
 
@@ -167,7 +168,9 @@ Improving the delivery machine requires the machine to be measured - and the mea
 - **OP-G24** The delivery system itself is reviewed on a fixed cadence with the flow metrics of OP-G1 plus supporting signals: review latency, pipeline duration and flake rate (QA-G11 tie), defect escape rate (Vol 10, Section 8), and toil share (OP-G18). Each review produces at most a few systemic actions with owners - the improvement loop of Vol 0, Section 3.4 applied to the delivery machine.
 - Distinguish signals from targets: metrics identify where flow is stuck; teams choose the remedy. Mandating a metric number (deploy daily, whatever it breaks) corrupts the measurement and the culture (Goodhart's law at delivery level).
 
-The metrics are read as a set because they trade against each other: raising deployment frequency by batching less will, for a while, raise change-failure rate until review and gates catch up - and the correct response is fixing the gates, not re-batching. Time to restore is the set's safety valve: with fast recovery a higher failure rate is survivable, which is why recovery investment usually precedes speed investment rather than following it.
+The metrics are read as a set because they trade against each other: raising deployment frequency by batching less will, for a while, raise change-failure rate until review and gates catch up - and the correct response is fixing the gates, not re-batching. Recovery time is the set's safety valve: with fast recovery a higher failure rate is survivable, which is why recovery investment usually precedes speed investment rather than following it.
+
+AI assistance is itself a delivery-process change and is measured as one. DORA's 2024 report found roughly 25% AI adoption associated with a 1.5% decrease in delivery throughput and a 7.2% increase in instability; the 2025 report, with a revised model, found a positive throughput association while instability remained elevated - the through-line being that AI is an amplifier of the surrounding system's strengths and dysfunctions, not an independent productivity dial. Adopting AI assistance therefore lands through OP-G24's review cadence with the flow metrics read before and after (Vol 12's learning loop applied to the delivery machine).
 
 - Improvement work is scheduled like feature work; "we will get faster when things calm down" is how delivery debt compounds (CH-A8 at the process level).
 

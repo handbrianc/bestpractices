@@ -17,7 +17,7 @@ Compiled from publicly available guidance retrieved on 8–9 October 2026. Fourt
 
 ## **1. Executive Summary** 
 
-Story mapping is a collaborative visualization technique for organizing backlog work around the user journey rather than as a flat list. It is credited to Jeff Patton, who first described the practice in 2005 and named it "user story mapping"; it turns what he calls a "bag of context-free mulch" into a two-dimensional map of what users do, in sequence, with priority shown by vertical stacking [5][11]. 
+Story mapping is a collaborative visualization technique for organizing backlog work around the user journey rather than as a flat list. It is credited to Jeff Patton, who described the practice in 2005 and gave it the name "user story mapping" in his 2008 essay [11]; it turns what he calls a "bag of context-free mulch" into a two-dimensional map of what users do, in sequence, with priority shown by vertical stacking [5][11]. 
 
 For epics — large stories "too big to estimate and build" [11] — story mapping is the recognized best practice for decomposition. Industry guidance converges on a repeatable pattern: frame the problem and users, build a horizontal backbone of user activities, decompose into tasks and user stories beneath each activity, prioritize vertically within each column, then slice the map horizontally into releases, beginning with a walking skeleton — the thinnest end-to-end system [1][3][5][7]. 
 
@@ -182,9 +182,11 @@ Practitioner guidance details three core decomposition strategies plus a seven-s
 
 - **7. Validate and prioritize.** Check: clear user value in every story; right-sized (5–13 points typical; 2–3 for a first story); no blockers in front of Story 1; team confident estimating each; dependency order respected; total points reasonable against team velocity [6]. 
 
+A caveat the collated sources underplay: story points and velocity are a live controversy. Ron Jeffries, who popularized them, has disowned the practice ("I may have invented story points, and if I did, I'm sorry now", 2019); the #NoEstimates school argues forecasting from small slices beats estimating; and velocity is gameable - estimates inflate to make forecasts look good. The points-based practice above is the collated mainstream guidance [6][1]; teams adopting it should treat points as a team-local relative measure, never compare them across teams, and never let velocity become a productivity target.
+
 ### **6.3 Acceptance criteria inheritance** 
 
-When decomposing, acceptance criteria cascade: epic-level criteria (e.g., browser support, mobile responsiveness, performance targets, WCAG 2.1 AA accessibility) apply to every story; story-level criteria add story-specific detail on top [6]. 
+When decomposing, acceptance criteria cascade: epic-level criteria (e.g., browser support, mobile responsiveness, performance targets, WCAG 2.2 AA accessibility) apply to every story; story-level criteria add story-specific detail on top [6]. 
 
 
 
@@ -208,7 +210,7 @@ Organize releases around timeboxes (e.g., quarterly) rather than feature complet
 
 ### **7.5 Prioritization criteria** 
 
-Weigh user value and pain points, business objectives, technical dependencies, risk reduction, and learning opportunities when ranking stories [7]. When scheduling into sprints, consider criticality, urgency, and effort against team capacity and prior velocity; push stories that cannot fit to the next sprint [1]. 
+Weigh user value and pain points, business objectives, technical dependencies, risk reduction, and learning opportunities when ranking stories [7]. When scheduling into sprints, consider criticality, urgency, and effort against team capacity and prior velocity (with the story-points caveat of Section 6.2); push stories that cannot fit to the next sprint [1]. 
 
 
 
@@ -447,7 +449,7 @@ The vocabulary aligns almost one-to-one [13]:
 
 
 
-The operational model connecting the two is **dual-track development** : discovery runs ahead of delivery in a continuous loop, with validated insight flowing into the delivery backlog as stories [13]. In the 18F methods library, user stories appear in the **Decide** phase — the formal handoff point where research artifacts become delivery artifacts (see the companion report, _HumanCentered Design: Best Practices_ , Sections 5 and 20). 
+The operational model connecting the two is **dual-track development** — sketched by Lynn Miller (2005), formalized by Desirée Sy (2007), and popularized by Marty Cagan as "dual-track agile" — discovery runs ahead of delivery in a continuous loop, with validated insight flowing into the delivery backlog as stories [13]. In the 18F methods library, user stories appear in the **Decide** phase — the formal handoff point where research artifacts become delivery artifacts (see the companion report, _HumanCentered Design: Best Practices_ , Sections 5 and 20). 
 
 
 
@@ -536,7 +538,7 @@ _Figure 1. The extended pipeline: story mapping decomposes the epic into atomic,
 |---|---|---|
 |1|aha.io — What is user story<br>mapping?|Benefits, participants, six-step process, challenges, post-<br>mapping tips|
 |2|cpoclub.com — What is an agile<br>epic?|Epic context (page served a bot-verification wall; not directly<br>retrievable)|
-|3|mountaingoatsoftware.com — The<br>new user story backlog is a map<br>(blog)|Context for the flat-backlog critique (URL retired; content<br>superseded by [12])|
+|3|jpattonassociates.com — The<br>new user story backlog is a map<br>(Patton, 8 Oct 2008)|Context for the flat-backlog critique (this essay is Patton's, live at jpattonassociates.com; the original register entry misattributed it to Mountain Goat Software — corrected 2026-12)|
 |4|mountaingoatsoftware.com — User<br>stories guide|Story template, card–conversation–confirmation, good-story<br>qualities, epics, splitting, refinement|
 |5|jpattonassociates.com —<br>story_map.pdf|Original Patton story-map essay (returned 404 at compile<br>time; essay retrieved via [11])|
 |6|agiletoolhub.com — How to break<br>down epics into user stories|Three slicing strategies, seven-step decomposition,<br>acceptance-criteria cascade, pitfalls|

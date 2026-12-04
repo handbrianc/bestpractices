@@ -13,7 +13,7 @@ A collated synthesis of field-proven practices — story mapping, outcome framin
 
 ## **<mark>Executive Summary</mark>** 
 
-Vague requirements are not an anomaly to be tolerated; they are the natural starting state of any idea. Industry figures repeatedly attributed to the Standish Group (through the CHAOS reports, and popularised by the impact-mapping community) indicate that a majority of built software features are rarely or never used — a symptom of teams building the wrong thing from imprecise inputs. The literature therefore converges on a consistent position: **vagueness is removed progressively, collaboratively, and just in time — not in one big up-front specification** . Wiegers summarises it plainly: people do not simply "gather" requirements; elicitation is _iterative and incremental, with cycles of refinement, clarification, and adjustment_ . 
+Vague requirements are not an anomaly to be tolerated; they are the natural starting state of any idea. The best-known industry figure — that 64% of software features are rarely or never used — traces to Jim Johnson's XP 2002 presentation of Standish CHAOS data drawn from four internal applications at Standish clients, a sample later analyses (Cohn, 2015) found too thin to generalize from; newer measures with different methods (Pendo, 2019: roughly 80% of features rarely or never used) point the same direction. Treat the proportion as indicative, not measured: the finding it supports — a substantial share of built features go unused, a symptom of teams building the wrong thing from imprecise inputs — survives every methodology critique. The literature therefore converges on a consistent position: **vagueness is removed progressively, collaboratively, and just in time — not in one big up-front specification** . Wiegers summarises it plainly: people do not simply "gather" requirements; elicitation is _iterative and incremental, with cycles of refinement, clarification, and adjustment_ . 
 
 The sources collated here agree on a pipeline that can be summarised in seven steps: 
 
@@ -92,7 +92,7 @@ A vague epic is, in this framing, an item that has only a card and no agreed con
 
 ### **2.3  What a user story is (and is not)** 
 
-Lawrence's working definition is the sharpest available for pipeline design: _"a user story is a description of a change in system behavior from the perspective of a user."_ Two consequences: 
+A working definition widely attributed to Lawrence (provenance reported but not verified at compile time) is the sharpest available for pipeline design: _"a user story is a description of a change in system behavior from the perspective of a user."_ Two consequences: 
 
 - It sits in the **solution space** . A person's goal in their life or work (Jobs-to-be-Done) is **problem space** . JTBD is excellent for empathy and discovery; user stories translate that empathy into changes to your system. Vague requests usually live in problem space and must cross this boundary deliberately. 
 

@@ -48,7 +48,7 @@ Volumes are numbered in contiguous class blocks: the charter (0), the core state
 - **Volume 17 - Story Mapping (companion).** Advisory research report: story mapping for epics - breaking down big work into mapped, sliced, outcome-linked stories.
 - **Volume 18 - Human-Centered Design (companion).** Advisory research report: human-centered design practice for software development, including agentic authoring of HCD artifacts.
 - **Volume 19 - Epic to Solution Architecture (companion).** Advisory research report: from epic to enterprise-ready solution - bridging epics into solution architecture.
-- Companion volumes are advisory members of the series (Section 2.5): preserved verbatim as supplied, carrying no statement identifiers.
+- Companion volumes are advisory members of the series (Section 2.5): preserved as supplied subject to registered factual corrections, carrying no statement identifiers.
 
 ## 2.2 Statement Classes
 
@@ -81,7 +81,7 @@ The slip readers make most often is between the first two classes: a principle i
 Volumes 16-19 of the series (the agile-planning practice research reports, adopted by maintainer decision) are **companion volumes**: advisory, non-normative members of the series - not statement volumes.
 
 - They carry no `{Domain}-{Class}{Number}` identifiers and make no SHALL claims on implementations.
-- They are preserved verbatim as supplied; their value is collated evidence and worked method, not compliance targets.
+- They are preserved as supplied except where a ratified change proposal replaces or removes content a documented review found factually false (the 2026-12 fact-check audit is the first such register); their value is collated evidence and worked method, not compliance targets.
 - On conflict, statement-volume guardrails (Volumes 0-15) govern (Section 3.1 ladder applies); resolving a conflict never requires modifying a companion volume.
 - Agents may cite them as sources and background; agent adherence is reported only against statement volumes.
 - Companion status is designated by the volume map (Section 2.1); a companion volume never enters the identifier scheme (Section 2.3).
@@ -269,7 +269,7 @@ Most real tasks touch several rows; the load is the union, not the first match -
 - **Bounded context** - A domain-driven design boundary within which a model and its vocabulary are consistent and authoritative.
 - **CQRS** - Command Query Responsibility Segregation; separate models for writes and reads.
 - **DLQ** - Dead-letter queue; holding area for messages that repeatedly fail processing.
-- **DORA metrics** - The four delivery-performance measures: lead time, deployment frequency, change-failure rate, time to restore.
+- **DORA metrics** - The delivery-performance measures: lead time for changes, deployment frequency, change-failure rate, failed deployment recovery time (renamed from "time to restore" in 2023), and rework rate (added 2024).
 - **Error budget** - The tolerable quantity of unreliability implied by an SLO, spent to arbitrate velocity versus stability.
 - **Fitness function** - An automated CI check verifying that the system still honors an architectural invariant.
 - **GitOps** - Operating systems by reconciling declared state in version control with running state.

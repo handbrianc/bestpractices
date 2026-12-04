@@ -79,6 +79,8 @@ A log's strengths - replay, independent pacing, ordered delivery per partition -
 
 Rebalancing earns the engineering attention **EV-G8** gives it: when a consumer joins, leaves, or dies, the group redistributes partitions, in-flight work is interrupted, and duplicates arrive - an unplanned rebalance during a deploy is the classic streaming incident. Static membership and cooperative rebalancing shrink the blast radius; idempotent processing (EV-G9) makes what remains harmless.
 
+Extension note (2026): Kafka 4.0 ships KIP-848's next-generation consumer group protocol - server-side, incremental rebalancing that removes the stop-the-world event - as the default, and KIP-932's share groups add queue-style consumption across the 4.x line. The engineering stance of EV-G8 is unchanged (ordered processing still scales to partition count), but the rebalance blast radius these mechanisms govern is smaller by design, and share groups are the representative instance of work-queue consumption where partition ordering is not required.
+
 - **EV-G9** Processing is idempotent (SE-G11): consumers tolerate re-delivery after rebalance/restart, using idempotency keys, upserts, or deduplication stores; exactly-once is achieved by transactional processing against the destination, not by hoping the broker sends once.
 - **EV-G10** Offsets are committed only after successful processing of a unit of work; commit-per-message or commit-per-batch is a deliberate latency/durability choice, documented.
 

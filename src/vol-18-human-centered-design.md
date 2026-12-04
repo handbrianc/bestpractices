@@ -220,19 +220,25 @@ Norman models every human action as four stages of execution and three of evalua
 
 Usability's primary goal is to reduce both gulfs by removing roadblocks and extra steps that distract attention from the task [7]. For software teams this is a ready-made diagnostic: a screen that hides available actions produces a gulf of execution; a form that leaves users unsure whether submission succeeded produces a gulf of evaluation. 
 
-### **8.3 Four principles of good design** 
+### **8.3 Norman's design principles** 
 
-Norman distills the seven-stage structure into four design principles [7]: 
+The 2013 revised edition of _The Design of Everyday Things_ states seven design principles [7]: 
 
-1. **Visibility** — by looking, the user can tell the state of the device and the alternatives for action. 
+1. **Discoverability** — it is possible to determine what actions are possible, where and how to perform them. 
 
-2. **A good conceptual model** — consistency in the presentation of operations and results, with a coherent, consistent system image. 
+2. **Feedback** — full and continuous information about the results of actions. 
 
-3. **Good mappings** — determinable relationships between actions and results, between controls and their effects, and between system state and what is visible. 
+3. **Conceptual model** — a coherent, consistent system image that makes operations and results predictable. 
 
+4. **Affordances** — the possible actions the artifact invites. 
 
+5. **Signifiers** — the perceivable cues that communicate where action should take place. 
 
-4. **Feedback** — full and continuous feedback about the results of actions. 
+6. **Mappings** — determinable relationships between controls and their effects, and between system state and what is visible. 
+
+7. **Constraints** — the physical, logical, semantic, and cultural limits that guide action. 
+
+(The four-principle distillation — visibility, conceptual model, mappings, feedback — is from the 1988 first edition; the 2013 revision is the current canon.)
 
 ## **9. Krippendorff's Semantic Turn: Designing for Meaning** 
 
@@ -582,7 +588,7 @@ OpenDesign is an open-source (Apache-2.0) "design agent workspace" — a local-f
 
 ### **18.1 What it is and how it runs** 
 
-- **Open source and local-first.** Apache-2.0 licensed, 100.2K+ GitHub stars, 436 contributors, 458+ plugins; a downloadable desktop app that runs against your installed coding agent (Claude Code, Codex, OpenCode, Gemini CLI, Cursor, Copilot, and more — 21 agents listed), with optional hosted models (OpenDesign Cloud) or BYOK API keys; local-agent use requires no OpenDesign account [13][14]. 
+- **Open source and local-first.** Apache-2.0 licensed, 100.2K+ GitHub stars, 436 contributors, 458+ plugins (product-site figures as of the October 2026 compile date [13]); a downloadable desktop app that runs against your installed coding agent (Claude Code, Codex, OpenCode, Gemini CLI, Cursor, Copilot, and more — 21 agents listed), with optional hosted models (OpenDesign Cloud) or BYOK API keys; local-agent use requires no OpenDesign account [13][14]. 
 
 - **What it generates.** Multi-page web prototypes, dashboards, slides, graphics, and HTML video from prompts; post-generation editing (move/resize elements, text, color, spacing, alignment) without regenerating [13]. 
 
@@ -592,7 +598,7 @@ OpenDesign is an open-source (Apache-2.0) "design agent workspace" — a local-f
 
 ### **18.2 Design-system creation** 
 
-- **Three paths to a system.** Choose from 150+ built-in open-source design systems; or create one from a live website; or import from a GitHub repo or a Figma file. Colors, type, spacing, and components then shape every prototype, page, and deck the agent makes [13]. 
+- **Three paths to a system.** Choose from 152+ built-in open-source design systems (register [13], as of the October 2026 compile date); or create one from a live website; or import from a GitHub repo or a Figma file. Colors, type, spacing, and components then shape every prototype, page, and deck the agent makes [13]. 
 
 - **Why this matters for HCD.** A named design system is the "named deliverable, not aspiration" that the governance diagnostics of Section 15 ask for: visual consistency stops being a matter of review opinion and becomes a checkable artifact; multi-brand work is handled by maintaining several systems side by side [13][15]. 
 
@@ -690,7 +696,7 @@ The operational model connecting the two is **dual-track development** : discove
 |4|leesammartino.com — Human-<br>Centered Design and the ISO<br>9241-210 Standard|HCD history (Norman, IDEO), six ISO principles, phase working<br>table with common failures, where HCD pays off, five governance<br>diagnostics, engagement-depth indicator|
 |5|guides.18f.org — Usability<br>testing method|Five-step usability testing procedure, moderation/observer roles,<br>synthesis meeting, scale and PRA notes|
 |6|IDEO.org — The Field Guide to<br>Human-Centered Design, 1st<br>ed. 2015 (CC BY-NC-SA 3.0; full<br>text via public mirror)|Three looping phases, seven mindsets, desirability–feasibility–<br>viability lens, 57-method toolkit highlights (challenge framing,<br>interview protocol, extremes and mainstreams, immersion,<br>brainstorm rules, HMW, design principles, prototyping, live<br>prototype/pilot, Ways to Grow, M&E), case studies (Vroom, Asili,<br>Clean Team)|
-|7|Wikipedia — The Design of<br>Everyday Things (D. Norman,<br>1988/2013)|Premise and reception, affordances and signifiers, user-centered<br>design, seven stages of action, gulfs of execution and evaluation,<br>four principles of good design|
+|7|Wikipedia — The Design of<br>Everyday Things (D. Norman,<br>1988/2013)|Premise and reception, affordances and signifiers, user-centered<br>design, seven stages of action, gulfs of execution and evaluation,<br>seven design principles (2013 revision)|
 |8|Wikipedia — The Semantic Turn<br>(K. Krippendorff, 2006)|Technology-centered vs. human-centered design, core axiom of<br>meaning, interfaces as affordances, three stages of use<br>(recognition, exploration, reliance), meaning in language, ecology<br>and life cycle of artifacts, science for design|
 |9|Sanders & Stappers, "Co-<br>creation and the new<br>landscapes of design,"<br>CoDesign 4(1), 2008 (abstract<br>and excerpts via publisher<br>search results)|Co-creation vs. co-design definitions, distinct US/Europe historical<br>paths, four levels of creativity (doing, adapting, making, creating)|
 |10|drawio.com — "draw.io MCP<br>server" documentation; jgraph/<br>drawio-mcp mcp-tool-server<br>README (GitHub); npm<br>package @drawio/mcp (version<br>1.6.3 observed at retrieval<br>time)|Four integration approaches (MCP App Server, MCP Tool Server,<br>assistant plugins, project instructions); OpenCode config snippet;<br>tools open_drawio_xml / open_drawio_csv /<br>open_drawio_mermaid / search_shapes / list_pages / get_page /<br>set_page; DRAWIO_BASE_URL for self-hosted instances; pako +<br>URL-fragment architecture; XML normalization; ELK postLayout<br>and libavoid routing; natively loaded drawio skill with PNG/SVG/<br>PDF export embedding diagram data|
