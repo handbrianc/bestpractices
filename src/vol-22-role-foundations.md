@@ -39,12 +39,21 @@ Foundation (eight parts, condensed):
   Artifacts owned  Tickets with reproductions; the knowledge base;
                    recurring-issue class reports.
   Interfaces       Users in; engineers (5.1) and product manager (3.1) out.
-  Decision rights  Triage and workaround within playbooks; customer
-                   commitments and billing exceptions escalate (RL-G3).
-  Escalation path  Engineering manager (7.3), by role title, with
-                   decision-ready reports (RL-L18).
+  Decision rights
+  and escalation  Decides triage and workaround within playbooks; severity
+                   escalation and customer commitments follow declared SLAs
+                   to the engineering manager (7.3), by role title, with
+                   decision-ready reports (RL-L18); billing exceptions
+                   escalate (RL-G3).
   Success measures SLA health; defect reports accepted with reproductions
                    attached; recurring classes closed by fixes, not replies.
+  Agent-foundation
+  notes            A support-foundation agent drafts triage, searches
+                   knowledge, and prepares reproductions; it never
+                   communicates externally outside its declared egress
+                   (SC-G47 (Vol 3)); human handoff at customer commitments,
+                   billing exceptions, and personal-data handling beyond
+                   declared scope.
 
 Agent deltas declared at instantiation:
   Tools            Ticket system (read/update), knowledge base (read/draft),
@@ -457,12 +466,12 @@ Vol 12, Section 8 owns the dark factory's operating organization: DF-P10's (Vol 
 
 | DF-G28 declared role (Vol 12) | Nearest catalog foundation | The instantiation reads | Factory duties live in (Vol 12) |
 | --- | --- | --- | --- |
-| Factory owner (DF-G27) | Head of engineering / CTO (7.4) | RL-G26, RL-L21 - estate decisions and the operating organization | DF-G27 (Vol 12) ownership accountability; DF-A6 (Vol 12) names the failure |
+| Factory owner (DF-G27 (Vol 12)) | Head of engineering / CTO (7.4) | RL-G26, RL-L21 - estate decisions and the operating organization | DF-G27 (Vol 12) ownership accountability; DF-A6 (Vol 12) names the failure |
 | Exception approvers by class | The catalog role owning the decision class: QA engineer (5.7) for release and quality exceptions; security engineer (5.6) for security exceptions; product manager (3.1) for scope and value exceptions; head of engineering (7.4) for estate-level exceptions | RL-G1 (declared decision rights), RL-G5 (named escalation), and the class's owning statements | DF-G9 (Vol 12) named approver role with timeout policy, DF-G10 (Vol 12) delegated-authority matrix, DF-A3 (Vol 12) the ghost approver |
 | Quarantine investigators | QA engineer (5.7) | RL-G17/RL-G18 verification discipline; the quarantine practice of QA-G11/QA-G42 (Vol 10) | DF-G17 (Vol 12) quarantine as governed middle state, DF-G13 (Vol 12) stalled-work escalation |
 | Control-room operators | Site reliability engineer (6.2) | RL-G22/RL-L17 on-call and incident practice; rotation design per OP-G21 (Vol 9) | DF-G29 (Vol 12) control tower as product, DF-G16 (Vol 12) kill switch, DF-G30 (Vol 12) inspectability, DF-G14 (Vol 12) fleet telemetry |
 | Factory engineers | Platform engineer (5.5) | RL-G15/RL-L12 platform-as-product; OP-P6/OP-P7 (Vol 9) for the internal-product stance | Vol 12, Sections 2-7 (stage contracts, control room, learning loop) |
-| Corpus editors | Technical writer (5.8), with QA engineer (5.7) evidence discipline | RL-G19/RL-L15 owned-like-code documentation; DF-G24 evidence bundles | DF-G24/DF-G25/DF-G26 (Vol 12) the learning loop, DF-G52 (Vol 12) quality sampling, DF-G49 (Vol 12) corpus DR |
+| Corpus editors | Technical writer (5.8), with QA engineer (5.7) evidence discipline | RL-G19/RL-L15 owned-like-code documentation; DF-G24 (Vol 12) evidence bundles | DF-G24/DF-G25/DF-G26 (Vol 12) the learning loop, DF-G52 (Vol 12) quality sampling, DF-G49 (Vol 12) corpus DR |
 
 Two instantiations deserve grounding. The control-room operator is the SRE foundation aimed at the factory instead of a product: DF-P10's (Vol 12) few-operator, high-leverage shape makes it the highest-leverage instantiation in this catalog, and operator error being a factory defect like any other is exactly why DF-G29 (Vol 12) builds the operator's surface to product-grade UI discipline (Vol 11) rather than as an internal afterthought. The corpus editor is the technical writer foundation pointed at the factory's rulebook - and the rulebook is not ordinary documentation: a wrong rule executes at machine speed, which is why the editor's craft pairs with QA-engineer evidence discipline and why DF-P9 (Vol 12) prices the corpus as the factory's most valuable output. Exception approvers, by contrast, are not one instantiation but a family: the foundation follows the decision class, and the authority limits follow DF-G28 (Vol 12) - the foundation supplies the craft, Vol 12 supplies the limits, and the two are never conflated.
 
