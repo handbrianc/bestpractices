@@ -6,7 +6,7 @@ This volume governs the role foundations of software delivery: the full set of j
 
 # 2. The Role-Foundation Method
 
-A job description written for a human assumes the reader can infer: what to do when the ticket is ambiguous, which decision is theirs to make, when to stop and ask. An agent infers nothing - it executes what is declared and improvises dangerously around what is not. The role-foundation method is the transformation that closes that gap: it takes a human job description and condenses it into a foundation an agent can be instantiated from, without losing the judgment that made the role valuable. The transformation has two halves. The first is the role contract - mandate, artifacts owned, interfaces and handoff contracts, decision rights and judgment gates, escalation paths, success measures - the eight fields every section in this volume renders the same way, because uniform shape is what makes a role machine-loadable. The second is the set of agent deltas an instantiation must declare: the tools it acts through, the context sources it reads, the guardrails it operates under, the evaluation that measures it, and the human handoff points where it stops. The first half describes the role; the second half declares how this particular agent holds it - and an instantiation that ships the first half without the second has produced a title, not an agent.
+A job description written for a human assumes the reader can infer: what to do when the ticket is ambiguous, which decision is theirs to make, when to stop and ask. An agent infers nothing - it executes what is declared and improvises dangerously around what is not. The role-foundation method is the transformation that closes that gap: it takes a human job description and condenses it into a foundation an agent can be instantiated from, without losing the judgment that made the role valuable. The transformation has two halves. The first is the role contract - mission, responsibilities, competencies, artifacts owned, interfaces, decision rights and escalation, success measures, agent-foundation notes - the eight fields (RL-P1) every section in this volume renders the same way, because uniform shape is what makes a role machine-loadable. The second is the set of agent deltas an instantiation must declare: the tools it acts through, the context sources it reads, the guardrails it operates under, the evaluation that measures it, and the human handoff points where it stops. The first half describes the role; the second half declares how this particular agent holds it - and an instantiation that ships the first half without the second has produced a title, not an agent.
 
 Two boundaries keep the method honest. First, *declarable* does not mean *should be automated*: whether a role's work belongs to an agent at all is an agent-fit decision validated before the agent is built (AI-G64 (Vol 15)), and predictable, knowable-at-design-time work runs as workflows, not agents (AI-G63 (Vol 15)). Second, the mechanics are not restated here: architecture selection, delegation contracts, harness engineering, the agent-computer interface, and evaluation practice are owned by Vol 15 (AI-P22 (Vol 15), AI-P23 (Vol 15), AI-G67 (Vol 15)); bounded agency - autonomy proportioned to verified capability and reversibility, loops with defined exits, agents acting under delegated authority - is owned by Vol 7 (AI-P10 (Vol 7), AI-P11 (Vol 7), AI-P12 (Vol 7)). This volume owns the role-level layer: what the role holds, and what an agent must declare to hold it.
 
@@ -30,17 +30,30 @@ Input: a prose job description ("resolves customer issues, escalates bugs,
        keeps the knowledge base current, owns response-time SLAs")
 
 Foundation (eight parts, condensed):
-  Mandate          Own the user's failure surface; convert recurring
+  Mission          Own the user's failure surface; convert recurring
                    failure classes into engineering evidence.
+  Responsibilities Diagnose with reproduction; resolve within playbooks;
+                   file defects with lifecycle and severity.
+  Competencies     Diagnosis method; severity judgment; written
+                   communication under user stress.
   Artifacts owned  Tickets with reproductions; the knowledge base;
                    recurring-issue class reports.
   Interfaces       Users in; engineers (5.1) and product manager (3.1) out.
-  Decision rights  Triage and workaround within playbooks; customer
-                   commitments and billing exceptions escalate (RL-G23).
-  Escalation path  Engineering manager (7.3), by role title, with
-                   decision-ready reports (RL-L18).
+  Decision rights
+  and escalation  Decides triage and workaround within playbooks; severity
+                   escalation and customer commitments follow declared SLAs
+                   to the engineering manager (7.3), by role title, with
+                   decision-ready reports (RL-L18); billing exceptions
+                   escalate (RL-G3).
   Success measures SLA health; defect reports accepted with reproductions
                    attached; recurring classes closed by fixes, not replies.
+  Agent-foundation
+  notes            A support-foundation agent drafts triage, searches
+                   knowledge, and prepares reproductions; it never
+                   communicates externally outside its declared egress
+                   (SC-G47 (Vol 3)); human handoff at customer commitments,
+                   billing exceptions, and personal-data handling beyond
+                   declared scope.
 
 Agent deltas declared at instantiation:
   Tools            Ticket system (read/update), knowledge base (read/draft),
@@ -103,6 +116,7 @@ The UX researcher governs the evidence about users: what they do, what they need
 
 - **RL-G7** Research findings enter decisions as evidence with provenance - method, sample, and confidence stated, artifact linkable (CH-G8 (Vol 0)) - and a decision that cites research cites the artifact; findings recited from memory or advocacy are not research.
 - **RL-L4** Research artifacts are owned and versioned like other engineering artifacts, and any study touching personal data runs inside a declared consent basis with minimization applied (CH-G9 (Vol 0); SC-G34 (Vol 3) for the lawful-basis duty; Vol 18 (advisory) for method).
+- **RL-A11 - The loudest-opinion decision.** Product and design choices shaped by the most senior or most insistent voice in the room, the user present only as an assumption, research cited from memory rather than artifact. Remedy: RL-G7's provenance rule (a decision that cites research cites the artifact) and findings that name where the evidence is absent.
 
 ## 3.3 Product Designer
 
@@ -228,6 +242,7 @@ The data engineer governs data as a production asset: pipelines, schemas, migrat
 
 - **RL-G13** Data work ships with its governance payload: schema changes as versioned, rehearsed migrations (DA-G2 (Vol 5), DA-G20 (Vol 5)), dataset contracts for every consumer (DA-G37 (Vol 5)), quality assertions on critical datasets (DA-G22 (Vol 5)), and lineage for derived data (DA-G23 (Vol 5)) - a dataset without these is a liability wearing a table name.
 - **RL-L10** Integrity is enforced where it holds: engine-enforced constraints and enumerated domains over application folklore (DA-G10 (Vol 5), DA-P6 (Vol 5)); the role owns the store's full operational contract (DA-P1 (Vol 5)) rather than treating the database as a filing cabinet.
+- **RL-A12 - The once-trusted dataset.** A dataset trustworthy at birth and decayed by unaudited change - schemas drifted, quality living in one analyst's ritual, lineage ending at a dashboard nobody can explain. Remedy: RL-G13's governance payload - versioned, rehearsed migrations, dataset contracts, quality assertions, and lineage.
 
 The *database administrator* is a named variant of this section: it adds operational stewardship of production stores - named ownership and the environment-isolation model (DA-G1 (Vol 5)), the schema-change process, backup and restore drills (DA-G5 (Vol 5)) - as duties within the same data-ownership boundary. The variant changes who minds the store's operations; it does not create a second change authority beside the pipeline (DA-G2 (Vol 5)).
 
@@ -248,6 +263,7 @@ The AI/ML engineer governs the model-bearing parts of the system: adaptation, ev
 
 - **RL-G14** A model-bearing component ships with its contract declared: probabilistic behavior and confidence semantics, failure and degradation modes, and pinned model snapshots (AR-G17 (Vol 8), AR-G18 (Vol 8)), with adoption records for the models themselves (DS-G26 (Vol 2)) - "the model changed" is never a surprise discovered in production.
 - **RL-L11** Model behavior changes through declared evaluation, not vibes: evaluation strategy proportionate to risk tier (AI-G32 (Vol 7)), prompts and context changed as versioned artifacts (AI-P5 (Vol 7); Vols 13-14 for practice), and evaluation independent of authorship (AI-G72 (Vol 15)).
+- **RL-A13 - The demo that became a dependency.** A probabilistic component adopted from a promising demo and consumed as deterministic - behavior changed underfoot by an unpinned model, quality argued from anecdotes. Remedy: RL-G14's declared contract and pinned snapshots, RL-L11's evaluation-gated change, and adoption records for the models themselves (DS-G26 (Vol 2)).
 
 ## 5.5 Platform Engineer
 
@@ -266,6 +282,7 @@ The platform engineer governs the internal product every other role builds on: g
 
 - **RL-G15** The platform is run as a product with teeth: offerings versioned with published migration windows and deprecation notices (OP-G14 (Vol 9), SE-G16 (Vol 1)), adoption earned by measured value (OP-G15 (Vol 9)), and the platform team operating what it offers (OP-G16 (Vol 9)) - breaking a tenant silently is a platform production incident.
 - **RL-L12** Guardrails reach engineers as defaults, not memos: golden paths embed the series' controls so the safe way is the easy way (OP-P7 (Vol 9)), and common requests complete through self-service in minutes (OP-G12 (Vol 9)) - a common request that still needs a ticket and a queue is the platform's defect, not the requester's.
+- **RL-A14 - The platform project.** A platform built once, decreed, and drifted - dying as a cage nobody can leave or a snowflake generator nobody can govern. Remedy: RL-G15's product-with-teeth discipline and RL-L12's guardrails-as-defaults, with adoption earned by measured value (OP-G15 (Vol 9)).
 
 ## 5.6 Security Engineer
 
@@ -334,7 +351,7 @@ The DevOps/release engineer governs the path from merged change to running produ
 | Contract part | The role |
 | --- | --- |
 | Mission | Own the path from merged change to running production: pipelines, progressive delivery, and rehearsed reversal. |
-| Responsibilities | Keep CI and CD distinct with gates between (OP-G10 (Vol 9)); run progressive delivery for Tier 0-1 (IR-G17 (Vol 4)); keep deploy and release distinct (IR-G40 (Vol 4)); rehearse reversal (IR-G44 (Vol 4)); restrict, log, and reconcile break-glass (OP-G5 (Vol 9), OP-G10 (Vol 9)). |
+| Responsibilities | Keep CI and CD distinct with gates between (OP-G10 (Vol 9)); run progressive delivery for Tier 0-1 (IR-G17 (Vol 4)); keep deploy and release distinct (IR-G40 (Vol 4)); rehearse reversal (IR-G44 (Vol 4)); restrict, log, and reconcile break-glass (OP-G10 (Vol 9)). |
 | Competencies | Pipeline engineering; deployment strategies (IR-G41 (Vol 4)); GitOps reconciliation (OP-P4 (Vol 9), OP-P5 (Vol 9)); release evidence discipline (QA-G20 (Vol 10)). |
 | Artifacts owned | Pipeline definitions as code (OP-G6 (Vol 9)); release records with evidence and reversal plans; the break-glass procedure; environment promotion configuration (OP-G7 (Vol 9)). |
 | Interfaces | Upstream: gate evidence (5.7); reviewed changes (5.1); platform offerings (5.5). Downstream: SRE (6.2) receives operated releases with their records; support (7.1) receives release notes. |
@@ -343,7 +360,7 @@ The DevOps/release engineer governs the path from merged change to running produ
 | Agent-foundation notes | A release-foundation agent executes pipeline and promotion mechanics; consequential release decisions stay with declared authority per the delegated-authority pattern (DF-G10 (Vol 12)); human handoff at Tier 0-1 deploy approval (Vol 0, Section 3.2) and at break-glass. |
 
 - **RL-G20** Releases move through the declared pipeline with their gates and evidence: CI verifies artifacts, CD reconciles declared state, and the two are never blurred (OP-G10 (Vol 9)); Tier 0-1 exposure moves progressively (IR-G17 (Vol 4)), deploy and release stay distinct (IR-G40 (Vol 4)), and reversal is rehearsed, not theoretical (IR-G44 (Vol 4)).
-- **RL-G21** Break-glass is a designed path, not a normalized one: direct changes to running systems are restricted, logged, and reconciled back into declared state (OP-G10 (Vol 9), OP-G5 (Vol 9), CH-G2 (Vol 0)); a release culture that routinely bypasses the pipeline has redesigned itself around the bypass.
+- **RL-G21** Break-glass is a designed path, not a normalized one: direct changes to running systems are restricted, logged, and reconciled back into declared state (OP-G10 (Vol 9), CH-G2 (Vol 0)); a release culture that routinely bypasses the pipeline has redesigned itself around the bypass.
 - **RL-L16** Every release leaves a record: what shipped, to which exposure stages, with what gate evidence and what reversal operation (QA-G20 (Vol 10), CH-G2 (Vol 0)) - the record is the handoff to operations, support, and the next incident's postmortem.
 
 ## 6.2 Site Reliability Engineer
@@ -386,6 +403,7 @@ The support engineer governs the boundary where the system meets its users' fail
 
 - **RL-G23** Support is an evidence channel into the system, not a complaint sink: every recurring failure class enters defect management with reproduction, severity, and affected journeys (QA-G7 (Vol 10), QA-G8 (Vol 10)), and classes that escaped upstream gates feed escape analysis (QA-G9 (Vol 10)) - the queue that fixes the same thing twice without a defect record is itself the defect.
 - **RL-L18** Reports back to build arrive decision-ready: reproduction steps, affected journeys and versions, workaround status, and user-impact evidence (SE-P6 (Vol 1) applied at support distance; DF-G12 (Vol 12) for the decision-ready shape).
+- **RL-A15 - Support as apologetics.** A queue that soothes - the same failure fixed twice without a defect record, the user's voice reaching engineering as anecdote instead of evidence. Remedy: RL-G23's evidence channel and RL-L18's decision-ready reports; recurring classes closed by fixes, not replies.
 
 ## 7.2 Privacy & Compliance Engineer
 
@@ -444,18 +462,18 @@ The head of engineering governs the estate: the shape of the organization and it
 
 # 8. Role-to-Factory Mapping
 
-Vol 12, Section 8 owns the dark factory's operating organization: DF-P10's unusual shape (few operators, high leverage, judgment concentrated in exception handling), DF-G27's named owner accountable for total behavior, DF-G28's declared remaining roles with authority limits and training paths, DF-G29's control tower built as a product, and DF-G30's inspectability as the basis of trust. This section does one thing: map each DF-G28 declared role to its nearest catalog foundation, so a factory staffing plan instantiates from this volume instead of improvising. The boundary is fixed - authority limits, exception ownership, and control-tower duties remain Vol 12's statements, cited below and never restated; what this volume supplies is the craft the role executes and the eight-part foundation it instantiates from.
+Vol 12, Section 8 owns the dark factory's operating organization: DF-P10's (Vol 12) unusual shape (few operators, high leverage, judgment concentrated in exception handling), DF-G27's (Vol 12) named owner accountable for total behavior, DF-G28's (Vol 12) declared remaining roles with authority limits and training paths, DF-G29's (Vol 12) control tower built as a product, and DF-G30's (Vol 12) inspectability as the basis of trust. This section does one thing: map each DF-G28 declared role to its nearest catalog foundation, so a factory staffing plan instantiates from this volume instead of improvising. The boundary is fixed - authority limits, exception ownership, and control-tower duties remain Vol 12's statements, cited below and never restated; what this volume supplies is the craft the role executes and the eight-part foundation it instantiates from.
 
 | DF-G28 declared role (Vol 12) | Nearest catalog foundation | The instantiation reads | Factory duties live in (Vol 12) |
 | --- | --- | --- | --- |
-| Factory owner (DF-G27) | Head of engineering / CTO (7.4) | RL-G26, RL-L21 - estate decisions and the operating organization | DF-G27 ownership accountability; DF-A6 names the failure |
-| Exception approvers by class | The catalog role owning the decision class: QA engineer (5.7) for release and quality exceptions; security engineer (5.6) for security exceptions; product manager (3.1) for scope and value exceptions; head of engineering (7.4) for estate-level exceptions | RL-G1 (declared decision rights), RL-G5 (named escalation), and the class's owning statements | DF-G9 (named approver role, timeout policy), DF-G10 (delegated-authority matrix), DF-A3 (the ghost approver) |
-| Quarantine investigators | QA engineer (5.7) | RL-G17/RL-G18 verification discipline; the quarantine practice of QA-G11/QA-G42 (Vol 10) | DF-G17 (quarantine as governed middle state), DF-G13 (stalled-work escalation) |
-| Control-room operators | Site reliability engineer (6.2) | RL-G22/RL-L17 on-call and incident practice; rotation design per OP-G21 (Vol 9) | DF-G29 (control tower as product), DF-G16 (kill switch), DF-G30 (inspectability), DF-G14 (fleet telemetry) |
+| Factory owner (DF-G27 (Vol 12)) | Head of engineering / CTO (7.4) | RL-G26, RL-L21 - estate decisions and the operating organization | DF-G27 (Vol 12) ownership accountability; DF-A6 (Vol 12) names the failure |
+| Exception approvers by class | The catalog role owning the decision class: QA engineer (5.7) for release and quality exceptions; security engineer (5.6) for security exceptions; product manager (3.1) for scope and value exceptions; head of engineering (7.4) for estate-level exceptions | RL-G1 (declared decision rights), RL-G5 (named escalation), and the class's owning statements | DF-G9 (Vol 12) named approver role with timeout policy, DF-G10 (Vol 12) delegated-authority matrix, DF-A3 (Vol 12) the ghost approver |
+| Quarantine investigators | QA engineer (5.7) | RL-G17/RL-G18 verification discipline; the quarantine practice of QA-G11/QA-G42 (Vol 10) | DF-G17 (Vol 12) quarantine as governed middle state, DF-G13 (Vol 12) stalled-work escalation |
+| Control-room operators | Site reliability engineer (6.2) | RL-G22/RL-L17 on-call and incident practice; rotation design per OP-G21 (Vol 9) | DF-G29 (Vol 12) control tower as product, DF-G16 (Vol 12) kill switch, DF-G30 (Vol 12) inspectability, DF-G14 (Vol 12) fleet telemetry |
 | Factory engineers | Platform engineer (5.5) | RL-G15/RL-L12 platform-as-product; OP-P6/OP-P7 (Vol 9) for the internal-product stance | Vol 12, Sections 2-7 (stage contracts, control room, learning loop) |
-| Corpus editors | Technical writer (5.8), with QA engineer (5.7) evidence discipline | RL-G19/RL-L15 owned-like-code documentation; DF-G24 evidence bundles | DF-G24/DF-G25/DF-G26 (the learning loop), DF-G52 (quality sampling), DF-G49 (corpus DR) |
+| Corpus editors | Technical writer (5.8), with QA engineer (5.7) evidence discipline | RL-G19/RL-L15 owned-like-code documentation; DF-G24 (Vol 12) evidence bundles | DF-G24/DF-G25/DF-G26 (Vol 12) the learning loop, DF-G52 (Vol 12) quality sampling, DF-G49 (Vol 12) corpus DR |
 
-Two instantiations deserve grounding. The control-room operator is the SRE foundation aimed at the factory instead of a product: DF-P10's few-operator, high-leverage shape makes it the highest-leverage instantiation in this catalog, and operator error being a factory defect like any other is exactly why DF-G29 builds the operator's surface to product-grade UI discipline (Vol 11) rather than as an internal afterthought. The corpus editor is the technical writer foundation pointed at the factory's rulebook - and the rulebook is not ordinary documentation: a wrong rule executes at machine speed, which is why the editor's craft pairs with QA-engineer evidence discipline and why DF-P9 (Vol 12) prices the corpus as the factory's most valuable output. Exception approvers, by contrast, are not one instantiation but a family: the foundation follows the decision class, and the authority limits follow DF-G28 - the foundation supplies the craft, Vol 12 supplies the limits, and the two are never conflated.
+Two instantiations deserve grounding. The control-room operator is the SRE foundation aimed at the factory instead of a product: DF-P10's (Vol 12) few-operator, high-leverage shape makes it the highest-leverage instantiation in this catalog, and operator error being a factory defect like any other is exactly why DF-G29 (Vol 12) builds the operator's surface to product-grade UI discipline (Vol 11) rather than as an internal afterthought. The corpus editor is the technical writer foundation pointed at the factory's rulebook - and the rulebook is not ordinary documentation: a wrong rule executes at machine speed, which is why the editor's craft pairs with QA-engineer evidence discipline and why DF-P9 (Vol 12) prices the corpus as the factory's most valuable output. Exception approvers, by contrast, are not one instantiation but a family: the foundation follows the decision class, and the authority limits follow DF-G28 (Vol 12) - the foundation supplies the craft, Vol 12 supplies the limits, and the two are never conflated.
 
 # 9. Agent Adherence Checklist
 
@@ -467,11 +485,11 @@ Two instantiations deserve grounding. The control-room operator is the SRE found
 - [ ] RL-C6 My success measures are declared with their evidence sources, and my claims carry evidence (RL-L1, CH-G8 (Vol 0)).
 - [ ] RL-C7 Every practice I execute cites its owning volume's identifier, and I restated no guidance with divergent meaning (Section 2's citation discipline; Vol 0, Section 2.4).
 - [ ] RL-C8 When I operate a folded variant, I carry the variant's named deltas from its owning section, not a silently absorbed role (RL-L2).
-- [ ] RL-C9 Factory-side instantiations resolve authority limits, exception ownership, and control-tower duties to Vol 12, Section 8 (DF-G27, DF-G28, DF-G29) - cited, never restated (Section 8).
+- [ ] RL-C9 Factory-side instantiations resolve authority limits, exception ownership, and control-tower duties to Vol 12, Section 8 (DF-G27, DF-G28, DF-G29 (Vol 12)) - cited, never restated (Section 8).
 - [ ] RL-C10 Items I cannot verify are reported unverified with the evidence needed (Vol 0, Section 7.4), and gaps I found in my role's foundation are filed as change proposals per Section 10.
 
 # 10. Extensibility and Cross-References
 
 - New roles extend the catalog additively: a new role section takes the next unused `RL` numbers in section order (Vol 0, Section 3.4), follows the eight-part contract, joins a lifecycle family (or founds a new one), and cites owning volumes rather than restating practices. A named technology or industry-specific role variant may be recorded as an extension note without altering core statements.
 - Folded variants carried in this volume: database administrator → data engineer (Section 5.3); tech lead → software engineer (Section 5.1); scrum master → delivery manager (Section 4.2); product operations → product manager (Section 3.1); business analyst → product manager (Section 3.1). A variant promoted to its own section is an additive change: its statements take new numbers and the owning section's fold note gains a pointer - never a renumber, and never a silent absorption (RL-L2).
-- **Cross-references:** classes, precedence ladder, tiers, exceptions, and the agent protocol - Vol 0; code-level craft, contracts, and documentation duties - Vol 1; dependency governance and model adoption records - Vol 2; secure development, identity, secrets, and regulatory-requirement tracking - Vol 3; infrastructure, SLOs, telemetry, environments, and progressive delivery - Vol 4; data systems, migrations, dataset contracts, and data quality - Vol 5; eventing and workflow where role-owned systems exchange events - Vol 6; AI-native engineering, bounded agency, judgment gates, and evaluation strategy - Vol 7; architecture decisions, quality attributes, fitness functions, and estate-level decisions - Vol 8; delivery flow, GitOps, the pull-request process, platform as product, SRE, and incident practice - Vol 9; test strategy, quality gates, evidence bundles, and machine-authored test verification - Vol 10; frontend practice, accessibility, experience budgets, and privacy UX - Vol 11; the dark factory's operating organization, control tower, and learning loop - Vol 12, Section 8 (DF-G27, DF-G28, DF-G29, DF-G30); prompt and context engineering practice for role-foundation agents - Vols 13-14; delegation contracts, harness, agent-computer interface, and agent evaluation - Vol 15; requirements, story-mapping, human-centered design, and solution-architecture method context for the Define family - Vols 16-19 (companion, advisory); the legal and regulatory jurisdiction catalog - Vol 20 (companion, advisory); embedded and edge device roles where hardware enters the estate - Vol 21.
+- **Cross-references:** classes, precedence ladder, tiers, exceptions, and the agent protocol - Vol 0; code-level craft, contracts, and documentation duties - Vol 1; dependency governance and model adoption records - Vol 2; secure development, identity, secrets, and regulatory-requirement tracking - Vol 3; infrastructure, SLOs, telemetry, environments, and progressive delivery - Vol 4; data systems, migrations, dataset contracts, and data quality - Vol 5; eventing and workflow where role-owned systems exchange events - Vol 6; AI-native engineering, bounded agency, judgment gates, and evaluation strategy - Vol 7; architecture decisions, quality attributes, fitness functions, and estate-level decisions - Vol 8; delivery flow, GitOps, the pull-request process, platform as product, SRE, and incident practice - Vol 9; test strategy, quality gates, evidence bundles, and machine-authored test verification - Vol 10; frontend practice, accessibility, experience budgets, and privacy UX - Vol 11; the dark factory's operating organization, control tower, and learning loop - Vol 12, Section 8 (DF-G27, DF-G28, DF-G29, DF-G30 (Vol 12)); prompt and context engineering practice for role-foundation agents - Vols 13-14; delegation contracts, harness, agent-computer interface, and agent evaluation - Vol 15; requirements, story-mapping, human-centered design, and solution-architecture method context for the Define family - Vols 16-19 (companion, advisory); the legal and regulatory jurisdiction catalog - Vol 20 (companion, advisory); embedded and edge device roles where hardware enters the estate - Vol 21.
