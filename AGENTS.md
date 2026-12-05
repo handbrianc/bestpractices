@@ -83,8 +83,16 @@ plan.
 
 ## OpenSpec workflow
 
-- Substantive additions or restructuring go through the OpenSpec flow:
-  propose (`/opsx-propose`), apply (`/opsx-apply`), archive (`/opsx-archive`).
+- **Every change going forward requires a new branch/worktree and an OpenSpec
+  proposal. No exceptions** — this applies to all changes, including small
+  edits, fixes, and agent-driven work:
+  1. Create a dedicated git branch or worktree for the change before editing
+     anything; never commit directly to `main`. (This is Vol 12's change
+     atomicity: worktree isolation + one-proposal units, applied to this repo.)
+  2. Propose first: create an OpenSpec change proposal (`/opsx-propose`) and
+     get it approved before any content change is made.
+  3. Implement under the proposal (`/opsx-apply`), then close it out
+     (`/opsx-archive`).
 - Keep `openspec/config.yaml` context and rules current when project
   conventions change.
 

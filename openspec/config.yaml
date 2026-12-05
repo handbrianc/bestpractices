@@ -9,6 +9,13 @@ schema: spec-driven
 #     We use conventional commits
 #     Domain: e-commerce platform
 
+# Project-wide workflow rules (enforced for every change):
+# 1. Every change requires a new git branch or worktree created for it;
+#    never work directly on main.
+# 2. Every change requires an OpenSpec proposal BEFORE any content is
+#    edited: propose (/opsx-propose) -> apply (/opsx-apply) ->
+#    archive (/opsx-archive). No exceptions, including small edits.
+
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
 # Example:
@@ -18,6 +25,10 @@ schema: spec-driven
 #       - Always include a "Non-goals" section
 #     tasks:
 #       - Break tasks into chunks of max 2 hours
+rules:
+  proposal:
+    - Mandatory for every change with no exceptions, including small edits: the proposal must exist and be approved before any implementation starts.
+    - State the dedicated branch or worktree created for this change; changes are never developed on main.
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
@@ -30,3 +41,7 @@ schema: spec-driven
 #     archive:
 #       guidance:
 #         - Summarize the archive outcome before finishing
+operations:
+  apply:
+    guidance:
+      - Apply tasks only on the branch or worktree created for this change; never on main.
