@@ -26,7 +26,7 @@ This charter defines the shared foundation for a series of engineering principle
 
 ## 2.1 Volume Map
 
-Volumes are numbered in contiguous class blocks: the charter (0), the core statement volumes (1-11), the dark factory (12), the AI practice deep-dives (13-15), and the companion advisory reports (16-20; Volume 20 appended 2026-12). Filenames are zero-padded (`vol-NN-<topic>.md`). Reorganized 2026-12 by maintainer decision, retiring the former acquisition-order numbering (companions 13-16, deep-dives 17-19): volume numbers are stable from this reorganization forward, and new volumes append to their class block. Citations to the old numbers map as: Vol 13→16, Vol 14→17, Vol 15→18, Vol 16→19, Vol 17→15, Vol 18→14, Vol 19→13.
+Volumes are numbered in contiguous class blocks: the charter (0), the core statement volumes (1-11), the dark factory (12), the AI practice deep-dives (13-15), the companion advisory reports (16-20; Volume 20 appended 2026-12), and the embedded and edge hardware practice volume (21, appended 2026-12). Filenames are zero-padded (`vol-NN-<topic>.md`). Reorganized 2026-12 by maintainer decision, retiring the former acquisition-order numbering (companions 13-16, deep-dives 17-19): volume numbers are stable from this reorganization forward, and new volumes append to their class block. Citations to the old numbers map as: Vol 13→16, Vol 14→17, Vol 15→18, Vol 16→19, Vol 17→15, Vol 18→14, Vol 19→13.
 
 - **Volume 0 - Charter & Cross-Cutting Principles** (this document). Binding conventions, precedence, universal guardrails, agent adherence protocol.
 - **Volume 1 - Software Engineering Foundations.** Writing and reviewing code, API contracts, testing, debugging, performance, twelve-factor alignment.
@@ -49,6 +49,7 @@ Volumes are numbered in contiguous class blocks: the charter (0), the core state
 - **Volume 18 - Human-Centered Design (companion).** Advisory research report: human-centered design practice for software development, including agentic authoring of HCD artifacts.
 - **Volume 19 - Epic to Solution Architecture (companion).** Advisory research report: from epic to enterprise-ready solution - bridging epics into solution architecture.
 - **Volume 20 - Legal & Regulatory Compliance (companion).** Advisory research report (2026-12): the legal and regulatory obligations of internet-accessible applications - jurisdiction catalog (US, EU/EEA, UK, APAC, Canada/LATAM, MEA), cross-cutting mechanics (breach clocks, transfers, accessibility, payments, marketing, content/IP, platform rules), launch checklists and an engineering-obligation register, and dark-factory applicability (obligations instantiated in machine-authored change); the jurisdiction catalog behind Vol 3 §2.3's identification duty and Vol 11's accessibility mandates.
+- **Volume 21 - Embedded & Edge Hardware Practice.** The engineering disciplines for devices at the physical edge: device selection and lifecycle, microcontroller-class firmware engineering (toolchain governance, resource budgets, interrupts and drivers, power, watchdog/brown-out recovery, flash wear), single-board-computer edge-Linux engineering (image-based provisioning, configuration as data, boot-media wear, power and thermal, least-privilege services), device security and provisioning, over-the-air updates and fleet operations, and hardware-in-the-loop testing. ESP32, Raspberry Pi Pico, Arduino, and the Raspberry Pi SBC family serve as representative instances with extension notes.
 - Companion volumes are advisory members of the series (Section 2.5): preserved as supplied subject to registered factual corrections, carrying no statement identifiers.
 
 ## 2.2 Statement Classes
@@ -66,7 +67,7 @@ The slip readers make most often is between the first two classes: a principle i
 ## 2.3 Identifier Scheme
 
 - Format: **{Domain}-{Class}{Number}**, for example `SC-G4` is Security guardrail 4.
-- Domain codes: **CH** charter, **SE** software engineering, **DS** dependencies and supply chain, **SC** security, **IR** infrastructure and runtime, **DA** data systems, **EV** eventing and workflow, **AI** AI-native engineering, **AR** software architecture, **OP** delivery and operations, **QA** quality assurance, **UI** frontend and web UI, **DF** dark factory and agentic pipeline.
+- Domain codes: **CH** charter, **SE** software engineering, **DS** dependencies and supply chain, **SC** security, **IR** infrastructure and runtime, **DA** data systems, **EV** eventing and workflow, **AI** AI-native engineering, **AR** software architecture, **OP** delivery and operations, **QA** quality assurance, **UI** frontend and web UI, **DF** dark factory and agentic pipeline, **HW** hardware practice (embedded devices, microcontrollers, single-board computers).
 - Numbers are permanent. Retired statements are marked deprecated, never deleted or renumbered, so references in decisions, reviews, and agent logs remain valid.
 
 ## 2.4 Reading Conventions
@@ -232,6 +233,8 @@ This section defines how an autonomous agent uses this series as a working skill
 | Factory, pipeline, flow-discipline or scheduling work, stage model-routing or token-economics work, change-atomicity or apply-order work, agent-fleet, exception-protocol, or control-room work | Vol 12 |
 | Requirements, epic, story-mapping, human-centered-design, or solution-architecture method work | Companion volumes (Vols 16-19) as advisory context - never as compliance targets |
 | Legal, regulatory, privacy, jurisdiction-compliance, age-assurance, accessibility-mandate, or sanctions questions | Vol 20 as advisory context (the jurisdiction catalog) - Vol 3 §2.3 and Vol 11 §6/§7 own the normative statements; the catalog never overrides them |
+| Microcontroller, firmware, or embedded-device work | Vol 21 |
+| Single-board computer, edge-Linux, or device-fleet work | Vol 21 |
 
 Most real tasks touch several rows; the load is the union, not the first match - a change that adds a dependency to a service loads Vols 1, 2, and 8 together, and each volume's statements apply in full. When a task fits no row cleanly, load the broader volume and state the ambiguity in the plan rather than resolving it silently (Section 7.4).
 - Volume 0 is always in context (directly or as distilled rules) because precedence, classes, and bounds govern everything else. A distillation carries that machinery - precedence, classes, bounds - and leaves volume-specific statements in their volumes: a rule quoted without its section and its siblings loses the context that makes it applicable.
@@ -299,3 +302,13 @@ Most real tasks touch several rows; the load is the union, not the first match -
 - **Context rot** - The measured degradation of a model's accuracy and recall as context grows; the reason context is a budgeted resource, not a warehouse (Vol 14, Section 2).
 - **Just-in-time retrieval** - Holding lightweight identifiers in context and loading detail on demand through tools, instead of pre-loading material that might matter (Vol 14, Section 3).
 - **Zero trust** - Security model that authenticates and authorizes every request regardless of network location.
+- **MCU** - Microcontroller unit; a single-chip computer (processor, memory, flash, peripherals) running firmware bare-metal or under an RTOS; the device class Vol 21's microcontroller sections govern.
+- **SBC** - Single-board computer; a complete Linux-class computer on one board (the Raspberry Pi family as the representative instance).
+- **GPIO** - General-purpose input/output; the directly addressable pins through which a device senses and actuates the physical world.
+- **HAT** - Hardware Attached on Top; the Raspberry Pi expansion-board standard whose ID EEPROM declares the board so the boot process configures it.
+- **Device-tree overlay** - A declarative fragment describing attached hardware, applied to the base device tree at boot; the configuration-as-data layer for Linux-class device peripherals.
+- **OTA** - Over-the-air update; remote delivery and activation of firmware or OS images to deployed devices.
+- **A/B update** - An update scheme keeping two bootable slots; the new image activates only after declaring itself healthy, so a failed update reverts instead of bricking.
+- **Secure boot** - Verifying each boot stage's signature against hardware-anchored keys before executing it.
+- **Brownout** - A supply-voltage sag below operating spec; a brown-out detector resets the device into a defined state instead of undefined behavior.
+- **Watchdog** - A timer that resets the device unless service code checks in, bounding the duration of any hang (CH-G7 applied to hardware).

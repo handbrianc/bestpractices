@@ -8,7 +8,7 @@ A compilation of IT best practices, primarily in Markdown. This is a
 documentation-first repository: the "product" is versioned Markdown content,
 not application code. There is no build step.
 
-The core content is a **twenty-one-volume engineering-principles series** in
+The core content is a **twenty-two-volume engineering-principles series** in
 `src/`, numbered so each class occupies one contiguous block (zero-padded
 filenames; reorganized 2026-12 by maintainer decision, and volume numbers
 are stable from that reorganization forward):
@@ -23,14 +23,17 @@ context engineering, and agentic engineering practice); volumes 16-19 are
 companion planning-practice research reports (advisory, preserved verbatim);
 volume 20 is a companion research report on the legal and regulatory
 obligations of internet-accessible applications (advisory, preserved
-verbatim, dated 2026-12).
+verbatim, dated 2026-12); volume 21 covers embedded and edge hardware
+practice (microcontrollers and single-board computers, with ESP32,
+Raspberry Pi Pico, Arduino, and the Raspberry Pi SBC family as
+representative platforms).
 
 ## Repository layout
 
 - `src/` — the best-practice documents. One topic per file, kebab-case
   filenames (e.g. `backup-and-restore.md`). Every document starts with an
   `# Title` and a one-paragraph summary. The volume series lives here as
-  `vol-N-<topic>.md` (N = 0-20); the series' own capability spec is
+  `vol-N-<topic>.md` (N = 0-21); the series' own capability spec is
   `openspec/specs/best-practices-library/spec.md`.
 - `openspec/` — OpenSpec workspace (spec-driven schema, configured in
   `openspec/config.yaml`):
@@ -45,11 +48,11 @@ verbatim, dated 2026-12).
 
 - Markdown files: kebab-case names, one topic per file, relative links
   between documents.
-- Volume series: filenames `vol-NN-<topic>.md` (zero-padded 00-19; volumes
+- Volume series: filenames `vol-NN-<topic>.md` (zero-padded 00-21; volumes
   were renumbered once, 2026-12, by maintainer decision - numbers are stable
   from that reorganization forward, and new volumes append to their class
   block); statements use the charter's `{Domain}-{Class}{Number}` identifiers
-  (CH, SE, DS, SC, IR, DA, EV, AI, AR, OP, QA, UI, DF) and follow the
+  (CH, SE, DS, SC, IR, DA, EV, AI, AR, OP, QA, UI, DF, HW) and follow the
   charter's additive-evolution rules (deprecate, never delete or renumber).
 - Prose stays in the documents; use tables and fenced code blocks for
   examples and checklists.
@@ -68,7 +71,9 @@ architecture/orchestration/harness/tools → Vol 15); system boundaries or
 structural decisions → Vol 8;
 pipeline/GitOps/platform/PR-review-process/on-call process → Vol 9; test strategy/quality
 gates → Vol 10; any user-facing surface → Vol 11; dark-factory/agentic-pipeline
-work, change atomicity/apply order → Vol 12; requirements/epic/story/HCD/solution-architecture method
+work, change atomicity/apply order → Vol 12; microcontroller/firmware/
+embedded-device work, or single-board-computer/edge-Linux/device-fleet work
+→ Vol 21; requirements/epic/story/HCD/solution-architecture method
 questions → Vols 16-19 as advisory context (not compliance targets); legal,
 regulatory, privacy, jurisdiction-compliance, age-assurance,
 accessibility-mandate, or sanctions questions → Vol 20 as advisory context
