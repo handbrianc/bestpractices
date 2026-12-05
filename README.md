@@ -28,12 +28,16 @@ block; read in number order:
 
 ## Working with OpenSpec
 
-Changes to how content is organized or specified go through the OpenSpec
-spec-driven workflow (schema configured in `openspec/config.yaml`):
+Every change - no exceptions, including small edits - follows the full
+spec-driven workflow (schema configured in `openspec/config.yaml`): a
+dedicated branch or worktree, then
 
 - `/opsx-propose` — propose a new change with specs and tasks
 - `/opsx-apply` — implement the tasks from a change
 - `/opsx-archive` — archive a completed change
+
+and finally a pull request against `main` — the PR is the only route to
+`main`; direct pushes are prohibited.
 
 ## Contributing documents
 

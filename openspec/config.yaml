@@ -15,6 +15,8 @@ schema: spec-driven
 # 2. Every change requires an OpenSpec proposal BEFORE any content is
 #    edited: propose (/opsx-propose) -> apply (/opsx-apply) ->
 #    archive (/opsx-archive). No exceptions, including small edits.
+# 3. Every change lands on main only through a pull request from its
+#    branch or worktree; direct pushes to main are prohibited.
 
 # Per-artifact rules (optional)
 # Add custom rules for specific artifacts.
@@ -29,6 +31,7 @@ rules:
   proposal:
     - "Mandatory for every change with no exceptions, including small edits: the proposal must exist and be approved before any implementation starts."
     - "State the dedicated branch or worktree created for this change; changes are never developed on main."
+    - "State that the change lands on main through a pull request from its branch or worktree; direct pushes to main are prohibited."
 
 # Per-operation guidance (optional)
 # Add advisory guidance for how apply and archive work should be conducted.
@@ -45,3 +48,6 @@ operations:
   apply:
     guidance:
       - Apply tasks only on the branch or worktree created for this change; never on main.
+  archive:
+    guidance:
+      - Close out the change on its branch or worktree, then open the pull request that lands it on main; the PR description links the proposal.

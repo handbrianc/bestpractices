@@ -87,9 +87,9 @@ plan.
 
 ## OpenSpec workflow
 
-- **Every change going forward requires a new branch/worktree and an OpenSpec
-  proposal. No exceptions** — this applies to all changes, including small
-  edits, fixes, and agent-driven work:
+- **Every change going forward requires a new branch/worktree, an OpenSpec
+  proposal, and a pull request. No exceptions** — this applies to all changes,
+  including small edits, fixes, and agent-driven work:
   1. Create a dedicated git branch or worktree for the change before editing
      anything; never commit directly to `main`. (This is Vol 12's change
      atomicity: worktree isolation + one-proposal units, applied to this repo.)
@@ -97,6 +97,9 @@ plan.
      get it approved before any content change is made.
   3. Implement under the proposal (`/opsx-apply`), then close it out
      (`/opsx-archive`).
+  4. Land through a pull request: push the change branch and open a PR
+     against `main`; the PR is the only route to `main` (branch protection
+     enforces it), and its description links the proposal.
 - Keep `openspec/config.yaml` context and rules current when project
   conventions change.
 
