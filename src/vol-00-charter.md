@@ -26,7 +26,7 @@ This charter defines the shared foundation for a series of engineering principle
 
 ## 2.1 Volume Map
 
-Volumes are numbered in contiguous class blocks: the charter (0), the core statement volumes (1-11), the dark factory (12), the AI practice deep-dives (13-15), the companion advisory reports (16-20; Volume 20 appended 2026-12), and the embedded and edge hardware practice volume (21, appended 2026-12). Filenames are zero-padded (`vol-NN-<topic>.md`). Reorganized 2026-12 by maintainer decision, retiring the former acquisition-order numbering (companions 13-16, deep-dives 17-19): volume numbers are stable from this reorganization forward, and new volumes append to their class block. Citations to the old numbers map as: Vol 13→16, Vol 14→17, Vol 15→18, Vol 16→19, Vol 17→15, Vol 18→14, Vol 19→13.
+Volumes are numbered in contiguous class blocks: the charter (0), the core statement volumes (1-11), the dark factory (12), the AI practice deep-dives (13-15), the companion advisory reports (16-20; Volume 20 appended 2026-12), the embedded and edge hardware practice volume (21, appended 2026-12), and the role foundations statement volume (22, appended 2026-12). Filenames are zero-padded (`vol-NN-<topic>.md`). Reorganized 2026-12 by maintainer decision, retiring the former acquisition-order numbering (companions 13-16, deep-dives 17-19): volume numbers are stable from this reorganization forward, and new volumes append to their class block. Citations to the old numbers map as: Vol 13→16, Vol 14→17, Vol 15→18, Vol 16→19, Vol 17→15, Vol 18→14, Vol 19→13.
 
 - **Volume 0 - Charter & Cross-Cutting Principles** (this document). Binding conventions, precedence, universal guardrails, agent adherence protocol.
 - **Volume 1 - Software Engineering Foundations.** Writing and reviewing code, API contracts, testing, debugging, performance, twelve-factor alignment.
@@ -50,6 +50,7 @@ Volumes are numbered in contiguous class blocks: the charter (0), the core state
 - **Volume 19 - Epic to Solution Architecture (companion).** Advisory research report: from epic to enterprise-ready solution - bridging epics into solution architecture.
 - **Volume 20 - Legal & Regulatory Compliance (companion).** Advisory research report (2026-12): the legal and regulatory obligations of internet-accessible applications - jurisdiction catalog (US, EU/EEA, UK, APAC, Canada/LATAM, MEA), cross-cutting mechanics (breach clocks, transfers, accessibility, payments, marketing, content/IP, platform rules), launch checklists and an engineering-obligation register, and dark-factory applicability (obligations instantiated in machine-authored change); the jurisdiction catalog behind Vol 3 §2.3's identification duty and Vol 11's accessibility mandates.
 - **Volume 21 - Embedded & Edge Hardware Practice.** The engineering disciplines for devices at the physical edge: device selection and lifecycle, microcontroller-class firmware engineering (toolchain governance, resource budgets, interrupts and drivers, power, watchdog/brown-out recovery, flash wear), single-board-computer edge-Linux engineering (image-based provisioning, configuration as data, boot-media wear, power and thermal, least-privilege services), device security and provisioning, over-the-air updates and fleet operations, and hardware-in-the-loop testing. ESP32, Raspberry Pi Pico, Arduino, and the Raspberry Pi SBC family serve as representative instances with extension notes.
+- **Volume 22 - Role Foundations.** The full job descriptions of the roles that take software from idea to maintained production, each written as a foundation from which an agent supporting dark factory agents is instantiated (mandate, artifacts, interfaces and handoff contracts, decision rights and judgment gates, escalation, success measures, agent deltas), the nineteen-role catalog in five lifecycle families (define; architect & plan; build & verify; release & operate; sustain & lead), and the role-to-factory mapping to Vol 12's operating organization.
 - Companion volumes are advisory members of the series (Section 2.5): preserved as supplied subject to registered factual corrections, carrying no statement identifiers.
 
 ## 2.2 Statement Classes
@@ -67,7 +68,7 @@ The slip readers make most often is between the first two classes: a principle i
 ## 2.3 Identifier Scheme
 
 - Format: **{Domain}-{Class}{Number}**, for example `SC-G4` is Security guardrail 4.
-- Domain codes: **CH** charter, **SE** software engineering, **DS** dependencies and supply chain, **SC** security, **IR** infrastructure and runtime, **DA** data systems, **EV** eventing and workflow, **AI** AI-native engineering, **AR** software architecture, **OP** delivery and operations, **QA** quality assurance, **UI** frontend and web UI, **DF** dark factory and agentic pipeline, **HW** hardware practice (embedded devices, microcontrollers, single-board computers).
+- Domain codes: **CH** charter, **SE** software engineering, **DS** dependencies and supply chain, **SC** security, **IR** infrastructure and runtime, **DA** data systems, **EV** eventing and workflow, **AI** AI-native engineering, **AR** software architecture, **OP** delivery and operations, **QA** quality assurance, **UI** frontend and web UI, **DF** dark factory and agentic pipeline, **HW** hardware practice (embedded devices, microcontrollers, single-board computers), **RL** roles and responsibilities.
 - Numbers are permanent. Retired statements are marked deprecated, never deleted or renumbered, so references in decisions, reviews, and agent logs remain valid.
 
 ## 2.4 Reading Conventions
@@ -235,6 +236,7 @@ This section defines how an autonomous agent uses this series as a working skill
 | Legal, regulatory, privacy, jurisdiction-compliance, age-assurance, accessibility-mandate, or sanctions questions | Vol 20 as advisory context (the jurisdiction catalog) - Vol 3 §2.3 and Vol 11 §6/§7 own the normative statements; the catalog never overrides them |
 | Microcontroller, firmware, or embedded-device work | Vol 21 |
 | Single-board computer, edge-Linux, or device-fleet work | Vol 21 |
+| Role-definition, job-description, or agent-foundation instantiation work | Vol 22 |
 
 Most real tasks touch several rows; the load is the union, not the first match - a change that adds a dependency to a service loads Vols 1, 2, and 8 together, and each volume's statements apply in full. When a task fits no row cleanly, load the broader volume and state the ambiguity in the plan rather than resolving it silently (Section 7.4).
 - Volume 0 is always in context (directly or as distilled rules) because precedence, classes, and bounds govern everything else. A distillation carries that machinery - precedence, classes, bounds - and leaves volume-specific statements in their volumes: a rule quoted without its section and its siblings loses the context that makes it applicable.
@@ -312,3 +314,7 @@ Most real tasks touch several rows; the load is the union, not the first match -
 - **Secure boot** - Verifying each boot stage's signature against hardware-anchored keys before executing it.
 - **Brownout** - A supply-voltage sag below operating spec; a brown-out detector resets the device into a defined state instead of undefined behavior.
 - **Watchdog** - A timer that resets the device unless service code checks in, bounding the duration of any hang (CH-G7 applied to hardware).
+- **Role foundation** - A delivery role's canonical job description, written as the foundation from which an agent supporting dark factory agents is instantiated: mandate, artifacts owned, interfaces and handoff contracts, decision rights and escalation, success measures (Vol 22, Section 2).
+- **Decision rights** - The decisions a role may make alone, must escalate, and must never make; declared per role, never implied (Vol 22, Section 2).
+- **Handoff contract** - The declared agreement between two roles covering what crosses the boundary, in what form, and who verifies it (Vol 22, Section 2).
+- **Agent instantiation** - Deriving a concrete supporting agent from a role foundation by declaring its deltas: tools, context sources, guardrails, evaluation, and human handoff points (Vol 22, Section 2).
