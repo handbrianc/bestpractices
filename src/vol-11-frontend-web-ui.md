@@ -146,6 +146,8 @@ The published accessibility statement (UI-G23) is part of the conformance eviden
 - **UI-G24** Inclusive content design: plain language, consistent navigation and predictable patterns, meaningful link text ("read the migration guide", never "click here").
 - **UI-A6 - Retrofit accessibility.** Attempting to add accessibility after launch; it is architecture (UI-P3) - semantic structure, focus management, and token-level contrast are design-time decisions.
 
+The catalog of accessibility mandates by jurisdiction - the EAA and its member-state surveillance, the ADA environment, Section 508, and the per-regime standards behind **UI-G18**'s legal-mandate framing - is Volume 20 (companion research report, advisory, §8.3); it identifies which mandates bind a given market and yields to the statements of this volume on any conflict.
+
 # 7. Browser Security and Privacy
 
 The browser is the one runtime where the attacker controls the input, shares the execution context, and can read the source: client-side code ships to whoever asks, runs alongside untrusted third-party content, and stores state on a device the operator does not control. Server-side trust assumptions - private memory, a controlled environment, authenticated callers only - do not hold there, so Vol 3's rules apply with UI-specific mechanics. The statements below cover output encoding and browser defenses (UI-G25), credential storage (UI-G26), third-party script governance (UI-G27), and the privacy-law layer (UI-G28).

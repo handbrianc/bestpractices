@@ -58,6 +58,8 @@ A worked case shows the statements cooperating rather than merely listing. A dat
 
 Read together, **SC-G35** (retention schedules enforced technically), **SC-G36** (residency enforced structurally), and **SC-G19** (minimization before collection) are one data-lifecycle posture: how much of a datum exists, where it may live, and how long it stays. Review treats them as one concern, because optimizing any single one only moves the exposure to another moment of the datum's life.
 
+The jurisdiction catalog behind **SC-G34**'s identification duty - which obligations exist in which jurisdictions, when they attach, and what each demands of engineering - is Volume 20 (companion research report, advisory): it supplies the per-law identification layer this section presumes, and it yields to the statements here on any conflict.
+
 # 3. Code-Level Risk Mitigation
 
 Where Section 2 governs how security work is organized, this section governs the code-level defects that actually cause breaches. The subsections follow a request through the system in order: untrusted input enters (Section 3.1), data is rendered or composed into new contexts on the way out (Section 3.2), the caller is authenticated (Section 3.3) and authorized (Section 3.4), secrets and sensitive data move through the middle (Sections 3.5 and 3.6), and whatever slipped past the earlier rules is closed off by default posture (Section 3.7). Each subsection targets a defect class that recurs on every industry list of top vulnerabilities - injection, broken access control, leaked credentials - which is the point: these are not exotic failures but ordinary ones, prevented rule by rule.

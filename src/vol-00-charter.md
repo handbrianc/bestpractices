@@ -26,7 +26,7 @@ This charter defines the shared foundation for a series of engineering principle
 
 ## 2.1 Volume Map
 
-Volumes are numbered in contiguous class blocks: the charter (0), the core statement volumes (1-11), the dark factory (12), the AI practice deep-dives (13-15), and the companion advisory reports (16-19). Filenames are zero-padded (`vol-NN-<topic>.md`). Reorganized 2026-12 by maintainer decision, retiring the former acquisition-order numbering (companions 13-16, deep-dives 17-19): volume numbers are stable from this reorganization forward, and new volumes append to their class block. Citations to the old numbers map as: Vol 13→16, Vol 14→17, Vol 15→18, Vol 16→19, Vol 17→15, Vol 18→14, Vol 19→13.
+Volumes are numbered in contiguous class blocks: the charter (0), the core statement volumes (1-11), the dark factory (12), the AI practice deep-dives (13-15), and the companion advisory reports (16-20; Volume 20 appended 2026-12). Filenames are zero-padded (`vol-NN-<topic>.md`). Reorganized 2026-12 by maintainer decision, retiring the former acquisition-order numbering (companions 13-16, deep-dives 17-19): volume numbers are stable from this reorganization forward, and new volumes append to their class block. Citations to the old numbers map as: Vol 13→16, Vol 14→17, Vol 15→18, Vol 16→19, Vol 17→15, Vol 18→14, Vol 19→13.
 
 - **Volume 0 - Charter & Cross-Cutting Principles** (this document). Binding conventions, precedence, universal guardrails, agent adherence protocol.
 - **Volume 1 - Software Engineering Foundations.** Writing and reviewing code, API contracts, testing, debugging, performance, twelve-factor alignment.
@@ -48,6 +48,7 @@ Volumes are numbered in contiguous class blocks: the charter (0), the core state
 - **Volume 17 - Story Mapping (companion).** Advisory research report: story mapping for epics - breaking down big work into mapped, sliced, outcome-linked stories.
 - **Volume 18 - Human-Centered Design (companion).** Advisory research report: human-centered design practice for software development, including agentic authoring of HCD artifacts.
 - **Volume 19 - Epic to Solution Architecture (companion).** Advisory research report: from epic to enterprise-ready solution - bridging epics into solution architecture.
+- **Volume 20 - Legal & Regulatory Compliance (companion).** Advisory research report (2026-12): the legal and regulatory obligations of internet-accessible applications - jurisdiction catalog (US, EU/EEA, UK, APAC, Canada/LATAM, MEA), cross-cutting mechanics (breach clocks, transfers, accessibility, payments, marketing, content/IP, platform rules), launch checklists and an engineering-obligation register, and dark-factory applicability (obligations instantiated in machine-authored change); the jurisdiction catalog behind Vol 3 §2.3's identification duty and Vol 11's accessibility mandates.
 - Companion volumes are advisory members of the series (Section 2.5): preserved as supplied subject to registered factual corrections, carrying no statement identifiers.
 
 ## 2.2 Statement Classes
@@ -78,7 +79,7 @@ The slip readers make most often is between the first two classes: a principle i
 
 ## 2.5 Companion Volumes
 
-Volumes 16-19 of the series (the agile-planning practice research reports, adopted by maintainer decision) are **companion volumes**: advisory, non-normative members of the series - not statement volumes.
+Volumes 16-20 of the series (the agile-planning practice research reports and the legal-compliance research report, adopted by maintainer decision) are **companion volumes**: advisory, non-normative members of the series - not statement volumes.
 
 - They carry no `{Domain}-{Class}{Number}` identifiers and make no SHALL claims on implementations.
 - They are preserved as supplied except where a ratified change proposal replaces or removes content a documented review found factually false (the 2026-12 fact-check audit is the first such register); their value is collated evidence and worked method, not compliance targets.
@@ -230,6 +231,7 @@ This section defines how an autonomous agent uses this series as a working skill
 | Page, component, design-system, or any user-facing surface change | Vol 11 |
 | Factory, pipeline, flow-discipline or scheduling work, stage model-routing or token-economics work, change-atomicity or apply-order work, agent-fleet, exception-protocol, or control-room work | Vol 12 |
 | Requirements, epic, story-mapping, human-centered-design, or solution-architecture method work | Companion volumes (Vols 16-19) as advisory context - never as compliance targets |
+| Legal, regulatory, privacy, jurisdiction-compliance, age-assurance, accessibility-mandate, or sanctions questions | Vol 20 as advisory context (the jurisdiction catalog) - Vol 3 §2.3 and Vol 11 §6/§7 own the normative statements; the catalog never overrides them |
 
 Most real tasks touch several rows; the load is the union, not the first match - a change that adds a dependency to a service loads Vols 1, 2, and 8 together, and each volume's statements apply in full. When a task fits no row cleanly, load the broader volume and state the ambiguity in the plan rather than resolving it silently (Section 7.4).
 - Volume 0 is always in context (directly or as distilled rules) because precedence, classes, and bounds govern everything else. A distillation carries that machinery - precedence, classes, bounds - and leaves volume-specific statements in their volumes: a rule quoted without its section and its siblings loses the context that makes it applicable.
