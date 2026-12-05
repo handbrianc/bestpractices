@@ -12,7 +12,7 @@ A compilation of information technology best practices, primarily in Markdown.
 
 ## The volume series
 
-Twenty-two volumes in `src/`, numbered so each class occupies one contiguous
+Twenty-three volumes in `src/`, numbered so each class occupies one contiguous
 block; read in number order:
 
 | Volumes | Group | Covers |
@@ -24,6 +24,7 @@ block; read in number order:
 | `vol-16`–`vol-19` | Companion volumes (advisory) | Agile-planning research reports: requirements to epics, story mapping, human-centered design, epic to solution architecture |
 | `vol-20` | Companion volume (advisory) | Legal & regulatory compliance research report: obligations of internet-accessible applications by jurisdiction, with launch checklists and an obligation register |
 | `vol-21` | Hardware practice (statement volume) | Embedded & edge hardware: microcontroller-class firmware (ESP32, Raspberry Pi Pico, Arduino as representative instances) and SBC-class edge Linux (Raspberry Pi family) |
+| `vol-22` | Role foundations (statement volume) | Full job descriptions of the roles that take software from idea to maintained production, each written as a foundation from which an agent supporting dark factory agents is instantiated |
 
 ## Working with OpenSpec
 
