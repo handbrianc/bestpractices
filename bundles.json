@@ -1,0 +1,119 @@
+{
+  "schema": 1,
+  "universal": [
+    "vol-00-charter#3-1-precedence-order",
+    "vol-00-charter#3-3-exceptions",
+    "vol-00-charter#5-universal-guardrails",
+    "vol-00-charter#7-2-compliance-gates",
+    "vol-00-charter#7-3-universal-self-audit-checklist"
+  ],
+  "roles": {
+    "planner": [
+      "vol-16-requirements-to-epics#2-1-the-invest-standard-for-stories-wake-2003",
+      "vol-16-requirements-to-epics#6-2-cohn-s-spidr-the-five-technique-fallback",
+      "vol-16-requirements-to-epics#6-3-evaluating-a-split-two-rules-of-thumb-lawrence",
+      "vol-17-story-mapping#14-2-the-openspec-workflow-and-proposal-anatomy",
+      "vol-17-story-mapping#14-3-the-atomicity-match-story-proposal",
+      "vol-17-story-mapping#14-4-working-rules-for-the-combined-pipeline"
+    ],
+    "ux_researcher": [
+      "vol-18-human-centered-design#2-what-human-centered-design-is",
+      "vol-18-human-centered-design#5-the-methods-library-discover-decide-make-validate",
+      "vol-18-human-centered-design#11-1-contextual-inquiry-and-ethnographic-methods",
+      "vol-18-human-centered-design#12-running-usability-testing-well",
+      "vol-18-human-centered-design#14-research-fundamentals-recruiting-privacy-compensation-bias",
+      "vol-18-human-centered-design#15-governance-telling-real-hcd-from-hcd-theater"
+    ],
+    "product_designer": [
+      "vol-18-human-centered-design#3-the-iso-9241-210-standard-six-principles",
+      "vol-18-human-centered-design#4-the-four-phases-of-hcd-work",
+      "vol-18-human-centered-design#7-3-the-desirability-feasibility-viability-lens",
+      "vol-18-human-centered-design#8-3-norman-s-design-principles",
+      "vol-18-human-centered-design#9-krippendorff-s-semantic-turn-designing-for-meaning",
+      "vol-11-frontend-web-ui#2-principles"
+    ],
+    "gatekeeper": [
+      "vol-10-quality-assurance#2-1-principles",
+      "vol-10-quality-assurance#2-2-the-test-strategy",
+      "vol-10-quality-assurance#9-1-gate-architecture",
+      "vol-10-quality-assurance#9-2-pipeline-quality-itself"
+    ],
+    "implementer": [
+      "vol-01-software-engineering-foundations#2-1-clarity-and-structure",
+      "vol-01-software-engineering-foundations#2-2-functions-and-interfaces",
+      "vol-01-software-engineering-foundations#2-3-errors-and-failure",
+      "vol-01-software-engineering-foundations#2-5-logging-and-diagnostics-in-code",
+      "vol-01-software-engineering-foundations#4-testing-and-verification"
+    ],
+    "frontend_engineer": [
+      "vol-11-frontend-web-ui#2-principles",
+      "vol-11-frontend-web-ui#6-accessibility",
+      "vol-11-frontend-web-ui#8-testing-the-ui"
+    ],
+    "data_engineer": [
+      "vol-05-data-systems#2-1-lifecycle-and-ownership",
+      "vol-05-data-systems#2-2-backup-recovery-and-continuity",
+      "vol-05-data-systems#3-1-principles",
+      "vol-05-data-systems#3-2-guardrails",
+      "vol-05-data-systems#5-2-backward-compatibility"
+    ],
+    "ai_ml_engineer": [
+      "vol-07-ai-native-engineering#2-1-principles",
+      "vol-07-ai-native-engineering#2-2-guardrails",
+      "vol-07-ai-native-engineering#3-2-guardrails",
+      "vol-07-ai-native-engineering#8-evaluation-and-observability-for-ai-systems"
+    ],
+    "platform_engineer": [
+      "vol-04-infrastructure-runtime#2-1-principles",
+      "vol-04-infrastructure-runtime#2-2-guardrails",
+      "vol-04-infrastructure-runtime#4-1-principles",
+      "vol-04-infrastructure-runtime#4-2-guardrails",
+      "vol-04-infrastructure-runtime#5-2-platform-hygiene",
+      "vol-04-infrastructure-runtime#8-3-observability-baseline"
+    ],
+    "security_engineer": [
+      "vol-03-security-practices#2-1-principles",
+      "vol-03-security-practices#2-2-lifecycle-guardrails",
+      "vol-03-security-practices#3-1-untrusted-input-and-injection",
+      "vol-03-security-practices#3-3-authentication-and-session-management",
+      "vol-03-security-practices#3-5-secrets-and-key-management"
+    ],
+    "technical_writer": [
+      "vol-00-charter#3-4-evolution-extensibility",
+      "vol-01-software-engineering-foundations#11-code-documentation",
+      "vol-01-software-engineering-foundations#12-extensibility-and-cross-references",
+      "vol-08-software-architecture#7-4-documentation-and-communication",
+      "vol-22-role-foundations#5-8-technical-writer"
+    ],
+    "verifier": [
+      "vol-10-quality-assurance#2-2-the-test-strategy",
+      "vol-10-quality-assurance#3-1-test-driven-development-tdd",
+      "vol-10-quality-assurance#6-end-to-end-testing-practice"
+    ],
+    "devops_release_engineer": [
+      "vol-09-delivery-operations#2-2-guardrails",
+      "vol-09-delivery-operations#3-2-guardrails"
+    ],
+    "site_reliability_engineer": [
+      "vol-09-delivery-operations#5-1-principles",
+      "vol-09-delivery-operations#5-2-guardrails",
+      "vol-04-infrastructure-runtime#8-2-failure-engineering",
+      "vol-04-infrastructure-runtime#8-3-observability-baseline"
+    ],
+    "support_engineer": [
+      "vol-01-software-engineering-foundations#5-1-method",
+      "vol-01-software-engineering-foundations#5-2-observability-first-debugging",
+      "vol-12-dark-factory#7-the-learning-loop-factory-failures-feed-the-corpus",
+      "vol-19-epic-to-solution-architecture#9-11-supportability-incident-operations-practice",
+      "vol-22-role-foundations#7-1-support-engineer"
+    ],
+    "privacy_compliance_engineer": [
+      "vol-22-role-foundations#7-2-privacy-compliance-engineer",
+      "vol-20-legal-regulatory-compliance#1-1-jurisdiction-triggers",
+      "vol-20-legal-regulatory-compliance#1-2-data-class-triggers",
+      "vol-20-legal-regulatory-compliance#1-3-feature-triggers",
+      "vol-20-legal-regulatory-compliance#1-4-the-obligation-anatomy",
+      "vol-03-security-practices#3-6-data-protection"
+    ]
+  }
+}

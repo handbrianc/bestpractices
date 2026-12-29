@@ -36,8 +36,12 @@ section per role).
 - `src/` — the best-practice documents. One topic per file, kebab-case
   filenames (e.g. `backup-and-restore.md`). Every document starts with an
   `# Title` and a one-paragraph summary. The volume series lives here as
-  `vol-N-<topic>.md` (N = 0-22); the series' own capability spec is
+  `vol-NN-<topic>.md` (NN = 00-22); the series' own capability spec is
   `openspec/specs/best-practices-library/spec.md`.
+- `bundles.json` — root selection manifest consumed by Unicron (schema 1):
+  `universal` and `roles` arrays name exact piece ids indexed from `src/`,
+  never prose or repository guidance. It is selection metadata, not library
+  content; the contract is documented in `README.md`.
 - `openspec/` — OpenSpec workspace (spec-driven schema, configured in
   `openspec/config.yaml`):
   - `openspec/specs/` — current specifications
@@ -60,6 +64,21 @@ section per role).
 - Prose stays in the documents; use tables and fenced code blocks for
   examples and checklists.
 - Do not restructure content across files without an OpenSpec change.
+- Role bundle manifest (`bundles.json`): strict JSON schema 1 with only
+  `schema`, `universal`, and `roles`; every id must be an exact
+  `<doc-key>#<heading-slug>` id from an indexed `src/` heading outside code
+  fences; `roles` covers all sixteen Unicron role slugs (`planner`,
+  `ux_researcher`, `product_designer`, `gatekeeper`, `implementer`,
+  `frontend_engineer`, `data_engineer`, `ai_ml_engineer`,
+  `platform_engineer`, `security_engineer`, `technical_writer`, `verifier`,
+  `devops_release_engineer`, `site_reliability_engineer`,
+  `support_engineer`, `privacy_compliance_engineer`). Resolved caps:
+  universal ≤20 pieces/8,000 chars; each role ≤25/10,000; combined
+  ≤40/18,000; duplicates dedupe preserving order and ancestors subsume
+  descendants. Root `AGENTS.md` stays outside the library and manifest.
+  Whenever `src/` headings or `bundles.json` change, revalidate ids,
+  resolution, and caps before landing; invalid manifests fail closed with
+  Unicron's `bestpractices_bundle` stage.
 
 ## Working with the library (agent protocol)
 
@@ -111,3 +130,6 @@ plan.
   `openspec validate --archived`
 - Markdown has no compiler: verify links between documents resolve to real
   files and that headings render correctly.
+- When touching `bundles.json`, validate strict JSON parsing, every exact
+  piece id against the indexed `src/` library, duplicate/ancestor resolution,
+  role-slug coverage, and resolved piece/character caps before committing.
